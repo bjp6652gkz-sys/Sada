@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>صدى | VIP</title>
+<title>دردشة صوتية | VIP</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0820;--sf:#16102f;--sf2:#211748;--wine:#5a1631;--tx:#f7efdc;--mu:#a99fc4;--ok:#5fd6a0;--rd:#e0566b;
@@ -145,7 +145,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <body>
 <div class="stars"></div>
 <main>
- <section id="home" class="scr on"><div class="hd"><h1><span class="cw">👑</span> صدى</h1><span class="crest">VIP</span></div><div class="subs" data-k="home"></div><div class="list" id="list-home"></div></section>
+ <section id="home" class="scr on"><div class="hd"><h1><span class="cw">👑</span> دردشة صوتية</h1><span class="crest">VIP</span></div><div class="subs" data-k="home"></div><div class="list" id="list-home"></div></section>
  <section id="mom" class="scr"><div class="hd"><h1>اللحظات</h1></div><div class="subs" data-k="mom"></div><div class="list" id="list-mom"></div></section>
  <section id="room" class="scr"><div class="hd"><h1>الغرفة</h1><button class="btn sm" id="newroom" onclick="newRoom()">＋ إنشاء غرفة</button></div><div class="list" id="list-room"></div></section>
  <section id="msg" class="scr"><div class="hd"><h1>الرسائل</h1></div><div class="subs" data-k="msg"></div><div class="list" id="list-msg"></div></section>
@@ -181,7 +181,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
  <div class="send"><button class="btn g" onclick="giftUI(true)" aria-label="هدية">🎁</button><input type="text" id="cin" placeholder="اكتب رسالة" onkeydown="if(event.key==='Enter')cSend()"><button class="btn" onclick="cSend()">إرسال</button></div>
 </div>
 <div class="ov lock on" id="lock">
- <h1>👑 صدى</h1><p class="mu" id="lkmsg">أهلاً بك في عالم النخبة</p>
+ <h1>👑 دردشة صوتية</h1><p class="mu" id="lkmsg">أهلاً بك في عالم النخبة</p>
  <div class="subs"><button id="tl" class="on" onclick="authMode('login')">تسجيل الدخول</button><button id="ts" onclick="authMode('signup')">حساب جديد</button></div>
  <input type="text" id="an" placeholder="الاسم" maxlength="24" hidden>
  <input type="text" id="ae" placeholder="البريد الإلكتروني أو رقم الهاتف (مع رمز الدولة)" autocomplete="username" dir="ltr">
@@ -530,7 +530,7 @@ function tool(k){
 async function claim(i){try{await upd({done:FV.arrayUnion(i),xp:FV.increment(TASKS[i][1])});toast('تم الاستلام');tool(2)}catch(e){toast(authErr(e.code))}}
 async function setFam(v){if(v!==null&&!v)return toast('اكتب اسم العائلة');try{await upd({family:v||''});tool(3)}catch(e){toast(authErr(e.code))}}
 async function verify(a){try{await upd({['ver.'+a]:1});toast('أُرسل الطلب للمراجعة');tool(4)}catch(e){toast(authErr(e.code))}}
-async function invite(){const u=$('#lk').value;try{if(navigator.share){await navigator.share({title:'صدى',url:u});return}}catch(e){}try{await navigator.clipboard.writeText(u)}catch(e){}toast('تم نسخ الرابط')}
+async function invite(){const u=$('#lk').value;try{if(navigator.share){await navigator.share({title:'دردشة صوتية',url:u});return}}catch(e){}try{await navigator.clipboard.writeText(u)}catch(e){}toast('تم نسخ الرابط')}
 async function support(x){if(!x)return toast('اكتب رسالتك');try{await db.collection('support').add({uid:U.uid,name:me.name,x,at:Date.now()});closeSheet();toast('وصلت رسالتك، سنرد قريباً')}catch(e){toast(authErr(e.code))}}
 
 /* ===== الاقتصاد: كوينز ← هدية ← ألماس ← كوينز ===== */
