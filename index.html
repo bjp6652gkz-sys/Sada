@@ -181,7 +181,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
  <div class="seats" id="seats"></div>
  <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
- <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button></div>
+ <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" id="rq" style="display:none" onclick="micReqs()">🙋 طلبات (0)</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button></div>
  <div class="send"><input type="text" id="rin" placeholder="اكتب رسالة للغرفة" onkeydown="if(event.key==='Enter')rSend()"><button class="btn" onclick="rSend()">إرسال</button></div>
 </div>
 <div class="ov" id="ch">
@@ -307,7 +307,7 @@ const SUBS={
  mom:[['rec','توصية'],['users','مستخدمون']],
  msg:[['all','الكل'],['online','أونلاين'],['top','الأكثر دردشة'],['unread','غير مقروء'],['fav','المفضل'],['fol','المتابعين']]};
 const cur={home:'rec',mom:'rec',msg:'all'};
-const avU=(u,on)=>`<div class="av ${u.av?'img':''}" ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
+const avU=(u,on)=>`<div class="av ${u.av?'img':''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
 const nm=u=>`<span class="${u.vip?'vipn':''}">${esc(u.name||'')}</span>${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}`;
 const empty=(i,t,s)=>`<div class="empty"><span class="big">${i}</span><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;
 const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||'مستخدم',av:''};
@@ -398,7 +398,7 @@ async function makeRoom(){
  const r={name:n,hostUid:U.uid,hostName:me.name,hostId:me.id,count:0,vip:false};
  try{await db.collection('rooms').doc(U.uid).set({...r,createdAt:FV.serverTimestamp()});closeSheet();enterRoom(U.uid,{...r,rid:U.uid})}catch(e){toast(authErr(e.code))}
 }
-let RM=null,SEATS=Array(8).fill(null),RMS=[],mySeat=-1,stream=null,rUn=[],rhb=null,enterAt=0,MEMS=[];
+let RM=null,SEATS=Array(8).fill(null),RMS=[],mySeat=-1,stream=null,rUn=[],rhb=null,enterAt=0,MEMS=[],SIG=[],invSeen=0,sigBusy=false;
 const MACT=90000;
 const roomRef=()=>db.collection('rooms').doc(RM.rid);
 
@@ -450,16 +450,17 @@ function rtcStop(){Object.keys(LP).forEach(lisClose);Object.values(SP).forEach(o
 function enterRoom(rid,fb){
  const r=ROOMSL.find(x=>x.rid===rid)||fb;if(!r)return toast('الغرفة غير موجودة');
  if(RM)return;
- RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];mySeat=-1;
+ RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];SIG=[];invSeen=0;mySeat=-1;
  $('#rmt').textContent=r.name;$('#rmc').textContent=r.vip?'VIP':'مباشر';
  drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');
  const R=roomRef();rtcInit();
  R.update({count:FV.increment(1)}).catch(()=>{});
  R.collection('members').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',joined:enterAt,at:Date.now()}).catch(()=>{});
+ rUn.push(R.collection('signals').onSnapshot(s=>{SIG=s.docs.map(d=>d.data());onSig()}));
  rUn.push(R.collection('members').onSnapshot(s=>{MEMS=s.docs.map(d=>d.data());drawMem()}));
  rUn.push(R.collection('seats').onSnapshot(s=>{
   SEATS=Array(8).fill(null);s.docs.forEach(d=>{const v=d.data();if(Date.now()-v.at<90000)SEATS[+d.id]=v});
-  mySeat=SEATS.findIndex(x=>x&&x.uid===U.uid);drawSeats();rtcSync()}));
+  mySeat=SEATS.findIndex(x=>x&&x.uid===U.uid);if(mySeat<0&&stream)setMic(false);drawSeats();rtcSync()}));
  rUn.push(R.collection('msgs').where('at','>=',enterAt).orderBy('at').limitToLast(60).onSnapshot(s=>{
   RMS=s.docs.map(d=>d.data());drawRMsgs();
   s.docChanges().forEach(c=>{if(c.type==='added'){const m=c.doc.data();if(m.gift&&m.at>enterAt&&m.from!==U.uid)fx(m.gift.e,m.gift.tot,m.x)}})}));
@@ -468,19 +469,77 @@ function enterRoom(rid,fb){
 }
 async function leaveRoom(){
  setMic(false);rtcStop();
- if(RM){const R=roomRef();R.collection('members').doc(U.uid).delete().catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).delete().catch(()=>{});R.update({count:FV.increment(-1)}).catch(()=>{})}
- rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;MEMS=[];mySeat=-1;$('#rm').classList.remove('on');
+ if(RM){const R=roomRef();R.collection('members').doc(U.uid).delete().catch(()=>{});R.collection('signals').doc(U.uid).delete().catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).delete().catch(()=>{});R.update({count:FV.increment(-1)}).catch(()=>{})}
+ rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;MEMS=[];SIG=[];mySeat=-1;$('#rm').classList.remove('on');
 }
 const memAct=()=>MEMS.filter(m=>Date.now()-m.at<MACT).sort((a,b)=>(a.joined||0)-(b.joined||0));
-const memAv=m=>avU({av:m.av,name:m.name});
+const memAv=m=>avU({av:m.av,name:m.name,uid:m.uid});
 function drawMem(){
  const b=$('#mem');if(!b)return;
  const L=memAct();
  b.innerHTML=`<div class="st">${L.slice(0,7).map(memAv).join('')}</div><span class="ct">👥 ${L.length} في الغرفة${L.length>7?' · +'+(L.length-7):''}</span>`;
 }
 function memList(){
- const L=memAct(),onSeat=new Set(SEATS.filter(Boolean).map(s=>s.uid));
- sheet(`<h3>👥 الموجودون الآن (${L.length})</h3>${L.map(m=>`<div class="ml">${memAv(m)}<b>${esc(m.name||'')}${m.uid===U.uid?' (أنت)':''}</b><span>${m.uid===RM.hostUid?'👑 المضيف':onSeat.has(m.uid)?'🎙️ على المنصة':'🟢 نشط'}</span></div>`).join('')||'<p>لا أحد</p>'}${back}`);
+ const L=memAct(),onSeat=new Set(SEATS.filter(Boolean).map(s=>s.uid)),mg=isMgr();
+ sheet(`<h3>👥 الموجودون الآن (${L.length})</h3>${L.map(m=>`<div class="ml">${memAv(m)}<b>${esc(m.name||'')}${m.uid===U.uid?' (أنت)':''}</b><span>${m.uid===RM.hostUid?'👑 المضيف':onSeat.has(m.uid)?'🎙️ على المايك':'🟢 نشط'}</span>${mg&&m.uid!==U.uid&&m.uid!==RM.hostUid?(onSeat.has(m.uid)?`<button class="btn r sm" onclick="micKick('${m.uid}')">إنزال</button>`:`<button class="btn sm" onclick="micInvite('${m.uid}')">دعوة</button>`):''}</div>`).join('')||'<p>لا أحد</p>'}${back}`);
+}
+const isMgr=()=>!!RM&&(RM.hostUid===U.uid||me.role==='admin'||me.role==='mod');
+const freeSeat=()=>{for(let i=1;i<8;i++)if(!SEATS[i])return i;return -1};
+function sendMicReq(){
+ roomRef().collection('signals').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',kind:'req',at:Date.now()}).then(()=>toast('أُرسل طلب المايك للمضيف ✋')).catch(e=>toast(authErr(e.code)));
+}
+function onSig(){
+ const b=$('#rq'),rq=SIG.filter(x=>x.kind==='req');
+ if(b){b.style.display=isMgr()?'':'none';b.textContent='🙋 طلبات ('+rq.length+')'}
+ const m=SIG.find(x=>x.uid===U.uid);if(!m||!RM)return;
+ const del=()=>roomRef().collection('signals').doc(U.uid).delete().catch(()=>{});
+ if(m.kind==='ok'&&!sigBusy){sigBusy=true;del();const i=freeSeat();if(i<0)toast('لا يوجد مقعد فارغ');else sitSeat(i).then(()=>toast('تمت الموافقة، شغّل المايك 🎙️'));sigBusy=false}
+ if(m.kind==='inv'){
+  if(Date.now()-m.at>120000)return del();
+  if(invSeen!==m.at){invSeen=m.at;sheet(`<h3>🎙️ دعوة للمايك</h3><p>${esc(m.by||'المضيف')} يدعوك للصعود على المايك.</p><button class="btn" onclick="invAns(1)">قبول</button><button class="btn g" onclick="invAns(0)">رفض</button>`)}
+ }
+}
+async function invAns(ok){
+ roomRef().collection('signals').doc(U.uid).delete().catch(()=>{});closeSheet();
+ if(!ok)return;const i=freeSeat();if(i<0)return toast('لا يوجد مقعد فارغ');
+ await sitSeat(i);toast('شغّل المايك 🎙️');
+}
+function micReqs(){
+ const L=SIG.filter(x=>x.kind==='req');
+ sheet(`<h3>🙋 طلبات المايك</h3>${L.map(r=>`<div class="ml">${avU({av:r.av,name:r.name,uid:r.uid})}<b>${esc(r.name||'')}</b><span style="display:flex;gap:6px"><button class="btn sm" onclick="micAns('${r.uid}',1)">قبول</button><button class="btn g sm" onclick="micAns('${r.uid}',0)">رفض</button></span></div>`).join('')||'<p>لا توجد طلبات</p>'}${back}`);
+}
+async function micAns(uid,ok){
+ const ref=roomRef().collection('signals').doc(uid);
+ try{ok?await ref.update({kind:'ok',at:Date.now()}):await ref.delete();setTimeout(micReqs,350)}catch(e){toast(authErr(e.code))}
+}
+async function micInvite(uid){
+ if(freeSeat()<0)return toast('لا يوجد مقعد فارغ');
+ try{await roomRef().collection('signals').doc(uid).set({uid,name:(userOf(uid).name||''),kind:'inv',by:me.name||'',at:Date.now()});toast('أُرسلت الدعوة ✉️')}catch(e){toast(authErr(e.code))}
+}
+async function micKick(uid){
+ const i=SEATS.findIndex(x=>x&&x.uid===uid);
+ if(i===0)return toast('لا يمكن إنزال المضيف');if(i<0)return toast('ليس على المايك');
+ try{await roomRef().collection('seats').doc(String(i)).delete();toast('تم الإنزال من المايك');setTimeout(()=>{if($('#sh').classList.contains('on'))memList()},400)}catch(e){toast(authErr(e.code))}
+}
+function seatAct(s){
+ sheet(`<h3>${esc(s.name||'')}</h3><button class="btn g" onclick="profile('${s.uid}')">👤 عرض الحساب</button><button class="btn r" onclick="micKick('${s.uid}');closeSheet()">⬇️ إنزال من المايك</button>${back}`);
+}
+
+/* ===== عرض حساب مستخدم ===== */
+async function profile(uid){
+ let u=uid===U.uid?me:USERS.find(x=>x.uid===uid);
+ if(!u){try{const d=await db.collection('users').doc(uid).get();if(d.exists)u=d.data()}catch(e){}}
+ if(!u)return toast('تعذر فتح الحساب');
+ const ps=POSTS.filter(p=>p.uid===uid),self=uid===U.uid;
+ const fol=USERS.filter(x=>x.uid!==uid&&(x.following||[]).includes(uid)).length+(!self&&me.following.includes(uid)?1:0);
+ const ag=AGS.find(a=>(a.members||[]).includes(uid)),agn=ag?ag.name:(u.agency||''),isF=me.following.includes(uid);
+ sheet(`<div class="card" style="margin:0">${avU({...u,uid:null})}<div class="nm">${nm(u)}</div>
+ <div class="idl">ID: ${esc(u.id||'-')} · ⭐ المستوى ${1+Math.floor((u.xp||0)/100)}</div>
+ ${u.family||agn?`<div class="idl">${u.family?'👨‍👩‍👧 '+esc(u.family):''} ${agn?'🏢 '+esc(agn):''}</div>`:''}
+ <div class="cnt"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div></div>
+ ${self?'':`<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="follow('${uid}');setTimeout(()=>profile('${uid}'),600)">${isF?'أتابعه ✓':'متابعة'}</button><button class="btn" style="flex:1" onclick="closeSheet();openChatWith('${uid}')">💬 رسالة</button></div>`}
+ <div class="sec" style="padding:0">المنشورات</div>
+ ${ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p>لا توجد منشورات بعد</p>'}${back}`);
 }
 function drawSeats(){
  $('#seats').innerHTML=SEATS.map((s,i)=>s
@@ -501,9 +560,10 @@ async function sitSeat(i){
 function seatTap(i){
  const s=SEATS[i];
  if(s&&s.uid===U.uid){setMic(false);roomRef().collection('seats').doc(String(i)).delete();return}
- if(s)return toast('المقعد مشغول');
+ if(s){if(isMgr()&&i>0)return seatAct(s);return profile(s.uid)}
  if(i===0&&RM.hostUid!==U.uid)return toast('هذا مقعد المضيف');
- sitSeat(i);
+ if(isMgr())return sitSeat(i);
+ sendMicReq();
 }
 async function toggleMic(){
  if(mySeat<0)return toast('اجلس في مقعد أولاً');
