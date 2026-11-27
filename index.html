@@ -84,6 +84,8 @@ input:focus,textarea:focus{outline:2px solid var(--gl)}
 .mem .ct{flex:none;font-size:13px;color:var(--gl);font-weight:800}
 .ml{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(230,188,90,.15)}
 .ml .av{width:42px;height:42px;font-size:18px}.ml b{flex:1;font-weight:700}.ml span{font-size:12px;color:var(--mu)}
+.post video{width:100%;max-height:420px;border-radius:12px;background:#000}
+.idb{font-size:26px;font-weight:800;color:var(--gl);letter-spacing:3px;text-align:center;direction:ltr}
 .msgs{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
 .m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.5;background:var(--sf2);align-self:flex-start;word-break:break-word}
 .m.me{align-self:flex-end;background:var(--g);color:#2a1a05;font-weight:500}.m small{display:block;color:var(--gl);font-size:11px;font-weight:700}
@@ -210,6 +212,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -228,7 +231,7 @@ const fnErr=e=>(e&&e.message&&e.message!=='internal')?e.message:'حدث خطأ،
 
 let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=null;
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
-let USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[];
+let USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[],AGS=[];
 const BLANK=()=>({name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''});
 const lvl=()=>1+Math.floor((me.xp||0)/100);
 const upd=o=>db.collection('users').doc(U.uid).update(o);
@@ -267,7 +270,7 @@ async function makeProfile(u,x){
 function onAuth(u){
  unsubs.forEach(f=>f());unsubs=[];clearInterval(hb);streams=false;U=u;
  $('#ban').classList.remove('on');
- if(!u){USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
+ if(!u){USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];AGS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
  unsubs.push(db.collection('users').doc(u.uid).onSnapshot(async d=>{
   if(!d.exists){
    if(!making&&!deleting){making=true;try{const em=u.email||'',ph=em.endsWith('@phone.sada.app');await makeProfile(u,PENDING||{name:'مستخدم',phone:ph?'+'+em.split('@')[0]:'',email:ph?'':em})}catch(e){toast(authErr(e.code))}making=false}
@@ -293,7 +296,8 @@ function startStreams(){
  unsubs.push(Q('users').where('following','array-contains',U.uid).onSnapshot(s=>{FOLLOWERS=s.docs.map(d=>d.id);drawMe()},bad));
  unsubs.push(Q('topups').where('uid','==',U.uid).onSnapshot(s=>{TOPS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
  unsubs.push(Q('config').doc('app').onSnapshot(d=>{CFG=d.exists?d.data():{};announce()},()=>{}));
- unsubs.push(Q('families').orderBy('at','desc').limit(60).onSnapshot(s=>{FAMS=s.docs.map(d=>({...d.data(),fid:d.id}));if($('#ad').classList.contains('on')&&adTab==='fam')drawAd()},()=>{}));
+ unsubs.push(Q('agencies').limit(100).onSnapshot(s=>{AGS=s.docs.map(d=>({...d.data(),aid:d.id}))},()=>{}));
+  unsubs.push(Q('families').orderBy('at','desc').limit(60).onSnapshot(s=>{FAMS=s.docs.map(d=>({...d.data(),fid:d.id}));if($('#ad').classList.contains('on')&&adTab==='fam')drawAd()},()=>{}));
  upd({lastSeen:Date.now()}).catch(()=>{});hb=setInterval(()=>upd({lastSeen:Date.now()}).catch(()=>{}),60000);
 }
 
@@ -317,7 +321,7 @@ const R={
   return l.length?l.map(roomRow).join(''):empty('🏛️',k==='vip'?'لا توجد غرف مميزة':'لا توجد غرف الآن','افتح تبويب الغرفة وأنشئ غرفتك.')},
  mom(){const l=POSTS.filter(p=>cur.mom==='rec'||p.uid===U.uid||me.following.includes(p.uid));
   return l.length?l.map(p=>{const u=userOf(p.uid,p.name),ld=(p.likes||[]).includes(U.uid);
-   return `<div class="post"><div class="top">${avU(u)}<b>${nm(u)}</b></div>${p.x?`<div>${esc(p.x)}</div>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<button class="lk ${ld?'on':''}" onclick="like('${p.pid}')">${ld?'♥':'♡'} ${(p.likes||[]).length}</button></div>`}).join(''):empty('📷','لا توجد لحظات بعد','اضغط الكاميرا وانشر أول لحظة.')},
+   return `<div class="post"><div class="top">${avU(u)}<b>${nm(u)}</b></div>${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<button class="lk ${ld?'on':''}" onclick="like('${p.pid}')">${ld?'♥':'♡'} ${(p.likes||[]).length}</button></div>`}).join(''):empty('📷','لا توجد لحظات بعد','اضغط الكاميرا وانشر أول لحظة.')},
  msg(){const k=cur.msg;
   let l=CHATS.map(c=>{const oid=c.members.find(m=>m!==U.uid);return{c,o:USERS.find(u=>u.uid===oid)||{uid:oid,name:(c.names||{})[oid]||'مستخدم',av:''}}})
    .filter(({c,o})=>k==='all'||(k==='online'&&isOn(o))||(k==='top'&&(c.count||0)>0)||(k==='unread'&&(c.unread||{})[U.uid]>0)||(k==='fav'&&me.favs.includes(o.uid))||(k==='fol'&&me.following.includes(o.uid)));
@@ -346,20 +350,33 @@ function go(id){
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 
 /* ===== اللحظات ===== */
-let pics=[];
+let pics=[],vfile=null;
 function openCam(){
- pics=[];
- sheet(`<h3>لحظة جديدة</h3><textarea id="px" rows="3" placeholder="قل شيئاً..."></textarea><div class="imgs" id="pv"></div>
- <input type="file" id="pf" accept="image/*" multiple hidden>
- <button class="btn g" onclick="$('#pf').click()">📷 إضافة صور (حتى 2)</button><button class="btn" onclick="publish()">نشر</button>`);
+ pics=[];vfile=null;
+ sheet(`<h3>لحظة جديدة</h3><textarea id="px" rows="3" placeholder="قل شيئاً..."></textarea><div class="imgs" id="pv"></div><div id="vv"></div>
+ <input type="file" id="pf" accept="image/*" multiple hidden><input type="file" id="vf" accept="video/*" hidden>
+ <div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="$('#pf').click()">📷 صور (حتى 2)</button><button onclick="$('#vf').click()">🎬 فيديو</button></div>
+ <button class="btn" id="pb" onclick="publish()">نشر</button>`);
  $('#pf').onchange=async e=>{pics=[];for(const f of [...e.target.files].slice(0,2))pics.push(await shrink(f,900,.6));$('#pv').innerHTML=pics.map(u=>`<img src="${u}" alt="">`).join('')};
+ $('#vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){e.target.value='';return toast('الفيديو أكبر من 50 ميجا')}vfile=f;$('#vv').innerHTML=`<video src="${URL.createObjectURL(f)}" controls playsinline style="width:100%;max-height:260px;border-radius:12px"></video>`};
 }
 async function publish(){
  if(me.muted)return toast('أنت مكتوم من الإدارة');
  const x=$('#px').value.trim();
- if(!x&&!pics.length)return toast('اكتب شيئاً أو أضف صورة');
+ if(!x&&!pics.length&&!vfile)return toast('اكتب شيئاً أو أضف صورة أو فيديو');
  if(pics.join('').length>800000)return toast('الصور كبيرة، اختر صورة أصغر');
- try{await db.collection('posts').add({uid:U.uid,name:me.name,x,imgs:pics,likes:[],createdAt:FV.serverTimestamp()});cur.mom='rec';draw('mom');closeSheet();toast('تم النشر')}catch(e){toast(authErr(e.code))}
+ const pb=$('#pb');pb.disabled=true;
+ try{
+  let video='';
+  if(vfile){
+   const ext=(vfile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp4';
+   const t=firebase.storage().ref('posts/'+U.uid+'/'+Date.now()+'.'+ext).put(vfile,{contentType:vfile.type||'video/mp4'});
+   t.on('state_changed',sn=>{pb.textContent='جارٍ رفع الفيديو '+Math.round(sn.bytesTransferred/sn.totalBytes*100)+'%'});
+   await t;video=await t.snapshot.ref.getDownloadURL();
+  }
+  await db.collection('posts').add({uid:U.uid,name:me.name,x,imgs:pics,video,likes:[],createdAt:FV.serverTimestamp()});
+  cur.mom='rec';draw('mom');closeSheet();toast('تم النشر');vfile=null;
+ }catch(e){pb.disabled=false;pb.textContent='نشر';toast(e&&e.code&&e.code.startsWith('storage/')?'تعذر رفع الفيديو (تحقق من قواعد Storage)':authErr(e.code))}
 }
 
 /* ===== الغرف ===== */
@@ -562,7 +579,18 @@ async function support(x){if(!x)return toast('اكتب رسالتك');try{await 
 /* ===== العائلات والوكالات (المستخدم) ===== */
 function famUI(){
  const mine=FAMS.find(f=>(f.members||[]).includes(U.uid));
- sheet(`<h3>👨‍👩‍👧 العائلات</h3>${FAMS.length?FAMS.map(f=>{const j=(f.members||[]).includes(U.uid);return `<div class="li"><span><b>${esc(f.name)}</b><br><span class="mu">القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></span>${j?`<button class="btn sm" onclick="openFam('${f.fid}')">دردشة</button>`:mine?'':`<button class="btn sm" onclick="joinFam('${f.fid}',1)">انضمام</button>`}</div>`}).join(''):empty('👨‍👩‍👧','لا توجد عائلات بعد','تنشئها الإدارة وتظهر هنا.')}${mine?`<button class="btn r" onclick="joinFam('${mine.fid}',0)">مغادرة ${esc(mine.name)}</button>`:''}${back}`);
+ sheet(`<h3>👨‍👩‍👧 العائلات</h3>${FAMS.length?FAMS.map(f=>{const j=(f.members||[]).includes(U.uid);return `<div class="li"><span><b>${esc(f.name)}</b><br><span class="mu">القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></span>${j?`<button class="btn sm" onclick="openFam('${f.fid}')">دردشة</button>`:mine?'':`<button class="btn sm" onclick="joinFam('${f.fid}',1)">انضمام</button>`}</div>`}).join(''):empty('👨‍👩‍👧','لا توجد عائلات بعد','أنشئ أول عائلة الآن.')}${mine?'':`<input type="text" id="fnu" maxlength="24" placeholder="اسم عائلتك الجديدة"><button class="btn" onclick="famCreate()">➕ إنشاء عائلة</button>`}${mine?`<button class="btn r" onclick="joinFam('${mine.fid}',0)">مغادرة ${esc(mine.name)}</button>`:''}${back}`);
+}
+async function famCreate(){
+ const n=$('#fnu').value.trim();
+ if(!n)return toast('اكتب اسم العائلة');
+ if(me.muted)return toast('أنت مكتوم من الإدارة');
+ if(FAMS.some(f=>(f.members||[]).includes(U.uid)))return toast('أنت في عائلة بالفعل');
+ if(FAMS.some(f=>(f.name||'').trim().toLowerCase()===n.toLowerCase()))return toast('الاسم مستخدم، اختر اسماً آخر');
+ try{
+  const r=await db.collection('families').add({name:n,ownerUid:U.uid,ownerName:me.name,members:[U.uid],at:Date.now()});
+  await upd({family:n,familyId:r.id});toast('تم إنشاء العائلة 🎉');famUI();
+ }catch(e){toast(authErr(e.code))}
 }
 async function joinFam(fid,on){
  const f=FAMS.find(x=>x.fid===fid);if(!f)return;
@@ -580,10 +608,63 @@ function fSend(){
  const v=$('#fin').value.trim();if(!v||!FM)return;if(me.muted)return toast('أنت مكتوم من الإدارة');
  $('#fin').value='';db.collection('families').doc(FM.fid).collection('msgs').add({from:U.uid,name:me.name,x:v,at:Date.now()}).catch(e=>toast(authErr(e.code)));
 }
+const myAg=()=>AGS.find(a=>(a.members||[]).includes(U.uid));
+const agNew=async()=>{for(let i=0;i<8;i++){const id=String(100000+Math.floor(Math.random()*900000));if(!(await db.collection('agencies').doc(id).get()).exists)return id}throw new Error('id')};
 function agUI(){
- sheet(`<h3>🏢 وكالتي</h3>`+(me.agency?`<p>أنت عضو في وكالة <b>${esc(me.agency)}</b> ✅</p>`:me.agReq?`<p>طلبك لوكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<p>الوكالة تتيح لك إدارة مضيفين وكسب عمولات. اكتب اسم وكالتك وقدّم الطلب.</p><input type="text" id="agn" maxlength="30" placeholder="اسم الوكالة"><button class="btn" onclick="agSend()">تقديم طلب</button>`)+back);
+ const a=myAg();
+ if(a){
+  const own=a.ownerUid===U.uid;
+  return sheet(`<h3>🏢 ${esc(a.name)}</h3><p>رقم الوكالة (ID) — شاركه ليطلب الناس الانضمام:</p><div class="idb">${esc(a.aid)}</div>
+  <p>المالك: ${esc(a.ownerName||'-')} · ${(a.members||[]).length} عضو</p>
+  ${own?`<button class="btn" onclick="agManage('${a.aid}')">إدارة الطلبات والأعضاء</button>`:`<button class="btn r" onclick="agLeave('${a.aid}')">مغادرة الوكالة</button>`}${back}`);
+ }
+ if(me.agJoin&&me.agJoin.aid){
+  db.collection('agencies').doc(me.agJoin.aid).collection('reqs').doc(U.uid).get().then(d=>{if(!d.exists)upd({agJoin:FV.delete()}).then(agUI)}).catch(()=>{});
+  return sheet(`<h3>🏢 وكالتي</h3><p>طلبك للانضمام إلى وكالة <b>${esc(me.agJoin.name||me.agJoin.aid)}</b> قيد المراجعة ⏳</p><button class="btn g" onclick="agCancel()">إلغاء الطلب</button>${back}`);
+ }
+ sheet(`<h3>🏢 وكالتي</h3><p>أدخل رقم (ID) الوكالة التي تريد الانضمام إليها. يمكنك أن تكون في وكالة واحدة فقط، ويمكنك المغادرة في أي وقت.</p>
+ <input type="tel" id="agi" inputmode="numeric" maxlength="8" placeholder="رقم الوكالة"><button class="btn" onclick="agJoinReq()">إرسال طلب انضمام</button>
+ <hr style="border:0;border-top:1px solid rgba(230,188,90,.25)">`+(me.agReq?`<p>طلبك لفتح وكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<p>تريد وكالة خاصة بك؟ اكتب الاسم وستراجعه الإدارة.</p><input type="text" id="agn" maxlength="30" placeholder="اسم الوكالة الجديدة"><button class="btn g" onclick="agSend()">طلب فتح وكالة</button>`)+back);
 }
 async function agSend(){const v=$('#agn').value.trim();if(!v)return toast('اكتب اسم الوكالة');try{await upd({agReq:v});toast('أُرسل الطلب للمراجعة');agUI()}catch(e){toast(authErr(e.code))}}
+async function agJoinReq(){
+ const id=$('#agi').value.trim(),a=AGS.find(x=>x.aid===id);
+ if(!a)return toast('لا توجد وكالة بهذا الرقم');
+ if(myAg())return toast('أنت في وكالة بالفعل');
+ try{
+  await db.collection('agencies').doc(id).collection('reqs').doc(U.uid).set({uid:U.uid,name:me.name||'',id:me.id||'',av:me.av||'',at:Date.now()});
+  await upd({agJoin:{aid:id,name:a.name}});toast('أُرسل الطلب لصاحب الوكالة');agUI();
+ }catch(e){toast(authErr(e.code))}
+}
+async function agCancel(){
+ try{if(me.agJoin)await db.collection('agencies').doc(me.agJoin.aid).collection('reqs').doc(U.uid).delete().catch(()=>{});await upd({agJoin:FV.delete()});agUI()}catch(e){toast(authErr(e.code))}
+}
+async function agLeave(aid){
+ if(!confirm('هل تريد مغادرة الوكالة؟'))return;
+ try{await db.collection('agencies').doc(aid).update({members:FV.arrayRemove(U.uid)});toast('غادرت الوكالة');agUI()}catch(e){toast(authErr(e.code))}
+}
+async function agManage(aid){
+ const a=AGS.find(x=>x.aid===aid);if(!a||a.ownerUid!==U.uid)return;
+ let rq=[];try{rq=(await db.collection('agencies').doc(aid).collection('reqs').get()).docs.map(d=>d.data())}catch(e){toast(authErr(e.code))}
+ const ms=(a.members||[]).filter(u=>u!==U.uid).map(u=>userOf(u));
+ sheet(`<h3>إدارة ${esc(a.name)}</h3><div class="sec" style="padding:0">طلبات الانضمام (${rq.length})</div>
+ ${rq.map(r=>`<div class="li"><span>${esc(r.name)}<br><span class="mu">ID ${esc(r.id)}</span></span><span style="display:flex;gap:6px"><button class="btn sm" onclick="agAccept('${aid}','${r.uid}',1)">قبول</button><button class="btn g sm" onclick="agAccept('${aid}','${r.uid}',0)">رفض</button></span></div>`).join('')||'<p>لا طلبات</p>'}
+ <div class="sec" style="padding:0">الأعضاء (${ms.length+1})</div>
+ ${ms.map(u=>`<div class="li"><span>${esc(u.name||'')}</span><button class="btn r sm" onclick="agKick('${aid}','${u.uid}')">إخراج</button></div>`).join('')||'<p>أنت وحدك حالياً</p>'}
+ <button class="btn g" onclick="agUI()">رجوع</button>`);
+}
+async function agAccept(aid,uid,ok){
+ const R=db.collection('agencies').doc(aid);
+ try{
+  if(ok&&AGS.some(a=>(a.members||[]).includes(uid))){toast('هذا الشخص في وكالة أخرى');await R.collection('reqs').doc(uid).delete();return agManage(aid)}
+  if(ok)await R.update({members:FV.arrayUnion(uid)});
+  await R.collection('reqs').doc(uid).delete();toast(ok?'تم القبول':'تم الرفض');agManage(aid);
+ }catch(e){toast(authErr(e.code))}
+}
+async function agKick(aid,uid){
+ if(!confirm('إخراج هذا العضو؟'))return;
+ try{await db.collection('agencies').doc(aid).update({members:FV.arrayRemove(uid)});toast('تم الإخراج');setTimeout(()=>agManage(aid),400)}catch(e){toast(authErr(e.code))}
+}
 
 const COIN_PER_DIAMOND=0.7; /* كل ألماسة تُفك إلى 0.7 كوين (عدّلها) */
 const GCATS=[['hot','🔥 الأكثر'],['love','💘 رومانسية'],['pet','🦁 حيوانات'],['lux','👑 فاخرة'],['party','🎉 احتفال']];
@@ -821,8 +902,19 @@ async function adCfg(k){if(me.role!=='admin')return toast('ليست لديك ص�
 async function adAg(uid,k){
  if(!can('ag'))return toast('ليست لديك صلاحية');
  const u=AU.find(x=>x.uid===uid);if(!u)return;
- const o=k===1?{agency:u.agReq,agReq:FV.delete()}:k===0?{agReq:FV.delete()}:{agency:FV.delete()};
- try{await db.collection('users').doc(uid).update(o);logA('agency '+k,uid);toast('تم')}catch(e){toast(authErr(e.code))}
+ try{
+  if(k===1){
+   if(AGS.some(a=>(a.members||[]).includes(uid)))return toast('المستخدم عضو في وكالة أخرى');
+   const aid=await agNew();
+   await db.collection('agencies').doc(aid).set({aid,name:u.agReq,ownerUid:uid,ownerName:u.name,ownerId:u.id,members:[uid],at:Date.now()});
+   await db.collection('users').doc(uid).update({agency:u.agReq,agencyId:aid,agReq:FV.delete()});
+  }else if(k===0)await db.collection('users').doc(uid).update({agReq:FV.delete()});
+  else{
+   if(u.agencyId)await db.collection('agencies').doc(u.agencyId).delete();
+   await db.collection('users').doc(uid).update({agency:FV.delete(),agencyId:FV.delete()});
+  }
+  logA('agency '+k,uid);toast('تم')
+ }catch(e){toast(authErr(e.code))}
 }
 async function adFamNew(){
  if(!can('fam'))return toast('ليست لديك صلاحية');
