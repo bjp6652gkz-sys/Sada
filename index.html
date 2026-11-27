@@ -313,13 +313,15 @@ const empty=(i,t,s)=>`<div class="empty"><span class="big">${i}</span><b>${t}</b
 const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||'مستخدم',av:''};
 const roomRow=r=>`<div class="row ${r.vip?'vip':''}" onclick="enterRoom('${r.rid}')"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>${r.hostUid===U.uid?'غرفتك':'المضيف: '+esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)}</span></div>${r.vip?'<span class="crest">VIP</span>':''}<button class="btn sm">دخول</button></div>`;
 const userRow=u=>{const f=me.following.includes(u.uid);return `<div class="row">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID: ${esc(u.id)}</span></div><button class="btn g sm" onclick="follow('${u.uid}')">${f?'أتابعه':'متابعة'}</button><button class="btn sm" onclick="openChatWith('${u.uid}')">رسالة</button></div>`};
+const composer=()=>`<div class="post"><div class="top">${avU(me)}<button class="li" style="flex:1;color:var(--mu)" onclick="openCam()">ماذا يدور في بالك؟</button></div><div class="pk"><button onclick="openCam('img')">📷 صور</button><button onclick="openCam('vid')">🎬 فيديو</button><button onclick="openCam()">✍️ منشور</button></div></div>`;
 const R={
  home(){const k=cur.home;
   if(k==='new')return USERS.length?USERS.map(userRow).join(''):empty('👥','لا يوجد مستخدمون آخرون بعد','سيظهر هنا كل من يسجّل حساباً جديداً.');
   if(k==='near')return empty('📍','القريبون','تحتاج هذه الميزة إلى إذن الموقع وستُفعّل لاحقاً.');
   const l=ROOMSL.filter(r=>k!=='vip'||r.vip).sort((a,b)=>(b.count||0)-(a.count||0));
   return l.length?l.map(roomRow).join(''):empty('🏛️',k==='vip'?'لا توجد غرف مميزة':'لا توجد غرف الآن','افتح تبويب الغرفة وأنشئ غرفتك.')},
- mom(){const l=POSTS.filter(p=>cur.mom==='rec'||p.uid===U.uid||me.following.includes(p.uid));
+ mom(){return composer()+R.momL()},
+ momL(){const l=POSTS.filter(p=>cur.mom==='rec'||p.uid===U.uid||me.following.includes(p.uid));
   return l.length?l.map(p=>{const u=userOf(p.uid,p.name),ld=(p.likes||[]).includes(U.uid);
    return `<div class="post"><div class="top">${avU(u)}<b>${nm(u)}</b></div>${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<button class="lk ${ld?'on':''}" onclick="like('${p.pid}')">${ld?'♥':'♡'} ${(p.likes||[]).length}</button></div>`}).join(''):empty('📷','لا توجد لحظات بعد','اضغط الكاميرا وانشر أول لحظة.')},
  msg(){const k=cur.msg;
@@ -351,20 +353,21 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)g
 
 /* ===== اللحظات ===== */
 let pics=[],vfile=null;
-function openCam(){
+function openCam(mode){
  pics=[];vfile=null;
  sheet(`<h3>لحظة جديدة</h3><textarea id="px" rows="3" placeholder="قل شيئاً..."></textarea><div class="imgs" id="pv"></div><div id="vv"></div>
  <input type="file" id="pf" accept="image/*" multiple hidden><input type="file" id="vf" accept="video/*" hidden>
- <div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="$('#pf').click()">📷 صور (حتى 2)</button><button onclick="$('#vf').click()">🎬 فيديو</button></div>
+ <div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="$('#pf').click()">📷 صور (حتى 4)</button><button onclick="$('#vf').click()">🎬 فيديو</button></div>
  <button class="btn" id="pb" onclick="publish()">نشر</button>`);
- $('#pf').onchange=async e=>{pics=[];for(const f of [...e.target.files].slice(0,2))pics.push(await shrink(f,900,.6));$('#pv').innerHTML=pics.map(u=>`<img src="${u}" alt="">`).join('')};
+ $('#pf').onchange=async e=>{pics=[];for(const f of [...e.target.files].slice(0,4))pics.push(await shrink(f,800,.55));$('#pv').innerHTML=pics.map(u=>`<img src="${u}" alt="">`).join('')};
+ if(mode==='img')$('#pf').click();if(mode==='vid')$('#vf').click();
  $('#vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){e.target.value='';return toast('الفيديو أكبر من 50 ميجا')}vfile=f;$('#vv').innerHTML=`<video src="${URL.createObjectURL(f)}" controls playsinline style="width:100%;max-height:260px;border-radius:12px"></video>`};
 }
 async function publish(){
  if(me.muted)return toast('أنت مكتوم من الإدارة');
  const x=$('#px').value.trim();
  if(!x&&!pics.length&&!vfile)return toast('اكتب شيئاً أو أضف صورة أو فيديو');
- if(pics.join('').length>800000)return toast('الصور كبيرة، اختر صورة أصغر');
+ if(pics.join('').length>900000)return toast('الصور كبيرة، اختر صورة أصغر');
  const pb=$('#pb');pb.disabled=true;
  try{
   let video='';
@@ -622,9 +625,17 @@ function agUI(){
   db.collection('agencies').doc(me.agJoin.aid).collection('reqs').doc(U.uid).get().then(d=>{if(!d.exists)upd({agJoin:FV.delete()}).then(agUI)}).catch(()=>{});
   return sheet(`<h3>🏢 وكالتي</h3><p>طلبك للانضمام إلى وكالة <b>${esc(me.agJoin.name||me.agJoin.aid)}</b> قيد المراجعة ⏳</p><button class="btn g" onclick="agCancel()">إلغاء الطلب</button>${back}`);
  }
- sheet(`<h3>🏢 وكالتي</h3><p>أدخل رقم (ID) الوكالة التي تريد الانضمام إليها. يمكنك أن تكون في وكالة واحدة فقط، ويمكنك المغادرة في أي وقت.</p>
- <input type="tel" id="agi" inputmode="numeric" maxlength="8" placeholder="رقم الوكالة"><button class="btn" onclick="agJoinReq()">إرسال طلب انضمام</button>
- <hr style="border:0;border-top:1px solid rgba(230,188,90,.25)">`+(me.agReq?`<p>طلبك لفتح وكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<p>تريد وكالة خاصة بك؟ اكتب الاسم وستراجعه الإدارة.</p><input type="text" id="agn" maxlength="30" placeholder="اسم الوكالة الجديدة"><button class="btn g" onclick="agSend()">طلب فتح وكالة</button>`)+back);
+ sheet(`<h3>🏢 وكالتي</h3><p>يمكنك أن تكون في وكالة واحدة فقط، ويمكنك المغادرة في أي وقت.</p>
+ ${me.agReq?`<p>طلبك لإنشاء وكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<button class="btn" onclick="agCreateUI()">➕ إنشاء وكالة</button>`}
+ <button class="btn g" onclick="agJoinUI()">🔗 انضمام إلى وكالة</button>${back}`);
+}
+function agCreateUI(){
+ sheet(`<h3>➕ إنشاء وكالة</h3><p>اكتب اسم وكالتك. بعد موافقة الإدارة تُفعَّل ويظهر لها رقم (ID) تشاركه مع من تريد.</p>
+ <input type="text" id="agn" maxlength="30" placeholder="اسم الوكالة"><button class="btn" onclick="agSend()">إرسال الطلب</button><button class="btn g" onclick="agUI()">رجوع</button>`);
+}
+function agJoinUI(){
+ sheet(`<h3>🔗 انضمام إلى وكالة</h3><p>اكتب رقم (ID) الوكالة، وسيصل الطلب لصاحبها ليقبله.</p>
+ <input type="tel" id="agi" inputmode="numeric" maxlength="8" placeholder="رقم الوكالة"><button class="btn" onclick="agJoinReq()">إرسال طلب انضمام</button><button class="btn g" onclick="agUI()">رجوع</button>`);
 }
 async function agSend(){const v=$('#agn').value.trim();if(!v)return toast('اكتب اسم الوكالة');try{await upd({agReq:v});toast('أُرسل الطلب للمراجعة');agUI()}catch(e){toast(authErr(e.code))}}
 async function agJoinReq(){
