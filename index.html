@@ -177,7 +177,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <input type="file" id="avin" accept="image/*" hidden>
 
 <div class="ov" id="rm">
- <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><span class="crest" id="rmc"></span></div>
+ <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><span class="crest" id="rmc"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button></div>
  <div class="seats" id="seats"></div>
  <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
@@ -212,7 +212,6 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -296,7 +295,8 @@ function startStreams(){
  unsubs.push(Q('users').where('following','array-contains',U.uid).onSnapshot(s=>{FOLLOWERS=s.docs.map(d=>d.id);drawMe()},bad));
  unsubs.push(Q('topups').where('uid','==',U.uid).onSnapshot(s=>{TOPS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
  unsubs.push(Q('config').doc('app').onSnapshot(d=>{CFG=d.exists?d.data():{};announce()},()=>{}));
- unsubs.push(Q('agencies').limit(100).onSnapshot(s=>{AGS=s.docs.map(d=>({...d.data(),aid:d.id}))},()=>{}));
+ unsubs.push(Q('invites').where('to','==',U.uid).onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;const d=c.doc.data();if(Date.now()-d.at>300000)return c.doc.ref.delete().catch(()=>{});showRoomInv(c.doc.id,d)}),()=>{}));
+  unsubs.push(Q('agencies').limit(100).onSnapshot(s=>{AGS=s.docs.map(d=>({...d.data(),aid:d.id}))},()=>{}));
   unsubs.push(Q('families').orderBy('at','desc').limit(60).onSnapshot(s=>{FAMS=s.docs.map(d=>({...d.data(),fid:d.id}));if($('#ad').classList.contains('on')&&adTab==='fam')drawAd()},()=>{}));
  upd({lastSeen:Date.now()}).catch(()=>{});hb=setInterval(()=>upd({lastSeen:Date.now()}).catch(()=>{}),60000);
 }
@@ -308,12 +308,13 @@ const SUBS={
  msg:[['all','الكل'],['online','أونلاين'],['top','الأكثر دردشة'],['unread','غير مقروء'],['fav','المفضل'],['fol','المتابعين']]};
 const cur={home:'rec',mom:'rec',msg:'all'};
 const avU=(u,on)=>`<div class="av ${u.av?'img':''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
-const nm=u=>`<span class="${u.vip?'vipn':''}">${esc(u.name||'')}</span>${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}`;
+const agOf=uid=>AGS.find(a=>(a.members||[]).includes(uid));
+const nm=u=>`<span class="${u.vip?'vipn':''}">${esc(u.name||'')}</span>${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`;
 const empty=(i,t,s)=>`<div class="empty"><span class="big">${i}</span><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;
 const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||'مستخدم',av:''};
 const roomRow=r=>`<div class="row ${r.vip?'vip':''}" onclick="enterRoom('${r.rid}')"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>${r.hostUid===U.uid?'غرفتك':'المضيف: '+esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)}</span></div>${r.vip?'<span class="crest">VIP</span>':''}<button class="btn sm">دخول</button></div>`;
 const userRow=u=>{const f=me.following.includes(u.uid);return `<div class="row">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID: ${esc(u.id)}</span></div><button class="btn g sm" onclick="follow('${u.uid}')">${f?'أتابعه':'متابعة'}</button><button class="btn sm" onclick="openChatWith('${u.uid}')">رسالة</button></div>`};
-const composer=()=>`<div class="post"><div class="top">${avU(me)}<button class="li" style="flex:1;color:var(--mu)" onclick="openCam()">ماذا يدور في بالك؟</button></div><div class="pk"><button onclick="openCam('img')">📷 صور</button><button onclick="openCam('vid')">🎬 فيديو</button><button onclick="openCam()">✍️ منشور</button></div></div>`;
+const composer=()=>`<div class="post"><div class="top">${avU(me)}<button class="li" style="flex:1;color:var(--mu)" onclick="openCam()">ماذا يدور في بالك؟</button></div><div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="openCam('img')">📷 صور</button><button onclick="openCam()">✍️ منشور</button></div></div>`;
 const R={
  home(){const k=cur.home;
   if(k==='new')return USERS.length?USERS.map(userRow).join(''):empty('👥','لا يوجد مستخدمون آخرون بعد','سيظهر هنا كل من يسجّل حساباً جديداً.');
@@ -356,12 +357,11 @@ let pics=[],vfile=null;
 function openCam(mode){
  pics=[];vfile=null;
  sheet(`<h3>لحظة جديدة</h3><textarea id="px" rows="3" placeholder="قل شيئاً..."></textarea><div class="imgs" id="pv"></div><div id="vv"></div>
- <input type="file" id="pf" accept="image/*" multiple hidden><input type="file" id="vf" accept="video/*" hidden>
- <div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="$('#pf').click()">📷 صور (حتى 4)</button><button onclick="$('#vf').click()">🎬 فيديو</button></div>
+ <input type="file" id="pf" accept="image/*" multiple hidden>
+ <button class="btn g" onclick="$('#pf').click()">📷 إضافة صور (حتى 4)</button>
  <button class="btn" id="pb" onclick="publish()">نشر</button>`);
  $('#pf').onchange=async e=>{pics=[];for(const f of [...e.target.files].slice(0,4))pics.push(await shrink(f,800,.55));$('#pv').innerHTML=pics.map(u=>`<img src="${u}" alt="">`).join('')};
- if(mode==='img')$('#pf').click();if(mode==='vid')$('#vf').click();
- $('#vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){e.target.value='';return toast('الفيديو أكبر من 50 ميجا')}vfile=f;$('#vv').innerHTML=`<video src="${URL.createObjectURL(f)}" controls playsinline style="width:100%;max-height:260px;border-radius:12px"></video>`};
+ if(mode==='img')$('#pf').click();
 }
 async function publish(){
  if(me.muted)return toast('أنت مكتوم من الإدارة');
@@ -452,7 +452,7 @@ function enterRoom(rid,fb){
  if(RM)return;
  RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];SIG=[];invSeen=0;mySeat=-1;
  $('#rmt').textContent=r.name;$('#rmc').textContent=r.vip?'VIP':'مباشر';
- drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');
+ drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');$('#mdb').style.display=isMgr()?'':'none';
  const R=roomRef();rtcInit();
  R.update({count:FV.increment(1)}).catch(()=>{});
  R.collection('members').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',joined:enterAt,at:Date.now()}).catch(()=>{});
@@ -483,6 +483,7 @@ function memList(){
  const L=memAct(),onSeat=new Set(SEATS.filter(Boolean).map(s=>s.uid)),mg=isMgr();
  sheet(`<h3>👥 الموجودون الآن (${L.length})</h3>${L.map(m=>`<div class="ml">${memAv(m)}<b>${esc(m.name||'')}${m.uid===U.uid?' (أنت)':''}</b><span>${m.uid===RM.hostUid?'👑 المضيف':onSeat.has(m.uid)?'🎙️ على المايك':'🟢 نشط'}</span>${mg&&m.uid!==U.uid&&m.uid!==RM.hostUid?(onSeat.has(m.uid)?`<button class="btn r sm" onclick="micKick('${m.uid}')">إنزال</button>`:`<button class="btn sm" onclick="micInvite('${m.uid}')">دعوة</button>`):''}</div>`).join('')||'<p>لا أحد</p>'}${back}`);
 }
+const curRoom=()=>(RM&&ROOMSL.find(x=>x.rid===RM.rid))||RM||{};
 const isMgr=()=>!!RM&&(RM.hostUid===U.uid||me.role==='admin'||me.role==='mod');
 const freeSeat=()=>{for(let i=1;i<8;i++)if(!SEATS[i])return i;return -1};
 function sendMicReq(){
@@ -521,8 +522,28 @@ async function micKick(uid){
  if(i===0)return toast('لا يمكن إنزال المضيف');if(i<0)return toast('ليس على المايك');
  try{await roomRef().collection('seats').doc(String(i)).delete();toast('تم الإنزال من المايك');setTimeout(()=>{if($('#sh').classList.contains('on'))memList()},400)}catch(e){toast(authErr(e.code))}
 }
+function micMode(){
+ if(!isMgr())return;const f=!!curRoom().micFree;
+ sheet(`<h3>⚙️ نظام المايك</h3><p>الوضع الحالي: <b>${f?'بدون طلب (يجلس أي أحد)':'بطلب (الحضور يطلبون وأنت توافق)'}</b></p>
+ <button class="btn ${f?'g':''}" onclick="setMicMode(false)">🙋 بطلب وموافقة</button><button class="btn ${f?'':'g'}" onclick="setMicMode(true)">🎙️ بدون طلب</button>${back}`);
+}
+async function setMicMode(f){try{await roomRef().update({micFree:!!f});toast(f?'صار الجلوس على المايك بدون طلب':'صار المايك بطلب وموافقة');closeSheet()}catch(e){toast(authErr(e.code))}}
 function seatAct(s){
  sheet(`<h3>${esc(s.name||'')}</h3><button class="btn g" onclick="profile('${s.uid}')">👤 عرض الحساب</button><button class="btn r" onclick="micKick('${s.uid}');closeSheet()">⬇️ إنزال من المايك</button>${back}`);
+}
+
+function showRoomInv(id,d){
+ sheet(`<h3>📩 دعوة لغرفة</h3><p>${esc(d.fromName||'مستخدم')} يدعوك للدخول إلى غرفة <b>${esc(d.roomName||'')}</b></p><button class="btn" onclick="invGo('${id}','${esc(d.rid)}')">دخول الغرفة</button><button class="btn g" onclick="invNo('${id}')">رفض</button>`);
+}
+const invNo=id=>{db.collection('invites').doc(id).delete().catch(()=>{});closeSheet()};
+async function invGo(id,rid){
+ db.collection('invites').doc(id).delete().catch(()=>{});closeSheet();
+ if(RM&&RM.rid!==rid)await leaveRoom();
+ if(!RM)enterRoom(rid);
+}
+async function sendRoomInv(uid){
+ if(!isMgr())return;
+ try{await db.collection('invites').add({to:uid,from:U.uid,fromName:me.name||'',rid:RM.rid,roomName:RM.name||'',at:Date.now()});toast('أُرسلت دعوة الغرفة ✉️')}catch(e){toast(authErr(e.code))}
 }
 
 /* ===== عرض حساب مستخدم ===== */
@@ -535,15 +556,16 @@ async function profile(uid){
  const ag=AGS.find(a=>(a.members||[]).includes(uid)),agn=ag?ag.name:(u.agency||''),isF=me.following.includes(uid);
  sheet(`<div class="card" style="margin:0">${avU({...u,uid:null})}<div class="nm">${nm(u)}</div>
  <div class="idl">ID: ${esc(u.id||'-')} · ⭐ المستوى ${1+Math.floor((u.xp||0)/100)}</div>
- ${u.family||agn?`<div class="idl">${u.family?'👨‍👩‍👧 '+esc(u.family):''} ${agn?'🏢 '+esc(agn):''}</div>`:''}
+ ${u.family?`<div class="idl">👨‍👩‍👧 ${esc(u.family)}</div>`:''}${ag?`<div class="idl" style="flex-direction:column;gap:2px"><span>🏢 وكالة: <b>${esc(ag.name)}</b></span><span>الوكيل: ${esc(ag.ownerName||'-')} · ID: ${esc(ag.ownerId||'-')}</span></div>`:agn?`<div class="idl">🏢 ${esc(agn)}</div>`:''}
  <div class="cnt"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div></div>
  ${self?'':`<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="follow('${uid}');setTimeout(()=>profile('${uid}'),600)">${isF?'أتابعه ✓':'متابعة'}</button><button class="btn" style="flex:1" onclick="closeSheet();openChatWith('${uid}')">💬 رسالة</button></div>`}
+ ${!self&&isMgr()?`<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="sendRoomInv('${uid}')">📩 دعوة للغرفة</button>${SEATS.some(x=>x&&x.uid===uid)?`<button class="btn r" style="flex:1" onclick="micKick('${uid}');closeSheet()">⬇️ إنزال</button>`:`<button class="btn g" style="flex:1" onclick="micInvite('${uid}');closeSheet()">🎙️ دعوة للمايك</button>`}</div>`:''}
  <div class="sec" style="padding:0">المنشورات</div>
  ${ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p>لا توجد منشورات بعد</p>'}${back}`);
 }
 function drawSeats(){
- $('#seats').innerHTML=SEATS.map((s,i)=>s
-  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.uid===U.uid&&stream?'sp':''}">${esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
+ $('#seats').innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
+  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
 async function sitSeat(i){
@@ -552,7 +574,7 @@ async function sitSeat(i){
   await db.runTransaction(async t=>{
    const d=await t.get(ref),v=d.exists?d.data():null;
    if(v&&v.uid!==U.uid&&Date.now()-v.at<90000)throw new Error('busy');
-   t.set(ref,{uid:U.uid,name:me.name,g:v&&v.uid===U.uid?(v.g||0):0,at:Date.now()});
+   t.set(ref,{uid:U.uid,name:me.name,av:me.av||'',g:v&&v.uid===U.uid?(v.g||0):0,at:Date.now()});
   });
   if(old>-1&&old!==i)await R.collection('seats').doc(String(old)).delete();
  }catch(e){toast(e.message==='busy'?'المقعد مشغول':'تعذر الجلوس')}
@@ -562,7 +584,7 @@ function seatTap(i){
  if(s&&s.uid===U.uid){setMic(false);roomRef().collection('seats').doc(String(i)).delete();return}
  if(s){if(isMgr()&&i>0)return seatAct(s);return profile(s.uid)}
  if(i===0&&RM.hostUid!==U.uid)return toast('هذا مقعد المضيف');
- if(isMgr())return sitSeat(i);
+ if(isMgr()||curRoom().micFree)return sitSeat(i);
  sendMicReq();
 }
 async function toggleMic(){
