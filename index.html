@@ -78,6 +78,12 @@ input:focus,textarea:focus{outline:2px solid var(--gl)}
 .seat .av{width:60px;height:60px}.seat .av.sp{animation:pl 1.2s infinite}
 @keyframes pl{50%{box-shadow:0 0 0 3px var(--sf),0 0 0 9px rgba(230,188,90,.35)}}
 .seat .em{width:60px;height:60px;border-radius:50%;border:1.5px dashed rgba(230,188,90,.5);display:grid;place-items:center;color:var(--gl);font-size:22px}
+.mem{display:flex;align-items:center;gap:10px;margin:0 14px 6px;padding:8px 12px;border:1px solid rgba(230,188,90,.3);border-radius:16px;background:var(--sf);cursor:pointer}
+.mem .st{display:flex;flex:1;min-width:0;overflow:hidden}
+.mem .av{width:34px;height:34px;font-size:15px;box-shadow:0 0 0 2px var(--sf),0 0 0 3px var(--gl);margin-inline-end:-6px;flex:none}
+.mem .ct{flex:none;font-size:13px;color:var(--gl);font-weight:800}
+.ml{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(230,188,90,.15)}
+.ml .av{width:42px;height:42px;font-size:18px}.ml b{flex:1;font-weight:700}.ml span{font-size:12px;color:var(--mu)}
 .msgs{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
 .m{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.5;background:var(--sf2);align-self:flex-start;word-break:break-word}
 .m.me{align-self:flex-end;background:var(--g);color:#2a1a05;font-weight:500}.m small{display:block;color:var(--gl);font-size:11px;font-weight:700}
@@ -171,6 +177,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <div class="ov" id="rm">
  <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><span class="crest" id="rmc"></span></div>
  <div class="seats" id="seats"></div>
+ <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
  <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button></div>
  <div class="send"><input type="text" id="rin" placeholder="اكتب رسالة للغرفة" onkeydown="if(event.key==='Enter')rSend()"><button class="btn" onclick="rSend()">إرسال</button></div>
@@ -202,6 +209,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -213,8 +221,10 @@ $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 /* ===== إعدادات Firebase: الصقها هنا (Project settings ← Your apps ← Web) ===== */
 const FBCFG={apiKey:"AIzaSyDFASEv87kTlNpTbhb8iWMvfXhxsaBMzCg",authDomain:"sada-voice.firebaseapp.com",projectId:"sada-voice",storageBucket:"sada-voice.firebasestorage.app",messagingSenderId:"599881030487",appId:"1:599881030487:web:682d85f664308f6105fc12"};
 const hasFB=!!(window.firebase&&FBCFG.apiKey);
-let auth,db,FV;
-if(hasFB){firebase.initializeApp(FBCFG);auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue}
+let auth,db,FV,FN;
+if(hasFB){firebase.initializeApp(FBCFG);auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue;FN=firebase.app().functions('europe-west1')}
+const callFn=(n,d)=>FN.httpsCallable(n)(d).then(r=>r.data);
+const fnErr=e=>(e&&e.message&&e.message!=='internal')?e.message:'حدث خطأ، حاول لاحقاً';
 
 let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=null;
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
@@ -368,7 +378,8 @@ async function makeRoom(){
  const r={name:n,hostUid:U.uid,hostName:me.name,hostId:me.id,count:0,vip:false};
  try{await db.collection('rooms').doc(U.uid).set({...r,createdAt:FV.serverTimestamp()});closeSheet();enterRoom(U.uid,{...r,rid:U.uid})}catch(e){toast(authErr(e.code))}
 }
-let RM=null,SEATS=Array(8).fill(null),RMS=[],mySeat=-1,stream=null,rUn=[],rhb=null,enterAt=0;
+let RM=null,SEATS=Array(8).fill(null),RMS=[],mySeat=-1,stream=null,rUn=[],rhb=null,enterAt=0,MEMS=[];
+const MACT=90000;
 const roomRef=()=>db.collection('rooms').doc(RM.rid);
 
 /* ===== الصوت الحقيقي: WebRTC عبر Firestore (شبكة مباشرة بين المتحدثين والمستمعين) ===== */
@@ -419,24 +430,37 @@ function rtcStop(){Object.keys(LP).forEach(lisClose);Object.values(SP).forEach(o
 function enterRoom(rid,fb){
  const r=ROOMSL.find(x=>x.rid===rid)||fb;if(!r)return toast('الغرفة غير موجودة');
  if(RM)return;
- RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];mySeat=-1;
+ RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];mySeat=-1;
  $('#rmt').textContent=r.name;$('#rmc').textContent=r.vip?'VIP':'مباشر';
- drawSeats();drawRMsgs();setMic(false);$('#rm').classList.add('on');
+ drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');
  const R=roomRef();rtcInit();
  R.update({count:FV.increment(1)}).catch(()=>{});
+ R.collection('members').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',joined:enterAt,at:Date.now()}).catch(()=>{});
+ rUn.push(R.collection('members').onSnapshot(s=>{MEMS=s.docs.map(d=>d.data());drawMem()}));
  rUn.push(R.collection('seats').onSnapshot(s=>{
   SEATS=Array(8).fill(null);s.docs.forEach(d=>{const v=d.data();if(Date.now()-v.at<90000)SEATS[+d.id]=v});
   mySeat=SEATS.findIndex(x=>x&&x.uid===U.uid);drawSeats();rtcSync()}));
- rUn.push(R.collection('msgs').orderBy('at').limitToLast(60).onSnapshot(s=>{
+ rUn.push(R.collection('msgs').where('at','>=',enterAt).orderBy('at').limitToLast(60).onSnapshot(s=>{
   RMS=s.docs.map(d=>d.data());drawRMsgs();
   s.docChanges().forEach(c=>{if(c.type==='added'){const m=c.doc.data();if(m.gift&&m.at>enterAt&&m.from!==U.uid)fx(m.gift.e,m.gift.tot,m.x)}})}));
- rhb=setInterval(()=>{if(mySeat>-1)R.collection('seats').doc(String(mySeat)).update({at:Date.now()}).catch(()=>{})},30000);
+ rhb=setInterval(()=>{R.collection('members').doc(U.uid).set({at:Date.now()},{merge:true}).catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).update({at:Date.now()}).catch(()=>{});drawMem()},30000);
  if(r.hostUid===U.uid)sitSeat(0);
 }
 async function leaveRoom(){
  setMic(false);rtcStop();
- if(RM){const R=roomRef();if(mySeat>-1)R.collection('seats').doc(String(mySeat)).delete().catch(()=>{});R.update({count:FV.increment(-1)}).catch(()=>{})}
- rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;mySeat=-1;$('#rm').classList.remove('on');
+ if(RM){const R=roomRef();R.collection('members').doc(U.uid).delete().catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).delete().catch(()=>{});R.update({count:FV.increment(-1)}).catch(()=>{})}
+ rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;MEMS=[];mySeat=-1;$('#rm').classList.remove('on');
+}
+const memAct=()=>MEMS.filter(m=>Date.now()-m.at<MACT).sort((a,b)=>(a.joined||0)-(b.joined||0));
+const memAv=m=>avU({av:m.av,name:m.name});
+function drawMem(){
+ const b=$('#mem');if(!b)return;
+ const L=memAct();
+ b.innerHTML=`<div class="st">${L.slice(0,7).map(memAv).join('')}</div><span class="ct">👥 ${L.length} في الغرفة${L.length>7?' · +'+(L.length-7):''}</span>`;
+}
+function memList(){
+ const L=memAct(),onSeat=new Set(SEATS.filter(Boolean).map(s=>s.uid));
+ sheet(`<h3>👥 الموجودون الآن (${L.length})</h3>${L.map(m=>`<div class="ml">${memAv(m)}<b>${esc(m.name||'')}${m.uid===U.uid?' (أنت)':''}</b><span>${m.uid===RM.hostUid?'👑 المضيف':onSeat.has(m.uid)?'🎙️ على المنصة':'🟢 نشط'}</span></div>`).join('')||'<p>لا أحد</p>'}${back}`);
 }
 function drawSeats(){
  $('#seats').innerHTML=SEATS.map((s,i)=>s
@@ -528,7 +552,7 @@ function tool(k){
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;sheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
  if(k===9)sheet(`<h3>🎧 خدمة العملاء</h3><p>اكتب مشكلتك وسنرد عليك.</p><textarea id="sp" rows="4" placeholder="كيف نساعدك؟"></textarea><button class="btn" onclick="support($('#sp').value.trim())">إرسال</button>${back}`);
 }
-async function claim(i){try{await upd({done:FV.arrayUnion(i),xp:FV.increment(TASKS[i][1])});toast('تم الاستلام');tool(2)}catch(e){toast(authErr(e.code))}}
+async function claim(i){try{await callFn('claimTask',{i});toast('تم الاستلام');tool(2)}catch(e){toast(fnErr(e))}}
 async function setFam(v){if(v!==null&&!v)return toast('اكتب اسم العائلة');try{await upd({family:v||''});tool(3)}catch(e){toast(authErr(e.code))}}
 async function verify(a){try{await upd({['ver.'+a]:1});toast('أُرسل الطلب للمراجعة');tool(4)}catch(e){toast(authErr(e.code))}}
 async function invite(){const u=$('#lk').value;try{if(navigator.share){await navigator.share({title:'دردشة صوتية',url:u});return}}catch(e){}try{await navigator.clipboard.writeText(u)}catch(e){}toast('تم نسخ الرابط')}
@@ -605,7 +629,7 @@ async function exchange(all){
  if(d>(me.diamonds||0))return toast('ماساتك أقل من ذلك');
  const c=Math.floor(d*COIN_PER_DIAMOND);
  if(c<1)return toast('الكمية صغيرة جداً');
- try{await upd({diamonds:FV.increment(-d),coins:FV.increment(c),...logu('فك '+d+' ألماسة إلى '+c+' كوين')});toast('تم الفك: +'+c+' كوينز');wallet()}catch(e){toast(authErr(e.code))}
+ try{const r=await callFn('exchangeDiamonds',{d});toast('تم الفك: +'+r.c+' كوينز');wallet()}catch(e){toast(fnErr(e))}
 }
 function giftUI(chat){
  GCTX=chat?'chat':'room';
@@ -635,21 +659,8 @@ async function sendGift(){
  const g=GIFTS[GSEL],tot=g[3]*GQ,to=GOPTS[GTI];
  if((me.coins||0)<tot){toast('رصيدك غير كافٍ، اشحن الكوينز');return rechargeUI(()=>giftUI(GCTX==='chat'))}
  const q=GQ>1?' ×'+GQ:'',t=me.name+' أهدى '+to.name+' '+g[1]+' '+g[2]+q;
- try{
-  await db.runTransaction(async tx=>{
-   const sr=db.collection('users').doc(U.uid),rr=db.collection('users').doc(to.uid),s=await tx.get(sr);
-   if((s.data().coins||0)<tot)throw new Error('low');
-   tx.update(sr,{coins:FV.increment(-tot),...logu('هدية '+g[2]+q+' إلى '+to.name+': −'+tot+' كوين')});
-   tx.update(rr,{diamonds:FV.increment(tot)});
-  });
- }catch(e){return toast(e.message==='low'?'رصيدك غير كافٍ':authErr(e.code))}
- const gm={e:g[1],tot};
- if(GCTX==='room'){
-  const si=SEATS.findIndex(x=>x&&x.uid===to.uid);
-  if(si>-1)roomRef().collection('seats').doc(String(si)).update({g:FV.increment(tot)}).catch(()=>{});
-  roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift:gm,at:Date.now()});
- }else chatPost(t,{gift:gm}).catch(()=>{});
- closeSheet();fx(g[1],tot,t);
+  try{await callFn('sendGift',{k:GSEL,q:GQ,to:to.uid,ctx:GCTX,rid:(GCTX==='room'&&RM)?RM.rid:''})}catch(e){return toast(fnErr(e))}
+  closeSheet();fx(g[1],tot,t);
 }
 function fx(e,tot,t){
  const tier=tot>=1000?3:tot>=100?2:1,b=document.body;
@@ -774,10 +785,9 @@ async function adSet(uid,o){
 }
 async function adAdd(uid,f){
  if(me.role!=='admin')return toast('ليست لديك صلاحية');
- const u=AU.find(x=>x.uid===uid),n=parseInt($('#mn').value,10);
+ const n=parseInt($('#mn').value,10);
  if(!n)return toast('أدخل الكمية');
- if((u[f]||0)+n<0)return toast('الرصيد لا يكفي للخصم');
- try{await db.collection('users').doc(uid).update({[f]:FV.increment(n)});logA(f+' '+n,uid);toast('تم');manage(uid)}catch(e){toast(authErr(e.code))}
+ try{await callFn('adminAdjust',{uid,field:f,n});toast('تم');manage(uid)}catch(e){toast(fnErr(e))}
 }
 function adBan(uid){
  if(uid===U.uid)return toast('لا يمكنك حظر نفسك');
@@ -796,16 +806,7 @@ async function adVer(uid,ok){
 }
 async function adTop(tid,ok){
  if(!can('top'))return toast('ليست لديك صلاحية');
- const t=ATOP.find(x=>x.tid===tid);
- try{
-  await db.runTransaction(async tx=>{
-   const tr=db.collection('topups').doc(tid),d=await tx.get(tr);
-   if(d.data().status!=='pending')throw new Error('done');
-   if(ok)tx.update(db.collection('users').doc(t.uid),{coins:FV.increment(t.coins)});
-   tx.update(tr,{status:ok?'done':'rejected',by:U.uid,doneAt:Date.now()});
-  });
-  logA('topup '+(ok?'ok ':'no ')+t.coins,t.uid);toast(ok?'تمت الموافقة وأُضيف الرصيد':'تم الرفض');
- }catch(e){toast(e.message==='done'?'تمت معالجته مسبقاً':authErr(e.code))}
+ try{await callFn('reviewTopup',{tid,ok:!!ok});toast(ok?'تمت الموافقة وأُضيف الرصيد':'تم الرفض')}catch(e){toast(fnErr(e))}
 }
 async function adRoom(rid,del){
  const r=ROOMSL.find(x=>x.rid===rid);if(!r)return;
