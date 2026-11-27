@@ -2,14 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>دردشة صوتية | VIP</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0820;--sf:#16102f;--sf2:#211748;--wine:#5a1631;--tx:#f7efdc;--mu:#a99fc4;--ok:#5fd6a0;--rd:#e0566b;
 --g:linear-gradient(135deg,#fbe9ae 0%,#d9a94a 48%,#9b6d1c 100%);--gl:#e6bc5a}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
+main,.ov,.box,.msgs{overflow-x:hidden;touch-action:pan-y}
+.subs{touch-action:pan-x pan-y}
+button{touch-action:manipulation}
 body{font-family:Tajawal,system-ui,sans-serif;color:var(--tx);max-width:560px;margin:auto;display:flex;flex-direction:column;
 background:radial-gradient(120% 50% at 50% -10%,#3b1140 0%,transparent 60%),radial-gradient(80% 40% at 100% 100%,#2a1250 0%,transparent 70%),var(--bg)}
 button{font-family:inherit;cursor:pointer}
@@ -65,7 +68,7 @@ nav button.mid i{width:52px;height:52px;border-radius:50%;background:var(--g);di
 .box{width:100%;max-width:560px;margin:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:90%;overflow:auto}
 .box h3{font-family:Amiri,serif;font-size:24px;color:var(--gl)}
 .box p,.mu{color:var(--mu);font-size:14px;line-height:1.7}
-input[type=text],input[type=password],input[type=tel],textarea{width:100%;background:var(--bg);border:1px solid rgba(230,188,90,.3);color:var(--tx);border-radius:13px;padding:13px;font:inherit}
+input[type=text],input[type=password],input[type=tel],textarea{width:100%;background:var(--bg);border:1px solid rgba(230,188,90,.3);color:var(--tx);border-radius:13px;padding:13px;font:inherit;font-size:16px}
 input:focus,textarea:focus{outline:2px solid var(--gl)}
 .li{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid rgba(230,188,90,.25);border-radius:13px;padding:14px;color:var(--tx);font-size:15px;width:100%}
 .bar{height:10px;border-radius:9px;background:var(--bg);overflow:hidden;border:1px solid rgba(230,188,90,.3)}.bar i{display:block;height:100%;background:var(--g)}
@@ -213,6 +216,8 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script>
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
