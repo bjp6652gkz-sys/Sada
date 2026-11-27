@@ -195,6 +195,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
  <input type="text" id="adq" placeholder="بحث بالاسم أو ID أو الهاتف أو البريد" oninput="adQ=this.value;drawAd()" style="margin:0 16px 8px;width:calc(100% - 32px)">
  <div class="list" id="adl"></div>
 </div>
+<div class="ov" id="fm"><div class="oh"><button class="ib" onclick="closeFam()" aria-label="رجوع">›</button><h2 id="fmt"></h2></div><div class="msgs" id="fmsgs"></div><div class="send"><input type="text" id="fin" placeholder="اكتب رسالة للعائلة" onkeydown="if(event.key==='Enter')fSend()"><button class="btn" onclick="fSend()">إرسال</button></div></div>
 <div class="sh" id="sh"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -217,7 +218,7 @@ if(hasFB){firebase.initializeApp(FBCFG);auth=firebase.auth();db=firebase.firesto
 
 let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=null;
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
-let USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={};
+let USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[];
 const BLANK=()=>({name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''});
 const lvl=()=>1+Math.floor((me.xp||0)/100);
 const upd=o=>db.collection('users').doc(U.uid).update(o);
@@ -256,7 +257,7 @@ async function makeProfile(u,x){
 function onAuth(u){
  unsubs.forEach(f=>f());unsubs=[];clearInterval(hb);streams=false;U=u;
  $('#ban').classList.remove('on');
- if(!u){USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
+ if(!u){USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
  unsubs.push(db.collection('users').doc(u.uid).onSnapshot(async d=>{
   if(!d.exists){
    if(!making&&!deleting){making=true;try{const em=u.email||'',ph=em.endsWith('@phone.sada.app');await makeProfile(u,PENDING||{name:'مستخدم',phone:ph?'+'+em.split('@')[0]:'',email:ph?'':em})}catch(e){toast(authErr(e.code))}making=false}
@@ -282,6 +283,7 @@ function startStreams(){
  unsubs.push(Q('users').where('following','array-contains',U.uid).onSnapshot(s=>{FOLLOWERS=s.docs.map(d=>d.id);drawMe()},bad));
  unsubs.push(Q('topups').where('uid','==',U.uid).onSnapshot(s=>{TOPS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
  unsubs.push(Q('config').doc('app').onSnapshot(d=>{CFG=d.exists?d.data():{};announce()},()=>{}));
+ unsubs.push(Q('families').orderBy('at','desc').limit(60).onSnapshot(s=>{FAMS=s.docs.map(d=>({...d.data(),fid:d.id}));if($('#ad').classList.contains('on')&&adTab==='fam')drawAd()},()=>{}));
  upd({lastSeen:Date.now()}).catch(()=>{});hb=setInterval(()=>upd({lastSeen:Date.now()}).catch(()=>{}),60000);
 }
 
@@ -518,10 +520,9 @@ function tool(k){
  if(k===0)return wallet();
  if(k===1)sheet(`<h3>👀 الزوار</h3>${empty('👀','لا زوار بعد','سيظهر هنا من زار ملفك.')}${back}`);
  if(k===2)sheet(`<h3>🎯 المهام</h3>${TASKS.map((t,i)=>`<div class="li"><span>${t[0]}<br><span class="mu">+${t[1]} خبرة</span></span>${me.done.includes(i)?'<span class="bdg">تم</span>':`<button class="btn sm" onclick="claim(${i})">استلام</button>`}</div>`).join('')}${back}`);
- if(k===3)sheet(me.family?`<h3>👨‍👩‍👧 عائلة ${esc(me.family)}</h3><p>أنت قائد العائلة. ادعُ أصدقاءك للانضمام.</p><button class="btn r" onclick="setFam(null)">مغادرة العائلة</button>${back}`
-  :`<h3>👨‍👩‍👧 العائلة</h3><p>أنشئ عائلة باسمك.</p><input type="text" id="fn" maxlength="24" placeholder="اسم العائلة"><button class="btn" onclick="setFam($('#fn').value.trim())">إنشاء عائلة</button>${back}`);
+ if(k===3)return famUI();
  if(k===4)sheet(`<h3>✅ مركز التحقق</h3>${[['phone','📱 رقم الهاتف'],['email','✉️ البريد'],['id','🪪 الهوية']].map(([a,l])=>`<div class="li"><span>${l}</span>${(me.ver||{})[a]?'<span class="bdg">قيد المراجعة</span>':`<button class="btn sm" onclick="verify('${a}')">تحقق</button>`}</div>`).join('')}${back}`);
- if(k===5)sheet(`<h3>🏢 وكالتي</h3><p>الوكالة تتيح لك إدارة مضيفين وكسب عمولات. قدّم طلبك وسيُراجع.</p><button class="btn" onclick="support('طلب وكالة')">تقديم طلب</button>${back}`);
+ if(k===5)return agUI();
  if(k===6)sheet(`<h3>🎒 حقيبة الظهر</h3>${empty('🎒','الحقيبة فارغة','هداياك وإطاراتك ستظهر هنا.')}${back}`);
  if(k===7)sheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p>${back}`);
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;sheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
@@ -534,6 +535,32 @@ async function invite(){const u=$('#lk').value;try{if(navigator.share){await nav
 async function support(x){if(!x)return toast('اكتب رسالتك');try{await db.collection('support').add({uid:U.uid,name:me.name,x,at:Date.now()});closeSheet();toast('وصلت رسالتك، سنرد قريباً')}catch(e){toast(authErr(e.code))}}
 
 /* ===== الاقتصاد: كوينز ← هدية ← ألماس ← كوينز ===== */
+/* ===== العائلات والوكالات (المستخدم) ===== */
+function famUI(){
+ const mine=FAMS.find(f=>(f.members||[]).includes(U.uid));
+ sheet(`<h3>👨‍👩‍👧 العائلات</h3>${FAMS.length?FAMS.map(f=>{const j=(f.members||[]).includes(U.uid);return `<div class="li"><span><b>${esc(f.name)}</b><br><span class="mu">القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></span>${j?`<button class="btn sm" onclick="openFam('${f.fid}')">دردشة</button>`:mine?'':`<button class="btn sm" onclick="joinFam('${f.fid}',1)">انضمام</button>`}</div>`}).join(''):empty('👨‍👩‍👧','لا توجد عائلات بعد','تنشئها الإدارة وتظهر هنا.')}${mine?`<button class="btn r" onclick="joinFam('${mine.fid}',0)">مغادرة ${esc(mine.name)}</button>`:''}${back}`);
+}
+async function joinFam(fid,on){
+ const f=FAMS.find(x=>x.fid===fid);if(!f)return;
+ try{await db.collection('families').doc(fid).update({members:on?FV.arrayUnion(U.uid):FV.arrayRemove(U.uid)});await upd({family:on?f.name:'',familyId:on?fid:''});toast(on?'تم الانضمام':'غادرت العائلة');famUI()}catch(e){toast(authErr(e.code))}
+}
+let FM=null,FMS=[],fUn=null;
+function openFam(fid){
+ const f=FAMS.find(x=>x.fid===fid);if(!f)return;
+ closeSheet();FM=f;FMS=[];$('#fmt').textContent='👨‍👩‍👧 '+f.name;drawFM();$('#fm').classList.add('on');
+ fUn=db.collection('families').doc(fid).collection('msgs').orderBy('at').limitToLast(80).onSnapshot(s=>{FMS=s.docs.map(d=>d.data());drawFM()},e=>toast(authErr(e.code)));
+}
+function closeFam(){fUn&&fUn();fUn=null;FM=null;$('#fm').classList.remove('on')}
+function drawFM(){const b=$('#fmsgs');b.innerHTML=FMS.map(m=>`<div class="m ${m.from===U.uid?'me':''}"><small>${esc(m.name||'')}</small>${esc(m.x)}</div>`).join('');b.scrollTop=1e9}
+function fSend(){
+ const v=$('#fin').value.trim();if(!v||!FM)return;if(me.muted)return toast('أنت مكتوم من الإدارة');
+ $('#fin').value='';db.collection('families').doc(FM.fid).collection('msgs').add({from:U.uid,name:me.name,x:v,at:Date.now()}).catch(e=>toast(authErr(e.code)));
+}
+function agUI(){
+ sheet(`<h3>🏢 وكالتي</h3>`+(me.agency?`<p>أنت عضو في وكالة <b>${esc(me.agency)}</b> ✅</p>`:me.agReq?`<p>طلبك لوكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<p>الوكالة تتيح لك إدارة مضيفين وكسب عمولات. اكتب اسم وكالتك وقدّم الطلب.</p><input type="text" id="agn" maxlength="30" placeholder="اسم الوكالة"><button class="btn" onclick="agSend()">تقديم طلب</button>`)+back);
+}
+async function agSend(){const v=$('#agn').value.trim();if(!v)return toast('اكتب اسم الوكالة');try{await upd({agReq:v});toast('أُرسل الطلب للمراجعة');agUI()}catch(e){toast(authErr(e.code))}}
+
 const COIN_PER_DIAMOND=0.7; /* كل ألماسة تُفك إلى 0.7 كوين (عدّلها) */
 const GCATS=[['hot','🔥 الأكثر'],['love','💘 رومانسية'],['pet','🦁 حيوانات'],['lux','👑 فاخرة'],['party','🎉 احتفال']];
 const GIFTS=[
@@ -672,7 +699,7 @@ async function delGo(){
  deleting=false;
 }
 function switchAcc(){sheet(`<h3>تبديل الحساب</h3><div class="li"><span>${esc(me.name)} · ${esc(me.id)}</span><span class="bdg">الحالي</span></div><button class="btn" onclick="logout()">الدخول بحساب آخر</button><button class="btn g" onclick="openSettings()">رجوع</button>`)}
-async function logout(){closeSheet();if(RM)await leaveRoom();closeChat();auth.signOut()}
+async function logout(){closeSheet();if(RM)await leaveRoom();closeChat();closeFam();auth.signOut()}
 
 
 /* ===== الإعلانات ولوحة الإدارة ===== */
@@ -684,18 +711,18 @@ function announce(){
  sheet(`<h3>📢 إعلان من الإدارة</h3><p style="color:var(--tx);font-size:16px">${esc(a)}</p>${back}`);
 }
 let AU=[],ATOP=[],ASUP=[],ALOG=[],adUn=[],adTab='users',adQ='';
-const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['rooms','الغرف'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
+const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['rooms','الغرف'],['ag','الوكالات'],['fam','العائلات'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
 /* ===== الأدوار: admin = كل شيء، mod = صلاحيات يحددها المدير ===== */
 const isStaff=()=>me.role==='admin'||me.role==='mod';
 const can=k=>me.role==='admin'||(me.role==='mod'&&!!(me.perms&&me.perms[k]));
-const PERM_L=[['ver','التوثيق'],['top','الشحن'],['mute','الكتم'],['ban','الحظر'],['rooms','حذف الغرف'],['help','الدعم']];
-const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),rooms:()=>can('rooms'),help:()=>can('help'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
+const PERM_L=[['ver','التوثيق'],['top','الشحن'],['mute','الكتم'],['ban','الحظر'],['rooms','حذف الغرف'],['help','الدعم'],['ag','الوكالات'],['fam','العائلات']];
+const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),rooms:()=>can('rooms'),help:()=>can('help'),ag:()=>can('ag'),fam:()=>can('fam'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
 const logA=(a,to)=>db.collection('modlog').add({by:U.uid,byName:me.name||'',a,to:to||'',at:Date.now()}).catch(()=>{});
 function openAdmin(){
  if(!isStaff())return;
  adTab='users';adQ='';$('#adq').value='';$('#ad').classList.add('on');
- const bad=e=>toast(authErr(e.code)),live=()=>{if(adTab!=='ann')drawAd()};
- if(TABPERM.users())adUn.push(db.collection('users').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{AU=s.docs.map(d=>d.data());live()},bad));
+ const bad=e=>toast(authErr(e.code)),live=()=>{if(adTab!=='ann'&&adTab!=='fam')drawAd()};
+ if(TABPERM.users()||can('ag'))adUn.push(db.collection('users').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{AU=s.docs.map(d=>d.data());live()},bad));
  if(can('top'))adUn.push(db.collection('topups').where('status','==','pending').onSnapshot(s=>{ATOP=s.docs.map(d=>({...d.data(),tid:d.id})).sort((a,b)=>a.at-b.at);live()},bad));
  if(can('help'))adUn.push(db.collection('support').orderBy('at','desc').limit(50).onSnapshot(s=>{ASUP=s.docs.map(d=>({...d.data(),sid:d.id}));live()},bad));
  if(me.role==='admin')adUn.push(db.collection('modlog').orderBy('at','desc').limit(60).onSnapshot(s=>{ALOG=s.docs.map(d=>d.data());live()},bad));
@@ -720,6 +747,8 @@ function drawAd(){
  if(adTab==='rooms')L.innerHTML=ROOMSL.length?ROOMSL.map(r=>`<div class="row"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}${r.vip?'<span class="chip">VIP</span>':''}</b><span>${esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)}</span></div>${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${r.vip?'إلغاء VIP':'VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">حذف</button></div>`).join(''):empty('🎙️','لا توجد غرف');
  if(adTab==='help')L.innerHTML=ASUP.length?ASUP.map(m=>`<div class="post"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div>${esc(m.x)}</div><button class="btn g sm" style="justify-self:start" onclick="adHelp('${m.sid}')">تمت المعالجة</button></div>`).join(''):empty('🎧','لا رسائل دعم');
  if(adTab==='log')L.innerHTML=ALOG.length?ALOG.map(x=>`<div class="row"><div class="t"><b>${esc(x.byName||'')}</b><span>${esc(x.a)} · ${fmtT(x.at)}</span></div></div>`).join(''):empty('📜','لا يوجد سجل');
+ if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=l.length?l.map(u=>`<div class="row">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)} · ${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</span></div>${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء</button>`}</div>`).join(''):empty('🏢','لا طلبات وكالات')}
+ if(adTab==='fam')L.innerHTML=`<div class="post"><b>إنشاء عائلة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="row"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
  if(adTab==='ann')L.innerHTML=`<div class="post"><b>إعلان لكل المستخدمين</b><textarea id="an1" rows="3" placeholder="نص الإعلان">${esc(CFG.announce||'')}</textarea><button class="btn" onclick="adCfg('announce')">نشر الإعلان</button></div>
   <div class="post"><b>تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
 }
@@ -787,6 +816,29 @@ async function adRoom(rid,del){
 }
 const adHelp=sid=>!can('help')?toast('ليست لديك صلاحية'):db.collection('support').doc(sid).delete().catch(e=>toast(authErr(e.code)));
 async function adCfg(k){if(me.role!=='admin')return toast('ليست لديك صلاحية');const v=$(k==='announce'?'#an1':'#pn1').value.trim();try{await db.collection('config').doc('app').set(k==='announce'?{announce:v,at:Date.now()}:{payNote:v},{merge:true});toast('تم الحفظ')}catch(e){toast(authErr(e.code))}}
+
+async function adAg(uid,k){
+ if(!can('ag'))return toast('ليست لديك صلاحية');
+ const u=AU.find(x=>x.uid===uid);if(!u)return;
+ const o=k===1?{agency:u.agReq,agReq:FV.delete()}:k===0?{agReq:FV.delete()}:{agency:FV.delete()};
+ try{await db.collection('users').doc(uid).update(o);logA('agency '+k,uid);toast('تم')}catch(e){toast(authErr(e.code))}
+}
+async function adFamNew(){
+ if(!can('fam'))return toast('ليست لديك صلاحية');
+ const n=$('#fnn').value.trim(),oid=$('#fno').value.trim();
+ if(!n)return toast('اكتب اسم العائلة');
+ const o=oid?AU.find(u=>u.id===oid):null;if(oid&&!o)return toast('ID غير موجود');
+ try{
+  const r=await db.collection('families').add({name:n,ownerUid:o?o.uid:'',ownerName:o?o.name:'',members:o?[o.uid]:[],at:Date.now()});
+  if(o)await db.collection('users').doc(o.uid).update({family:n,familyId:r.id});
+  logA('family new '+n,o?o.uid:'');toast('تم إنشاء العائلة');drawAd();
+ }catch(e){toast(authErr(e.code))}
+}
+async function adFamDel(fid){
+ if(!can('fam'))return toast('ليست لديك صلاحية');
+ if(!confirm('حذف العائلة نهائياً؟'))return;
+ try{await db.collection('families').doc(fid).delete();logA('family del',fid);toast('تم الحذف')}catch(e){toast(authErr(e.code))}
+}
 
 authMode('login');
 if(hasFB)auth.onAuthStateChanged(onAuth);
