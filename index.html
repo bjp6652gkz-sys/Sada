@@ -163,6 +163,35 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 
 .vf{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2d8cff;color:#fff;font-size:10px;margin-inline:4px;vertical-align:1px}
 .vipn{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.vl1{color:#5fd6a0;font-weight:800}
+.vl2{color:#4aa8ff;font-weight:800}
+.vl3{color:#b57bff;font-weight:800;text-shadow:0 0 8px rgba(181,123,255,.45)}
+.vl4{background:linear-gradient(90deg,#ff7ac6,#ffb86b,#ff7ac6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 3s linear infinite}
+.vl5{background:linear-gradient(90deg,#fbe9ae,#e6a82e,#fff3c4,#e6a82e,#fbe9ae);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.2s linear infinite;filter:drop-shadow(0 0 6px rgba(230,188,90,.6))}
+@keyframes vlm{from{background-position:0 0}to{background-position:200% 0}}
+.vb{font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-inline-start:5px;color:#fff;vertical-align:1px}
+.vb1{background:#2f9e73}.vb2{background:#2f7fd1}.vb3{background:#8a4fd8}.vb4{background:linear-gradient(135deg,#e0568f,#e08a3c)}.vb5{background:var(--g);color:#2a1a05}
+.av:is(.af1,.af2,.af3,.af4,.af5,.af6){box-shadow:0 0 0 3px var(--sf)!important}
+.av:is(.af1,.af2,.af3,.af4,.af5,.af6)::before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;pointer-events:none;background:var(--fr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.af1{--fr:linear-gradient(135deg,#fbe9ae,#d9a94a,#9b6d1c)}
+.af2{--fr:linear-gradient(135deg,#5fd6a0,#2f9e73)}.af2::before{filter:drop-shadow(0 0 5px #5fd6a0)}
+.af3{--fr:conic-gradient(#4aa8ff,#b57bff,#4aa8ff,#b57bff,#4aa8ff)}.af3::before{animation:afs 4s linear infinite}
+.af4{--fr:conic-gradient(#ff3b30,#ff9500,#ffd60a,#34c759,#00c7be,#0a84ff,#bf5af2,#ff3b30)}.af4::before{animation:afs 3s linear infinite}
+.af5{--fr:conic-gradient(#ff3b30,#ff9500,#ffd60a,#ff9500,#ff3b30)}.af5::before{animation:afp 1.4s ease-in-out infinite}
+.af6{--fr:conic-gradient(#fbe9ae,#e6a82e,#fff3c4,#e6a82e,#fbe9ae)}.af6::before{animation:afs 3.5s linear infinite;filter:drop-shadow(0 0 5px rgba(230,188,90,.8))}
+.av.af6::after{content:"👑";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1}
+@keyframes afs{to{transform:rotate(360deg)}}
+@keyframes afp{0%,100%{filter:drop-shadow(0 0 2px #ff9500)}50%{filter:drop-shadow(0 0 9px #ff3b30)}}
+.nf{display:inline-block;padding:1px 10px;border-radius:99px;margin-inline:2px}
+.nf1{border:1.5px solid #d9a94a;background:rgba(217,169,74,.12)}
+.nf2{border:1.5px solid #5fd6a0;box-shadow:0 0 8px rgba(95,214,160,.6),inset 0 0 6px rgba(95,214,160,.3)}
+.nf3{border:1.5px solid #b57bff;background:linear-gradient(135deg,rgba(181,123,255,.28),rgba(74,168,255,.28))}
+.nf4{border:1.5px solid transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,linear-gradient(90deg,#ff7ac6,#ffb86b,#7ad7ff,#ff7ac6) border-box;background-size:100% 100%,300% 100%;animation:vlm 3s linear infinite}
+.nf5{background:var(--g);box-shadow:0 0 10px rgba(230,188,90,.5)}
+.nf5::before{content:"✦ "}.nf5::after{content:" ✦"}
+.nf5,.nf5>span{color:#2a1a05!important;-webkit-text-fill-color:#2a1a05!important}
+.nf5>span{background:none!important;filter:none!important;animation:none!important}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sw button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
 .ttl{font-size:11px;color:#2a1a05;background:var(--g);border-radius:99px;padding:1px 8px;margin-inline-start:6px;font-weight:800}
 .ov .list{overflow:auto;flex:1}
 .chip{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--wine);color:#fff;margin-inline-start:4px}
@@ -331,9 +360,18 @@ const SUBS={
  mom:[['rec','توصية'],['users','مستخدمون']],
  msg:[['all','الكل'],['online','أونلاين'],['top','الأكثر دردشة'],['unread','غير مقروء'],['fav','المفضل'],['fol','المتابعين']]};
 const cur={home:'rec',mom:'rec',msg:'all'};
-const avU=(u,on)=>`<div class="av ${u.av?'img':''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
+const avU=(u,on)=>`<div class="av ${u.av?'img':''} ${afOf(u)?'af'+afOf(u):''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
 const agOf=uid=>AGS.find(a=>(a.members||[]).includes(uid));
-const nm=u=>`<span class="${u.vip?'vipn':''}">${esc(u.name||'')}</span>${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`;
+/* ===== مستويات VIP: تتحدد تلقائياً من إجمالي الكوينز المشحونة (charged) ===== */
+const VIPT=[500,1500,3500,7000,15000]; /* VIP1..VIP5 — عدّل الأرقام كما تريد */
+const autoLv=c=>VIPT.filter(t=>(c||0)>=t).length;
+const vipLv=u=>Math.min(5,Math.max(+u.vipLv||0,autoLv(u.charged),u.vip?1:0));
+const AFN=['بدون','ذهبي','أخضر مضيء','أزرق دوّار','قوس قزح','ناري','ملكي 👑'],NFN=['بدون','ذهبي','نيون أخضر','بنفسجي','قوس قزح','ملكي'];
+const AFA=[0,0,1,2,4,6],NFA=[0,0,0,1,2,5]; /* الإطار التلقائي حسب مستوى VIP (0..5) إذا ما حدده المدير */
+const afOf=u=>typeof u.af==='number'?u.af:AFA[vipLv(u)],nfOf=u=>typeof u.nf==='number'?u.nf:NFA[vipLv(u)];
+const SWC=['#ff4d6d','#ff9f1c','#ffd60a','#5fd6a0','#4aa8ff','#b57bff','#ff7ac6','#ffffff'];
+const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+const nm=u=>{const lv=vipLv(u),col=okCol(u.nc)?u.nc:'',nf=nfOf(u),n=`<span class="${col?'':lv?'vl'+lv:''}" ${col?`style="color:${col};font-weight:800"`:''}>${esc(u.name||'')}</span>`;return `${nf?`<span class="nf nf${nf}">${n}</span>`:n}${lv?`<span class="vb vb${lv}">VIP ${lv}</span>`:''}${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`};
 const empty=(i,t,s)=>`<div class="empty"><span class="big">${i}</span><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;
 const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||'مستخدم',av:''};
 const roomRow=r=>`<div class="row ${r.vip?'vip':''}" onclick="enterRoom('${r.rid}')"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>${r.hostUid===U.uid?'غرفتك':'المضيف: '+esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)} · ⭐ ${(r.followers||[]).length}</span></div>${r.vip?'<span class="crest">VIP</span>':''}<button class="btn sm">دخول</button></div>`;
@@ -1093,7 +1131,17 @@ function manage(uid){
  const P=u.perms||{};
  sheet(`<h3>${nm(u)}</h3>
  <p>ID: ${esc(u.id)}<br>${esc(u.email||'')} ${esc(u.phone||'')}<br>المستوى ${1+Math.floor((u.xp||0)/100)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</p>
- <div class="pk">${can('ver')?`<button onclick="adSet('${uid}',{verified:${!u.verified}})">${u.verified?'إلغاء التوثيق':'✔ توثيق'}</button>`:''}${adm?`<button onclick="adSet('${uid}',{vip:${!u.vip}})">${u.vip?'إلغاء VIP':'👑 VIP'}</button>`:''}${can('mute')?`<button onclick="adSet('${uid}',{muted:${!u.muted}})">${u.muted?'فك الكتم':'🔇 كتم'}</button>`:''}</div>
+ <div class="mu">VIP الحالي: ${vipLv(u)} · إجمالي الشحن: ${u.charged||0} كوين</div>
+  ${adm?`<div class="pk">${[0,1,2,3,4,5].map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
+  <div class="mu">إطار الصورة:</div>
+  <div class="pk">${AFN.map((t,i)=>`<button onclick="adSet('${uid}',{af:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{af:FV.delete()})">تلقائي</button></div>
+  <div class="mu">إطار الاسم:</div>
+  <div class="pk">${NFN.map((t,i)=>`<button onclick="adSet('${uid}',{nf:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{nf:FV.delete()})">تلقائي</button></div>
+  <div class="mu">لون الاسم (يتجاوز لون المستوى):</div>
+  <div class="sw">${SWC.map(c=>`<button style="background:${c}" onclick="adSet('${uid}',{nc:'${c}'})" aria-label="${c}"></button>`).join('')}</div>
+  <input type="color" id="ncc" value="${okCol(u.nc)?u.nc:'#e6bc5a'}" style="height:46px;padding:4px">
+  <div class="pk"><button onclick="adSet('${uid}',{nc:$('#ncc').value})">🎨 تطبيق اللون</button><button onclick="adSet('${uid}',{nc:''})">إزالة اللون</button></div>`:''}
+  <div class="pk">${can('ver')?`<button onclick="adSet('${uid}',{verified:${!u.verified}})">${u.verified?'إلغاء التوثيق':'✔ توثيق'}</button>`:''}${adm?`<button onclick="adSet('${uid}',{vip:${!u.vip}})">${u.vip?'إلغاء VIP':'👑 VIP'}</button>`:''}${can('mute')?`<button onclick="adSet('${uid}',{muted:${!u.muted}})">${u.muted?'فك الكتم':'🔇 كتم'}</button>`:''}</div>
  ${adm?`<input type="text" id="mt" maxlength="20" placeholder="لقب خاص" value="${esc(u.title||'')}"><button class="btn g" onclick="adSet('${uid}',{title:$('#mt').value.trim()})">حفظ اللقب</button>
  <input type="tel" id="mn" inputmode="numeric" placeholder="الكمية (سالب للخصم)">
  <div class="pk"><button onclick="adAdd('${uid}','coins')">كوينز</button><button onclick="adAdd('${uid}','diamonds')">ألماس</button><button onclick="adAdd('${uid}','xp')">خبرة</button></div>`:''}
@@ -1134,7 +1182,7 @@ async function adTop(tid,ok){
   await db.runTransaction(async tx=>{
    const sn=await tx.get(ref);if(!sn.exists||sn.data().status!=='pending')throw new Error('الطلب تمت معالجته مسبقاً');
    const d=sn.data();tx.update(ref,{status:ok?'done':'rejected',by:U.uid,doneAt:Date.now()});
-   if(ok)tx.update(uRef(d.uid),{coins:FV.increment(d.coins)});
+   if(ok)tx.update(uRef(d.uid),{coins:FV.increment(d.coins),charged:FV.increment(d.coins)});
   });
   toast(ok?'تمت الموافقة وأُضيف الرصيد':'تم الرفض');
  }catch(e){toast(msgErr(e))}
