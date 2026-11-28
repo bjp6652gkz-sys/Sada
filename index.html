@@ -845,17 +845,31 @@ function rechargeUI(r){
  sheet(`<h3>شحن الكوينز</h3><div class="pk">${PACKS.map(([n,pr],i)=>`<button onclick="topupUI(${i})"><b class="gold-t" style="font-size:18px"><i class="cn"></i> ${n}</b><span class="mu">${pr}</span></button>`).join('')}</div>
  <p>اختر الباقة وأرسل طلب الشحن، وتُضاف الكوينز بعد موافقة الإدارة.</p><button class="btn g" onclick="RET()">رجوع</button>`);
 }
+const PM=[['zain','زين كاش','💜'],['fastpay','فاست باي','⚡'],['superqi','سوبر كي (Super Qi)','🟡'],['qi','كي كارد','💳'],['fib','المصرف العراقي FIB','🏦']];
+let PAYN='',PAYL='';
+const payOn=k=>{const p=(CFG.pay||{})[k];return p&&(p.n||p.l)};
 function topupUI(i){
- const [n,pr]=PACKS[i];
- sheet(`<h3>طلب شحن</h3><div class="li"><b class="gold-t" style="font-size:20px"><i class="cn"></i> ${n}</b><span>${pr}</span></div>
+ const [n,pr]=PACKS[i],av=PM.filter(([k])=>payOn(k));
+ if(!av.length)return sheet(`<h3>طلب شحن</h3><div class="li"><b class="gold-t" style="font-size:20px"><i class="cn"></i> ${n}</b><span>${pr}</span></div>
  <p>${esc(CFG.payNote||'حوّل المبلغ حسب تعليمات الإدارة ثم اكتب رقم العملية أدناه.')}</p>
- <input type="text" id="tn" placeholder="رقم العملية أو ملاحظة">
- <button class="btn" onclick="topupSend(${i})">إرسال الطلب</button><button class="btn g" onclick="rechargeUI(RET)">رجوع</button>`);
+ <input type="text" id="tn" placeholder="رقم العملية أو ملاحظة"><button class="btn" onclick="topupSend(${i},'')">إرسال الطلب</button><button class="btn g" onclick="rechargeUI(RET)">رجوع</button>`);
+ sheet(`<h3>شحن ${n} كوينز · ${pr}</h3><p>اختر طريقة الدفع:</p>
+ ${av.map(([k,l,ic])=>`<button class="btn g" onclick="payM(${i},'${k}')">${ic} ${l}</button>`).join('')}
+ <button class="btn g" onclick="rechargeUI(RET)">رجوع</button>`);
 }
-async function topupSend(i){
+function payM(i,k){
+ const [n,pr]=PACKS[i],m=PM.find(x=>x[0]===k),p=(CFG.pay||{})[k]||{};
+ PAYN=p.n||'';PAYL=/^https:\/\//.test(p.l||'')?p.l:'';
+ sheet(`<h3>${m[2]} ${m[1]}</h3><p>المبلغ: <b>${pr}</b> · ${n} كوينز</p>
+ ${PAYN?`<div class="li"><b dir="ltr">${esc(PAYN)}</b><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(PAYN).then(()=>toast('تم النسخ'))">نسخ</button></div>`:''}
+ ${PAYL?`<button class="btn" onclick="window.open(PAYL,'_blank')">💳 فتح صفحة الدفع</button>`:''}
+ <p>${esc(CFG.payNote||'بعد الدفع اكتب رقم العملية أدناه ليُضاف رصيدك بعد المراجعة.')}</p>
+ <input type="text" id="tn" placeholder="رقم العملية"><button class="btn" onclick="topupSend(${i},'${k}')">✅ تم الدفع، إرسال الطلب</button><button class="btn g" onclick="topupUI(${i})">رجوع</button>`);
+}
+async function topupSend(i,k){
  const note=$('#tn').value.trim();if(!note)return toast('اكتب رقم العملية');
  if(TOPS.filter(t=>t.status==='pending').length>=3)return toast('لديك طلبات معلقة كثيرة، انتظر المراجعة');
- try{await db.collection('topups').add({uid:U.uid,name:me.name,id:me.id,coins:PACKS[i][0],price:PACKS[i][1],note,status:'pending',at:Date.now()});closeSheet();toast('أُرسل الطلب، سيُضاف الرصيد بعد موافقة الإدارة')}catch(e){toast(authErr(e.code))}
+ try{await db.collection('topups').add({uid:U.uid,name:me.name,id:me.id,coins:PACKS[i][0],price:PACKS[i][1],method:k||'',note,status:'pending',at:Date.now()});closeSheet();toast('أُرسل الطلب، سيُضاف الرصيد بعد المراجعة')}catch(e){toast(authErr(e.code))}
 }
 async function exchange(all){
  const d=all?(me.diamonds||0):parseInt($('#ex').value,10);
@@ -1069,6 +1083,7 @@ function drawAd(){
  if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=l.length?l.map(u=>`<div class="row">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)} · ${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</span></div>${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء</button>`}</div>`).join(''):empty('🏢','لا طلبات وكالات')}
  if(adTab==='fam')L.innerHTML=`<div class="post"><b>إنشاء عائلة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="row"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
  if(adTab==='ann')L.innerHTML=`<div class="post"><b>إعلان لكل المستخدمين</b><textarea id="an1" rows="3" placeholder="نص الإعلان">${esc(CFG.announce||'')}</textarea><button class="btn" onclick="adCfg('announce')">نشر الإعلان</button></div>
+  <div class="post"><b>طرق الدفع (تظهر أزراراً عند الشحن)</b>${PM.map(([k,l,ic])=>`<b>${ic} ${l}</b><input type="text" id="pn_${k}" dir="ltr" placeholder="رقم الحساب أو المحفظة" value="${esc(((CFG.pay||{})[k]||{}).n||'')}"><input type="text" id="pl_${k}" dir="ltr" placeholder="رابط الدفع https://... (اختياري)" value="${esc(((CFG.pay||{})[k]||{}).l||'')}">`).join('')}<button class="btn" onclick="adPay()">حفظ طرق الدفع</button></div>
   <div class="post"><b>تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
 }
 function manage(uid){
@@ -1132,6 +1147,12 @@ async function adRoom(rid,del){
  try{del?await db.collection('rooms').doc(rid).delete():await db.collection('rooms').doc(rid).update({vip:!r.vip});toast('تم')}catch(e){toast(authErr(e.code))}
 }
 const adHelp=sid=>!can('help')?toast('ليست لديك صلاحية'):db.collection('support').doc(sid).delete().catch(e=>toast(authErr(e.code)));
+async function adPay(){
+ if(me.role!=='admin')return toast('ليست لديك صلاحية');
+ const pay={};PM.forEach(([k])=>{const n=$('#pn_'+k).value.trim(),l=$('#pl_'+k).value.trim();if(l&&!/^https:\/\//.test(l))pay.bad=1;pay[k]={n,l}});
+ if(pay.bad)return toast('الرابط يجب أن يبدأ بـ https://');
+ try{await db.collection('config').doc('app').set({pay},{merge:true});toast('تم حفظ طرق الدفع')}catch(e){toast(authErr(e.code))}
+}
 async function adCfg(k){if(me.role!=='admin')return toast('ليست لديك صلاحية');const v=$(k==='announce'?'#an1':'#pn1').value.trim();try{await db.collection('config').doc('app').set(k==='announce'?{announce:v,at:Date.now()}:{payNote:v},{merge:true});toast('تم الحفظ')}catch(e){toast(authErr(e.code))}}
 
 async function adAg(uid,k){
