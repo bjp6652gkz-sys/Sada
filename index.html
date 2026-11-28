@@ -319,7 +319,7 @@ const fnErr=e=>(e&&e.message&&e.message!=='internal')?e.message:'حدث خطأ،
 
 let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=null;
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
-let USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[],AGS=[];
+let ALLU=null,allLoading=0,NEAR=[],nearOn=0,USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[],AGS=[];
 const BLANK=()=>({name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''});
 const lvl=()=>1+Math.floor((me.xp||0)/100);
 const upd=o=>db.collection('users').doc(U.uid).update(o);
@@ -356,9 +356,9 @@ async function makeProfile(u,x){
  });
 }
 function onAuth(u){
- unsubs.forEach(f=>f());unsubs=[];clearInterval(hb);streams=false;U=u;
+ unsubs.forEach(f=>f());unsubs=[];nearOn=0;NEAR=[];ALLU=null;clearInterval(hb);streams=false;U=u;
  $('#ban').classList.remove('on');
- if(!u){USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];AGS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
+ if(!u){NEAR=[];nearOn=0;USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];AGS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
  unsubs.push(db.collection('users').doc(u.uid).onSnapshot(async d=>{
   if(!d.exists){
    if(!making&&!deleting){making=true;try{const em=u.email||'',ph=em.endsWith('@phone.sada.app');await makeProfile(u,PENDING||{name:'مستخدم',phone:ph?'+'+em.split('@')[0]:'',email:ph?'':em})}catch(e){toast(authErr(e.code))}making=false}
@@ -392,7 +392,7 @@ function startStreams(){
 
 /* ===== القوائم ===== */
 const SUBS={
- home:[['rec','موصى به'],['near','القريبون'],['new','مستخدمون جدد'],['vip','المميز'],['fol','غرفي المتابَعة']],
+ home:[['rec','موصى به'],['near','القريبون'],['new','مستخدمون جدد'],['all','كل المستخدمين'],['vip','المميز'],['fol','غرفي المتابَعة']],
  mom:[['rec','توصية'],['users','مستخدمون']],
  msg:[['all','الكل'],['online','أونلاين'],['top','الأكثر دردشة'],['unread','غير مقروء'],['fav','المفضل'],['fol','المتابعين']]};
 const cur={home:'rec',mom:'rec',msg:'all'};
@@ -452,10 +452,32 @@ const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||
 const roomRow=r=>`<div class="row ${r.vip?'vip':''}" onclick="enterRoom('${r.rid}')"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>${r.hostUid===U.uid?'غرفتك':'المضيف: '+esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)} · ⭐ ${(r.followers||[]).length}</span></div>${r.vip?'<span class="crest">VIP</span>':''}<button class="btn sm">دخول</button></div>`;
 const userRow=u=>{const f=me.following.includes(u.uid);return `<div class="row">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID: ${esc(u.id)}</span></div><button class="btn g sm" onclick="follow('${u.uid}')">${f?'أتابعه':'متابعة'}</button><button class="btn sm" onclick="openChatWith('${u.uid}')">رسالة</button></div>`};
 const composer=()=>`<div class="post"><div class="top">${avU(me)}<button class="li" style="flex:1;color:var(--mu)" onclick="openCam()">ماذا يدور في بالك؟</button></div><div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="openCam('img')">📷 صور</button><button onclick="openCam()">✍️ منشور</button></div></div>`;
+
+/* ===== القريبون: موقع تقريبي (دقة ~1 كم) باختيار المستخدم ===== */
+const hav=(a,b)=>{const r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
+const fmtD=d=>d<1?'أقل من 1 كم':'نحو '+Math.round(d)+' كم';
+function geoSet(refresh){
+ if(!navigator.geolocation)return toast('المتصفح لا يدعم تحديد الموقع');
+ if(!refresh&&!confirm('سيظهر موقعك التقريبي (بدقة نحو 1 كم فقط) للمستخدمين الآخرين الذين فعّلوا القريبين. يمكنك إيقافه في أي وقت. المتابعة؟'))return;
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const geo={lat:Math.round(p.coords.latitude*100)/100,lng:Math.round(p.coords.longitude*100)/100,at:Date.now()};
+  try{await db.collection('users').doc(U.uid).update({geo,geoOn:true});me.geo=geo;me.geoOn=true;draw('home');toast('تم تحديث موقعك التقريبي 📍')}catch(e){toast(authErr(e.code))}
+ },e=>toast(e.code===1?'تم رفض إذن الموقع، فعّله من إعدادات المتصفح':'تعذر تحديد موقعك'),{enableHighAccuracy:false,timeout:12000,maximumAge:600000})}
+async function geoOff(){try{await db.collection('users').doc(U.uid).update({geoOn:false,geo:FV.delete()});me.geoOn=false;me.geo=null;draw('home');toast('تم إيقاف ظهورك في القريبين')}catch(e){toast(authErr(e.code))}}
+const nearRow=(u,d)=>{const f=me.following.includes(u.uid);return `<div class="row">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>📍 ${fmtD(d)} · ID: ${esc(u.id)}</span></div><button class="btn g sm" onclick="follow('${u.uid}')">${f?'أتابعه':'متابعة'}</button><button class="btn sm" onclick="openChatWith('${u.uid}')">رسالة</button></div>`};
+function loadAll(){if(ALLU||allLoading)return;allLoading=1;db.collection('users').orderBy('createdAt','desc').limit(300).get().then(s=>{ALLU=s.docs.map(d=>d.data()).filter(x=>x.uid!==U.uid&&!x.banned);allLoading=0;if(cur.home==='all')draw('home')}).catch(e=>{allLoading=0;toast(authErr(e.code))})}
+function allQ(v){v=v.trim().toLowerCase();document.querySelectorAll('#list-home .row').forEach(r=>r.style.display=!v||r.textContent.toLowerCase().includes(v)?'':'none')}
+function nearView(){
+ if(!me.geoOn||!me.geo)return `<div class="post" style="text-align:center"><div style="font-size:46px">📍</div><b style="font-size:17px">اعرف من حولك</b><p class="mu">فعّل القريبين لترى الحسابات القريبة منك مع المسافة بينك وبينهم. يظهر موقعك التقريبي فقط (دقة نحو 1 كم) للمستخدمين الذين فعّلوا الميزة مثلك، ويمكنك إيقافها في أي وقت.</p><button class="btn" onclick="geoSet()">تفعيل القريبين</button></div>`;
+ if(!nearOn){nearOn=1;unsubs.push(db.collection('users').where('geoOn','==',true).limit(100).onSnapshot(s=>{NEAR=s.docs.map(d=>d.data());if(cur.home==='near')draw('home')},e=>toast(authErr(e.code))))}
+ const l=NEAR.filter(u=>u.uid!==U.uid&&u.geo&&!u.banned).map(u=>({u,d:hav(me.geo,u.geo)})).sort((a,b)=>a.d-b.d);
+ return `<div class="post"><div class="mu" style="margin-bottom:8px">📍 موقعك التقريبي مفعّل</div><div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="geoSet(1)">🔄 تحديث موقعي</button><button onclick="geoOff()">🚫 إيقاف</button></div></div>`+(l.length?l.map(x=>nearRow(x.u,x.d)).join(''):empty('🧭','لا أحد قريب الآن','يظهر هنا من فعّل القريبين.'))}
+
 const R={
  home(){const k=cur.home;
-  if(k==='new')return USERS.length?USERS.map(userRow).join(''):empty('👥','لا يوجد مستخدمون آخرون بعد','سيظهر هنا كل من يسجّل حساباً جديداً.');
-  if(k==='near')return empty('📍','القريبون','تحتاج هذه الميزة إلى إذن الموقع وستُفعّل لاحقاً.');
+  if(k==='new'){const L=USERS.filter(u=>Date.now()-(u.createdAt&&u.createdAt.toMillis?u.createdAt.toMillis():Date.now())<4*864e5);return L.length?L.map(userRow).join(''):empty('👥','لا يوجد مستخدمون جدد','يظهر الحساب الجديد هنا لمدة 4 أيام من إنشائه ثم يختفي من هذا التبويب فقط.')}
+  if(k==='near')return nearView();
+  if(k==='all'){loadAll();if(!ALLU)return empty('⏳','جارٍ التحميل','');return '<input type="text" placeholder="ابحث بالاسم أو ID" oninput="allQ(this.value)" style="margin-bottom:4px">'+(ALLU.length?ALLU.map(userRow).join(''):empty('👥','لا يوجد مستخدمون','سيظهر هنا كل حساب في التطبيق.'))}
   const l=ROOMSL.filter(r=>k==='vip'?r.vip:k==='fol'?(r.followers||[]).includes(U.uid):true).sort((a,b)=>(b.count||0)-(a.count||0));
   return l.length?l.map(roomRow).join(''):empty('🏛️',k==='vip'?'لا توجد غرف مميزة':k==='fol'?'لا تتابع أي غرفة':'لا توجد غرف الآن','افتح تبويب الغرفة وأنشئ غرفتك.')},
  mom(){return composer()+R.momL()},
@@ -719,7 +741,7 @@ async function sendRoomInv(uid){
 
 /* ===== عرض حساب مستخدم ===== */
 async function profile(uid){
- let u=uid===U.uid?me:USERS.find(x=>x.uid===uid);
+ let u=uid===U.uid?me:USERS.find(x=>x.uid===uid)||NEAR.find(x=>x.uid===uid)||(ALLU||[]).find(x=>x.uid===uid);
  if(!u){try{const d=await db.collection('users').doc(uid).get();if(d.exists)u=d.data()}catch(e){}}
  if(!u)return toast('تعذر فتح الحساب');
  const ps=POSTS.filter(p=>p.uid===uid),self=uid===U.uid;
@@ -786,7 +808,7 @@ function openChatUser(uid,name){
  if(CHATS.some(c=>c.cid===CC.cid))ref.set({unread:{[U.uid]:0}},{merge:true}).catch(()=>{});
 }
 function openChat(cid){const c=CHATS.find(x=>x.cid===cid),oid=c.members.find(m=>m!==U.uid),o=USERS.find(u=>u.uid===oid);openChatUser(oid,o?o.name:(c.names||{})[oid]||'مستخدم')}
-function openChatWith(uid){const u=USERS.find(x=>x.uid===uid);openChatUser(uid,u?u.name:'مستخدم')}
+function openChatWith(uid){const u=USERS.find(x=>x.uid===uid)||NEAR.find(x=>x.uid===uid)||(ALLU||[]).find(x=>x.uid===uid);openChatUser(uid,u?u.name:'مستخدم')}
 function closeChat(){if(cUn)cUn();cUn=null;CC=null;$('#ch').classList.remove('on')}
 function drawC(){const b=$('#cmsgs');b.innerHTML=CMS.map(m=>`<div class="m ${m.gift?'gf':m.from===U.uid?'me':''}">${m.gift?'🎁 ':''}${esc(m.x)}</div>`).join('');b.scrollTop=1e9}
 function drawFav(){if(CC)$('#favb').textContent=me.favs.includes(CC.uid)?'⭐':'☆'}
