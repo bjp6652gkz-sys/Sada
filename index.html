@@ -171,8 +171,8 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 @keyframes vlm{from{background-position:0 0}to{background-position:200% 0}}
 .vb{font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-inline-start:5px;color:#fff;vertical-align:1px}
 .vb1{background:#2f9e73}.vb2{background:#2f7fd1}.vb3{background:#8a4fd8}.vb4{background:linear-gradient(135deg,#e0568f,#e08a3c)}.vb5{background:var(--g);color:#2a1a05}
-.av:is(.af1,.af2,.af3,.af4,.af5,.af6){box-shadow:0 0 0 3px var(--sf)!important}
-.av:is(.af1,.af2,.af3,.af4,.af5,.af6)::before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;pointer-events:none;background:var(--fr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.av:is(.af1,.af2,.af3,.af4,.af5,.af6,.af7,.af8){box-shadow:0 0 0 3px var(--sf)!important}
+.av:is(.af1,.af2,.af3,.af4,.af5,.af6,.af7,.af8)::before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;pointer-events:none;background:var(--fr);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .af1{--fr:linear-gradient(135deg,#fbe9ae,#d9a94a,#9b6d1c)}
 .af2{--fr:linear-gradient(135deg,#5fd6a0,#2f9e73)}.af2::before{filter:drop-shadow(0 0 5px #5fd6a0)}
 .af3{--fr:conic-gradient(#4aa8ff,#b57bff,#4aa8ff,#b57bff,#4aa8ff)}.af3::before{animation:afs 4s linear infinite}
@@ -181,6 +181,14 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .af6{--fr:conic-gradient(#fbe9ae,#e6a82e,#fff3c4,#e6a82e,#fbe9ae)}.af6::before{animation:afs 3.5s linear infinite;filter:drop-shadow(0 0 5px rgba(230,188,90,.8))}
 .av.af6::after{content:"👑";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1}
 @keyframes afs{to{transform:rotate(360deg)}}
+.af7{--fr:linear-gradient(135deg,#fff2b0,#f4c542,#b9791a);--fv:var(--f7)}
+.af8{--fr:linear-gradient(135deg,#e8fbff,#7fd0ff,#3a7fc4);--fv:var(--f8)}
+.card .av:is(.af7,.af8)::before,.seat .av:is(.af7,.af8)::before{display:none}
+.card .av:is(.af7,.af8)::after,.seat .av:is(.af7,.af8)::after{content:"";position:absolute;width:217.4%;height:217.4%;left:-58.7%;top:-66.85%;background:var(--fv) center/contain no-repeat;pointer-events:none;z-index:2}
+.seat .av.sp:is(.af7,.af8){animation:none}
+.seat .av.sp:is(.af7,.af8)::after{animation:fpl 1.1s ease-in-out infinite}
+@keyframes fpl{50%{transform:scale(1.06);filter:drop-shadow(0 0 10px #ffd66b)}}
+
 @keyframes afp{0%,100%{filter:drop-shadow(0 0 2px #ff9500)}50%{filter:drop-shadow(0 0 9px #ff3b30)}}
 .nf{display:inline-block;padding:1px 10px;border-radius:99px;margin-inline:2px}
 .nf1{border:1.5px solid #d9a94a;background:rgba(217,169,74,.12)}
@@ -192,6 +200,8 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .nf5,.nf5>span{color:#2a1a05!important;-webkit-text-fill-color:#2a1a05!important}
 .nf5>span{background:none!important;filter:none!important;animation:none!important}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.sw button{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.4)}
+.sb{font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-inline-start:4px;vertical-align:1px;color:#fff}
+.sb1{background:#4b8f7a}.sb2{background:#2f7fd1}.sb3{background:#8a4fd8}.sb4{background:var(--g);color:#2a1a05}
 .ttl{font-size:11px;color:#2a1a05;background:var(--g);border-radius:99px;padding:1px 8px;margin-inline-start:6px;font-weight:800}
 .ov .list{overflow:auto;flex:1}
 .chip{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--wine);color:#fff;margin-inline-start:4px}
@@ -366,12 +376,37 @@ const agOf=uid=>AGS.find(a=>(a.members||[]).includes(uid));
 const VIPT=[500,1500,3500,7000,15000]; /* VIP1..VIP5 — عدّل الأرقام كما تريد */
 const autoLv=c=>VIPT.filter(t=>(c||0)>=t).length;
 const vipLv=u=>Math.min(5,Math.max(+u.vipLv||0,autoLv(u.charged),u.vip?1:0));
+/* ===== مستوى الدعم: يرتفع حسب إجمالي كوينز الهدايا التي أرسلها الشخص (sup) ===== */
+const SUPT=[1000,5000,15000,40000,100000,250000,600000,1500000,4000000,10000000]; /* دعم 1..10 */
+const supLv=u=>SUPT.filter(t=>(u.sup||0)>=t).length;
+const supTier=l=>l<=3?1:l<=6?2:l<=8?3:4;
+const supInfo=u=>{const s=u.sup||0,l=supLv(u),nx=SUPT[l],pv=SUPT[l-1]||0;return{lv:l,left:nx?nx-s:0,pct:nx?Math.round((s-pv)/(nx-pv)*100):100}};
+/* ===== هدايا الحظ: [مضاعف القيمة، الاحتمال] — العائد المتوقع الإجمالي ≈ 85% ===== */
+const LUCKY=[[2,.15],[5,.05],[10,.015],[50,.002],[500,.0001]];
+const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
+function luckRoll(n,p){let w=0;for(let i=0;i<n;i++){const r=rnd();let c=0;for(const[m,pr]of LUCKY){c+=pr;if(r<c){w+=m*p;break}}}return w}
 const AFN=['بدون','ذهبي','أخضر مضيء','أزرق دوّار','قوس قزح','ناري','ملكي 👑'],NFN=['بدون','ذهبي','نيون أخضر','بنفسجي','قوس قزح','ملكي'];
+AFN.push('التاج الذهبي 👑✨','الجليدي ❄️');
+/* ===== إطارات SVG متحركة (تاج وأجنحة): af7 ذهبي، af8 جليدي ===== */
+function mkFrame(p){
+ let w='';
+ [1,-1].forEach(sd=>{for(let a=28;a<=118;a+=13){const L=58+26*Math.sin((a-20)/100*Math.PI);
+  w+=`<path transform="translate(200,215) scale(${sd},1) rotate(${a}) translate(0,-96)" d="M0 0C14 -${L*.25} 15 -${L*.7} 0 -${L}C-15 -${L*.7} -14 -${L*.25} 0 0Z" fill="url(#w)" stroke="${p.st}" stroke-width="1.6"/>`}});
+ let sp='';
+ for(let i=0;i<12;i++){const t=i*2.4,r=112+(i%4)*14;sp+=`<circle cx="${200+Math.cos(t)*r*1.15}" cy="${215+Math.sin(t)*r}" r="${1.6+(i%3)}" fill="#fff"><animate attributeName="opacity" values="0;1;0" dur="${1.6+(i%4)*.4}s" begin="${(i%5)*.4}s" repeatCount="indefinite"/></circle>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.r1}"/><stop offset=".45" stop-color="${p.r2}"/><stop offset="1" stop-color="${p.r3}"/></linearGradient><linearGradient id="w" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${p.w1}"/><stop offset=".6" stop-color="#fffbe8"/><stop offset="1" stop-color="#fff"/></linearGradient><radialGradient id="m" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="${p.gm}"/><stop offset="1" stop-color="${p.gd}"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.gm}"/><stop offset="1" stop-color="${p.gd}"/></linearGradient></defs>${w}<circle cx="200" cy="215" r="100" fill="none" stroke="url(#g)" stroke-width="13"/><circle cx="200" cy="215" r="107" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="200" cy="215" r="100" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="50 580"><animateTransform attributeName="transform" type="rotate" from="0 200 215" to="360 200 215" dur="3s" repeatCount="indefinite"/></circle><path d="M158 118L146 66L178 90L200 46L222 90L254 66L242 118Q200 128 158 118Z" fill="url(#g)" stroke="${p.st}" stroke-width="2" stroke-linejoin="round"/><circle cx="200" cy="96" r="9" fill="url(#m)" stroke="${p.r1}" stroke-width="2"/><circle cx="172" cy="100" r="5" fill="url(#m)"/><circle cx="228" cy="100" r="5" fill="url(#m)"/><circle cx="146" cy="66" r="4.5" fill="#fff"/><circle cx="254" cy="66" r="4.5" fill="#fff"/><circle cx="200" cy="46" r="5" fill="#fff"/><path d="M142 318H258L276 338L200 374L124 338Z" fill="url(#g)" stroke="${p.st}" stroke-width="2" stroke-linejoin="round"/><path d="M150 326H250L262 338L200 364L138 338Z" fill="url(#b)"/><path d="M200 300L214 322H186Z" fill="url(#m)" stroke="${p.r1}" stroke-width="2"/><text x="200" y="349" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" font-family="Georgia,serif" fill="${p.tx}" stroke="${p.st}" stroke-width=".8">${p.t}</text>${sp}</svg>`;
+ return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")'}
+(function(){const R=document.documentElement.style;
+ R.setProperty('--f7',mkFrame({r1:'#fff2b0',r2:'#f4c542',r3:'#b9791a',w1:'#f0b73a',st:'#8a5a10',gm:'#8b3fe0',gd:'#4b1a95',tx:'#ffd45a',t:'BD'}));
+ R.setProperty('--f8',mkFrame({r1:'#e8fbff',r2:'#7fd0ff',r3:'#3a7fc4',w1:'#6fb8ee',st:'#2a5f96',gm:'#2bd1ff',gd:'#1b5fb0',tx:'#e8fbff',t:'VIP'}))})();
+const afSeat=uid=>{const u=uid===U.uid?me:USERS.find(x=>x.uid===uid),f=u?afOf(u):0;return f>=7?'af'+f:''};
+async function equipFrame(i){try{await db.collection('users').doc(U.uid).update({af:i});me.af=i;drawMe();closeSheet();toast('تم تفعيل الإطار ✨')}catch(e){toast(authErr(e.code))}}
+
 const AFA=[0,0,1,2,4,6],NFA=[0,0,0,1,2,5]; /* الإطار التلقائي حسب مستوى VIP (0..5) إذا ما حدده المدير */
 const afOf=u=>typeof u.af==='number'?u.af:AFA[vipLv(u)],nfOf=u=>typeof u.nf==='number'?u.nf:NFA[vipLv(u)];
 const SWC=['#ff4d6d','#ff9f1c','#ffd60a','#5fd6a0','#4aa8ff','#b57bff','#ff7ac6','#ffffff'];
 const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
-const nm=u=>{const lv=vipLv(u),col=okCol(u.nc)?u.nc:'',nf=nfOf(u),n=`<span class="${col?'':lv?'vl'+lv:''}" ${col?`style="color:${col};font-weight:800"`:''}>${esc(u.name||'')}</span>`;return `${nf?`<span class="nf nf${nf}">${n}</span>`:n}${lv?`<span class="vb vb${lv}">VIP ${lv}</span>`:''}${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`};
+const nm=u=>{const lv=vipLv(u),col=okCol(u.nc)?u.nc:'',nf=nfOf(u),n=`<span class="${col?'':lv?'vl'+lv:''}" ${col?`style="color:${col};font-weight:800"`:''}>${esc(u.name||'')}</span>`;return `${nf?`<span class="nf nf${nf}">${n}</span>`:n}${lv?`<span class="vb vb${lv}">VIP ${lv}</span>`:''}${supLv(u)?`<span class="sb sb${supTier(supLv(u))}">💝 ${supLv(u)}</span>`:''}${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`};
 const empty=(i,t,s)=>`<div class="empty"><span class="big">${i}</span><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;
 const userOf=(uid,name)=>uid===U.uid?me:USERS.find(x=>x.uid===uid)||{name:name||'مستخدم',av:''};
 const roomRow=r=>`<div class="row ${r.vip?'vip':''}" onclick="enterRoom('${r.rid}')"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>${r.hostUid===U.uid?'غرفتك':'المضيف: '+esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)} · ⭐ ${(r.followers||[]).length}</span></div>${r.vip?'<span class="crest">VIP</span>':''}<button class="btn sm">دخول</button></div>`;
@@ -662,7 +697,7 @@ async function profile(uid){
 }
 function drawSeats(){
  $('#seats').innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
-  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
+  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
 async function sitSeat(i){
@@ -729,7 +764,7 @@ $('#tools').innerHTML=TOOLS.map(([i,l],k)=>`<button onclick="tool(${k})"><i>${i}
 function setBal(){[['mycoin',me.coins||0],['mydia',me.diamonds||0]].forEach(([i,v])=>{const e=$('#'+i);if(e.textContent!=v){e.textContent=v;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}})}
 function drawMe(){
  $('#myname').innerHTML=nm(me);$('#adbtn').style.display=isStaff()?'':'none';$('#myid').textContent=me.id;$('#mylv').textContent='المستوى '+lvl();
- const a=$('#myav');a.classList.toggle('img',!!me.av);a.style.backgroundImage=me.av?`url(${me.av})`:'';$('#mych').textContent=me.av?'':(me.name||'م')[0];
+ const a=$('#myav');a.classList.toggle('img',!!me.av);a.style.backgroundImage=me.av?`url(${me.av})`:'';$('#mych').textContent=me.av?'':(me.name||'م')[0];a.className=a.className.replace(/\baf\d\b/g,'').trim();{const f=afOf(me);if(f>=7)a.classList.add('af'+f)}
  setBal();
  const f=me.following||[];$('#c1').textContent=f.length;$('#c2').textContent=f.filter(x=>FOLLOWERS.includes(x)).length;$('#c3').textContent=FOLLOWERS.length;
 }
@@ -747,7 +782,7 @@ function tool(k){
  if(k===3)return famUI();
  if(k===4)sheet(`<h3>✅ مركز التحقق</h3>${[['phone','📱 رقم الهاتف'],['email','✉️ البريد'],['id','🪪 الهوية']].map(([a,l])=>`<div class="li"><span>${l}</span>${(me.ver||{})[a]?'<span class="bdg">قيد المراجعة</span>':`<button class="btn sm" onclick="verify('${a}')">تحقق</button>`}</div>`).join('')}${back}`);
  if(k===5)return agUI();
- if(k===6)sheet(`<h3>🎒 حقيبة الظهر</h3>${empty('🎒','الحقيبة فارغة','هداياك وإطاراتك ستظهر هنا.')}${back}`);
+ if(k===6){const own=[...new Set([0,AFA[vipLv(me)],...(me.frs||[])])].filter(i=>i<AFN.length);sheet(`<h3>🎒 حقيبة الظهر</h3><div class="mu">إطاراتي:</div>${own.map(i=>`<div class="li"><span>${AFN[i]}</span>${afOf(me)===i?'<span class="bdg">مفعّل</span>':`<button class="btn sm" onclick="equipFrame(${i})">استخدام</button>`}</div>`).join('')}${back}`)}
  if(k===7)sheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p>${back}`);
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;sheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
  if(k===9)sheet(`<h3>🎧 خدمة العملاء</h3><p>اكتب مشكلتك وسنرد عليك.</p><textarea id="sp" rows="4" placeholder="كيف نساعدك؟"></textarea><button class="btn" onclick="support($('#sp').value.trim())">إرسال</button>${back}`);
@@ -858,13 +893,15 @@ async function agKick(aid,uid){
 }
 
 const COIN_PER_DIAMOND=0.7; /* كل ألماسة تُفك إلى 0.7 كوين (عدّلها) */
-const GCATS=[['hot','🔥 الأكثر'],['love','💘 رومانسية'],['pet','🦁 حيوانات'],['lux','👑 فاخرة'],['party','🎉 احتفال']];
+const GCATS=[['hot','🔥 الأكثر'],['love','💘 رومانسية'],['pet','🦁 حيوانات'],['lux','👑 فاخرة'],['party','🎉 احتفال'],['mega','💰 الملوك'],['luck','🎰 الحظ']];
 const GIFTS=[
 ['hot','🌹','وردة',10],['hot','❤️','قلب',20],['hot','👏','تصفيق',5],['hot','🍦','آيس كريم',15],['hot','☕','قهوة',20],['hot','🥤','عصير',12],['hot','🎈','بالون',30],['hot','🧸','دبدوب',50],['hot','🔥','نار',40],['hot','⭐','نجمة',25],['hot','🍀','حظ سعيد',35],['hot','🎤','مايك ذهبي',99],
 ['love','🍓','فراولة',30],['love','💋','قبلة',45],['love','🍫','شوكولاتة',60],['love','🫶','حب',70],['love','🌷','توليب',80],['love','💌','رسالة حب',99],['love','💐','باقة ورد',150],['love','🕊️','حمامة سلام',180],['love','💘','سهم الحب',199],['love','🌙','قمر',250],['love','💍','خاتم',299],['love','💞','قلبان',400],
 ['pet','🦋','فراشة',60],['pet','🐼','باندا',300],['pet','🐬','دولفين',350],['pet','🐪','جمل',400],['pet','🐯','نمر',450],['pet','🦁','أسد',500],['pet','🦅','صقر',600],['pet','🐎','حصان أصيل',700],['pet','🦚','طاووس',800],['pet','🐘','فيل',900],['pet','🦄','يونيكورن',1200],['pet','🐉','تنين',1500],
 ['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],
-['party','🎁','صندوق هدية',90],['party','🎊','قصاصات',100],['party','🎉','احتفال',120],['party','🎂','كعكة',180],['party','🎷','ساكسفون',220],['party','🎻','كمان',240],['party','🪩','كرة ديسكو',260],['party','🎆','ألعاب نارية',300],['party','🌈','قوس قزح',350],['party','🏆','كأس',800]];
+['party','🎁','صندوق هدية',90],['party','🎊','قصاصات',100],['party','🎉','احتفال',120],['party','🎂','كعكة',180],['party','🎷','ساكسفون',220],['party','🎻','كمان',240],['party','🪩','كرة ديسكو',260],['party','🎆','ألعاب نارية',300],['party','🌈','قوس قزح',350],['party','🏆','كأس',800],
+['mega','🏙️','برج ملكي',20000],['mega','🛩️','طائرة ملكية',50000],['mega','🏯','قلعة الملوك',100000],['mega','🪐','كوكب',250000],['mega','🌠','سماء الذهب',500000],['mega','💠','ماسة الملوك',1000000],['mega','🌍','العالم',2000000],
+['luck','🪙','عملة الحظ',10],['luck','🎲','نرد الحظ',50],['luck','🎰','ماكينة الحظ',100],['luck','🐞','دعسوقة الحظ',200],['luck','🧿','عين الحظ',500],['luck','🎯','الهدف الذهبي',1000],['luck','🌟','نجمة الحظ',5000]];
 const PACKS=[[100,'1$'],[500,'4.5$'],[1000,'9$'],[5000,'42$']];
 const NOMOTION=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let RET=()=>{},GOPTS=[],GTI=0,GCTX='room',GCAT='hot',GSEL=-1,GQ=1;
@@ -927,40 +964,47 @@ function giftUI(chat){
  if(!GOPTS.length)return toast('لا أحد آخر في الغرفة لإرسال هدية له');
  GTI=0;GSEL=-1;GQ=1;drawGift();
 }
-function giftCards(){return GIFTS.map((g,k)=>g[0]===GCAT?`<button class="gc ${g[3]>=1000?'epic':''} ${k===GSEL?'sel':''}" data-k="${k}" onclick="pickGift(${k})"><span class="ge">${g[1]}</span><b>${g[2]}</b><span class="gp"><i class="cn"></i>${g[3]}</span></button>`:'').join('')}
+function giftCards(){return GIFTS.map((g,k)=>g[0]===GCAT?`<button class="gc ${g[3]>=1000?'epic':''} ${k===GSEL?'sel':''}" data-k="${k}" onclick="pickGift(${k})"><span class="ge">${g[1]}</span><b>${g[2]}</b><span class="gp"><i class="cn"></i>${g[3].toLocaleString('en')}</span></button>`:'').join('')}
 
 function drawGift(){
- const chat=GCTX==='chat';
+ const chat=GCTX==='chat',si=supInfo(me);
  sheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>🎁 الهدايا</h3>
   <button class="li" style="width:auto;padding:6px 12px;gap:10px" onclick="rechargeUI(()=>giftUI(${chat}))"><b class="gold-t"><i class="cn"></i> ${me.coins||0}</b><span class="crest">＋ شحن</span></button></div>
- ${chat?`<p>إلى: <b>${esc(GOPTS[0].name)}</b></p>`:`<div class="subs" style="padding:0">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${esc(o.name)}</button>`).join('')}</div>`}
+ <div class="mu" style="font-size:12px">💝 مستوى دعمك ${si.lv}${si.left?' · باقي '+si.left.toLocaleString('en')+' كوين للمستوى التالي':' · أعلى مستوى'}</div><div style="height:5px;border-radius:9px;background:var(--sf2);overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:${si.pct}%;background:var(--g)"></div></div>
+  ${chat?`<p>إلى: <b>${esc(GOPTS[0].name)}</b></p>`:`<div class="subs" style="padding:0">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${esc(o.name)}</button>`).join('')}</div>`}
  <div class="subs" style="padding:0">${GCATS.map(([k,l])=>`<button class="${k===GCAT?'on':''}" onclick="GCAT='${k}';GSEL=-1;drawGift()">${l}</button>`).join('')}</div>
- <div class="gg">${giftCards()}</div>
+ ${GCAT==='luck'?`<p style="font-size:12px">🍀 هدية الحظ قد تعيد لك جزءاً من قيمتها كوينز: ${LUCKY.map(([m,p])=>'×'+m+' ('+(+(p*100).toFixed(2))+'%)').join(' · ')}</p>`:''}
+  <div class="gg">${giftCards()}</div>
  <div class="gb"><div class="qs">${[1,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn" id="gsend" onclick="sendGift()" disabled>اختر هدية</button></div>${back}`);
  upSend();
 }
 function pickGift(k){GSEL=k;document.querySelectorAll('.gc').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));upSend()}
 function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));upSend()}
-function upSend(){const b=$('#gsend');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';return}const g=GIFTS[GSEL];b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+g[3]*GQ}
+function upSend(){const b=$('#gsend');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';return}const g=GIFTS[GSEL];b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+(g[3]*GQ).toLocaleString('en')}
 
 async function sendGift(){
  if(GSEL<0)return;
  if(me.muted)return toast('أنت مكتوم من الإدارة');
  const g=GIFTS[GSEL],tot=g[3]*GQ,to=GOPTS[GTI];
  if((me.coins||0)<tot){toast('رصيدك غير كافٍ، اشحن الكوينز');return rechargeUI(()=>giftUI(GCTX==='chat'))}
- const q=GQ>1?' ×'+GQ:'',t=me.name+' أهدى '+to.name+' '+g[1]+' '+g[2]+q;
+ const q=GQ>1?' ×'+GQ:'';let t=me.name+' أهدى '+to.name+' '+g[1]+' '+g[2]+q,win=0;
+  const up=supLv({sup:(me.sup||0)+tot}),was=supLv(me);
   try{
    await db.runTransaction(async tx=>{
     const a=await tx.get(uRef(U.uid));
     if((a.data().coins||0)<tot)throw new Error('رصيدك غير كافٍ، اشحن الكوينز');
-    tx.update(uRef(U.uid),{coins:FV.increment(-tot)});
+    win=g[0]==='luck'?luckRoll(GQ,g[3]):0;
+    tx.update(uRef(U.uid),{coins:FV.increment(win-tot),sup:FV.increment(tot)});
     tx.update(uRef(to.uid),{diamonds:FV.increment(tot)});
    });
+   if(win)t+=' 🍀 وربح '+win.toLocaleString('en')+' كوينز';
    const gift={e:g[1],tot,n:g[2]};
    if(GCTX==='chat')await chatPost(t,{gift});
    else await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,at:Date.now()});
   }catch(e){return toast(msgErr(e))}
   closeSheet();fx(g[1],tot,t);
+ if(g[0]==='luck')toast(win?'🎉 مبروك! ربحت '+win.toLocaleString('en')+' كوينز':'حظ أوفر في المرة القادمة 🍀');
+ if(up>was)setTimeout(()=>toast('💝 ارتفع مستوى دعمك إلى '+up),g[0]==='luck'?2200:0);
 }
 const GSVG={
 crown:`<svg viewBox="0 0 200 160"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#a8741a"/></linearGradient><radialGradient id="g2"><stop offset="0" stop-color="#ff8a98"/><stop offset="1" stop-color="#b3122f"/></radialGradient></defs><path d="M20 130 10 45l45 40 45-65 45 65 45-40-10 85z" fill="url(#g1)" stroke="#8a5a10" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="128" width="160" height="22" rx="6" fill="url(#g1)" stroke="#8a5a10" stroke-width="3"/><circle cx="100" cy="30" r="9" fill="url(#g2)"/><circle cx="12" cy="48" r="8" fill="url(#g2)"/><circle cx="188" cy="48" r="8" fill="url(#g2)"/><circle cx="60" cy="139" r="6" fill="#5ec8ff"/><circle cx="100" cy="139" r="7" fill="url(#g2)"/><circle cx="140" cy="139" r="6" fill="#5ec8ff"/><path d="M40 125 28 70l32 25" fill="none" stroke="#fff9" stroke-width="4" stroke-linecap="round"/></svg>`,
@@ -970,8 +1014,8 @@ car:`<svg viewBox="0 0 300 120"><defs><linearGradient id="g6" x1="0" y1="0" x2="
 const HERO={'🚀':['rocket','rise'],'🏎️':['car','drive'],'🚗':['car','drive'],'👑':['crown','spin'],'💎':['gem','spin']};
 const ANIM={'✈️':'fly','🚁':'fly','🛥️':'drive','🐎':'drive','🐪':'drive','🦅':'fly','🕊️':'fly','🦋':'fly','🏰':'spin','🏝️':'spin','🌌':'spin','🦄':'spin','🐉':'spin','💍':'spin','⌚':'spin','🏆':'spin'};
 const FXM={'🎆':'fireworks','🌌':'stars','🌙':'stars','⭐':'stars','🌈':'confetti','🌹':'petals','🌷':'petals','💐':'petals','🦋':'petals','🕊️':'petals','🚀':'stars','💎':'sparkle','🔥':'fire','🍀':'sparkle'};
-const DEF={hot:'sparkle',love:'hearts',pet:'sparkle',lux:'gold',party:'confetti'};
-const GCOL={hot:'#ffb347',love:'#ff5a8a',pet:'#6ee7b7',lux:'#ffd34d',party:'#a78bfa'};
+const DEF={hot:'sparkle',love:'hearts',pet:'sparkle',lux:'gold',party:'confetti',mega:'gold',luck:'sparkle'};
+const GCOL={hot:'#ffb347',love:'#ff5a8a',pet:'#6ee7b7',lux:'#ffd34d',party:'#a78bfa',mega:'#ffd34d',luck:'#7cfc00'};
 const GP=(()=>{
  let cv,x,P=[],on=0,W=0,H=0,last=0;const R=(a,b)=>a+Math.random()*(b-a);
  const fit=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}x.setTransform(d,0,0,d,0,0)};
@@ -1131,10 +1175,12 @@ function manage(uid){
  const P=u.perms||{};
  sheet(`<h3>${nm(u)}</h3>
  <p>ID: ${esc(u.id)}<br>${esc(u.email||'')} ${esc(u.phone||'')}<br>المستوى ${1+Math.floor((u.xp||0)/100)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</p>
- <div class="mu">VIP الحالي: ${vipLv(u)} · إجمالي الشحن: ${u.charged||0} كوين</div>
+ <div class="mu">VIP الحالي: ${vipLv(u)} · إجمالي الشحن: ${u.charged||0} كوين · دعم: ${supLv(u)} (${u.sup||0})</div>
   ${adm?`<div class="pk">${[0,1,2,3,4,5].map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
   <div class="mu">إطار الصورة:</div>
   <div class="pk">${AFN.map((t,i)=>`<button onclick="adSet('${uid}',{af:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{af:FV.delete()})">تلقائي</button></div>
+  <div class="mu">منح إطار (يظهر في حقيبته):</div>
+  <div class="pk">${[7,8].map(i=>`<button onclick="adSet('${uid}',{frs:FV.arrayUnion(${i})})">${AFN[i]}</button>`).join('')}</div>
   <div class="mu">إطار الاسم:</div>
   <div class="pk">${NFN.map((t,i)=>`<button onclick="adSet('${uid}',{nf:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{nf:FV.delete()})">تلقائي</button></div>
   <div class="mu">لون الاسم (يتجاوز لون المستوى):</div>
