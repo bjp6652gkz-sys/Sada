@@ -318,6 +318,7 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 @keyframes rys{0%{opacity:0;transform:rotate(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:rotate(70deg) scale(1.3)}}
 .gmv{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;z-index:71;pointer-events:none;mix-blend-mode:screen}
 .hero img{width:100%;height:auto;display:block}
+.gmv.full{object-fit:cover;mix-blend-mode:normal;background:#000;z-index:9999;pointer-events:auto}
 .gti{width:44px;height:44px;object-fit:contain}
 </style>
 </head>
@@ -1057,7 +1058,7 @@ const GIFTS=[
 ['hot','🌹','وردة',10],['hot','❤️','قلب',20],['hot','👏','تصفيق',5],['hot','🍦','آيس كريم',15],['hot','☕','قهوة',20],['hot','🥤','عصير',12],['hot','🎈','بالون',30],['hot','🧸','دبدوب',50],['hot','🔥','نار',40],['hot','⭐','نجمة',25],['hot','🍀','حظ سعيد',35],['hot','🎤','مايك ذهبي',99],
 ['love','🍓','فراولة',30],['love','💋','قبلة',45],['love','🍫','شوكولاتة',60],['love','🫶','حب',70],['love','🌷','توليب',80],['love','💌','رسالة حب',99],['love','💐','باقة ورد',150],['love','🕊️','حمامة سلام',180],['love','💘','سهم الحب',199],['love','🌙','قمر',250],['love','💍','خاتم',299],['love','💞','قلبان',400],
 ['pet','🦋','فراشة',60],['pet','🐼','باندا',300],['pet','🐬','دولفين',350],['pet','🐪','جمل',400],['pet','🐯','نمر',450],['pet','🦁','أسد',500],['pet','🦅','صقر',600],['pet','🐎','حصان أصيل',700],['pet','🦚','طاووس',800],['pet','🐘','فيل',900],['pet','🦄','يونيكورن',1200],['pet','🐉','تنين',1500],
-['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],
+['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],['lux','⚜️','أسد الملوك',1000000],
 ['party','🎁','صندوق هدية',90],['party','🎊','قصاصات',100],['party','🎉','احتفال',120],['party','🎂','كعكة',180],['party','🎷','ساكسفون',220],['party','🎻','كمان',240],['party','🪩','كرة ديسكو',260],['party','🎆','ألعاب نارية',300],['party','🌈','قوس قزح',350],['party','🏆','كأس',800],
 ['mega','🏙️','برج ملكي',20000],['mega','🛩️','طائرة ملكية',50000],['mega','🏯','قلعة الملوك',100000],['mega','🪐','كوكب',250000],['mega','🌠','سماء الذهب',500000],['mega','💠','ماسة الملوك',1000000],['mega','🌍','العالم',2000000],
 ['luck','🪙','عملة الحظ',10],['luck','🎲','نرد الحظ',50],['luck','🎰','ماكينة الحظ',100],['luck','🐞','دعسوقة الحظ',200],['luck','🧿','عين الحظ',500],['luck','🎯','الهدف الذهبي',1000],['luck','🌟','نجمة الحظ',5000]];
@@ -1226,7 +1227,7 @@ const EM={
 /* ===== هدايا مخصصة: صورة أو فيديو لكل هدية =====
    المفتاح = إيموجي الهدية الموجودة في GIFTS. الحقول: i = صورة تظهر كبيرة، v = فيديو (مسار ملف، مدته d بالميلي ثانية)، t = صورة مصغرة داخل القائمة
    مثال: GMEDIA['🐉']={v:'gifts/dragon.mp4',d:7000,t:'gifts/dragon.webp'}; */
-const GMEDIA={};
+const GMEDIA={'⚜️':{v:'gifts/lion-king.mp4',d:13900,t:'gifts/lion-king.webp',f:1}};
 /* ===== صوت الهدايا (مولَّد بالكود، بدون ملفات) ===== */
 const GS=(()=>{let c=null,out=null;const on=()=>{try{return localStorage.getItem('gsnd')!=='0'}catch(e){return true}};
  const init=()=>{if(c){if(c.state==='suspended')c.resume();return true}try{c=new(window.AudioContext||window.webkitAudioContext)();const m=c.createGain();m.gain.value=.55;m.connect(c.destination);const d=c.createDelay();d.delayTime.value=.2;const f=c.createGain();f.gain.value=.35;d.connect(f);f.connect(d);const w=c.createGain();w.gain.value=.4;m.connect(d);d.connect(w);w.connect(c.destination);out=m;return true}catch(e){return false}};
@@ -1245,7 +1246,7 @@ function fx(e,tot,t){
  const tier=tot>=1000?3:tot>=100?2:1,b=document.body,g=GIFTS.find(x=>x[1]===e)||['hot'],h=HERO[e],an=h?h[1]:(ANIM[e]||(tier===3?'spin':'zoom'));
  const el=document.createElement('div');el.className='hero a-'+an+' t'+tier;el.style.setProperty('--c',GCOL[g[0]]||'#ffd34d');
  const cm=GMEDIA[e];el.innerHTML=cm&&cm.i?`<img src="${cm.i}" alt="">`:h?GSVG[h[0]]:`<div class="he">${e}</div>`;b.appendChild(el);
-  if(cm&&cm.v){el.style.display='none';const v=document.createElement('video');v.className='gmv';v.src=cm.v;v.setAttribute('playsinline','');v.autoplay=true;v.onended=v.onerror=()=>v.remove();b.appendChild(v);v.play().catch(()=>{v.muted=true;v.play().catch(()=>v.remove())});setTimeout(()=>v.remove(),cm.d||9000)}else GS.play(tier);
+  if(cm&&cm.v){el.style.display='none';const v=document.createElement('video');v.className='gmv'+(cm.f?' full':'');if(cm.f)v.onclick=()=>v.remove();v.src=cm.v;v.setAttribute('playsinline','');v.autoplay=true;v.onended=v.onerror=()=>v.remove();b.appendChild(v);v.play().catch(()=>{v.muted=true;v.play().catch(()=>v.remove())});setTimeout(()=>v.remove(),cm.d||9000)}else GS.play(tier);
   if(tier>=2){const ry=document.createElement('div');ry.className='rays';b.appendChild(ry);setTimeout(()=>ry.remove(),3300)}
  setTimeout(()=>el.remove(),({rise:3400,drive:3500,fly:3700,spin:3700}[an])||2900);
  if(tier>=2){const x=document.createElement('div');x.className='bn';x.textContent='🎁 '+t;b.appendChild(x);setTimeout(()=>x.remove(),2700)}
