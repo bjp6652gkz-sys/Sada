@@ -357,12 +357,12 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <input type="file" id="avin" accept="image/*" hidden>
 
 <div class="ov" id="rm">
- <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button><button class="ib" id="pkbtn" style="display:none" onclick="pkMenu()" aria-label="تحدي PK">⚔️</button></div>
+ <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button></div>
  <div class="seats" id="seats"></div>
  <div id="pkb"></div>
  <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
- <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" id="rq" style="display:none" onclick="micReqs()">🙋 طلبات (0)</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button></div>
+ <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" id="rq" style="display:none" onclick="micReqs()">🙋 طلبات (0)</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button><button class="btn g" id="pkbtn" onclick="pkMenu()">⚔️ PK</button></div>
  <div class="send"><input type="text" id="rin" placeholder="اكتب رسالة للغرفة" onkeydown="if(event.key==='Enter')rSend()"><button class="btn" onclick="rSend()">إرسال</button></div>
 </div>
 <div class="ov" id="ch">
@@ -748,7 +748,7 @@ const freeSeat=()=>{for(let i=1;i<8;i++)if(!SEATS[i])return i;return -1};
 function sendMicReq(){
  roomRef().collection('signals').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',kind:'req',at:Date.now()}).then(()=>toast('أُرسل طلب المايك للمضيف ✋')).catch(e=>toast(authErr(e.code)));
 }
-function roomUI(){try{const pb=$('#pkbtn');if(pb)pb.style.display=isMgr()?'':'none';drawPK()}catch(e){}
+function roomUI(){try{drawPK()}catch(e){}
 
  const b=$('#rq'),m=$('#mdb'),n=SIG.filter(x=>x.kind==='req').length;
  if(b){b.style.display=isMgr()?'':'none';b.textContent='🙋 طلبات ('+n+')'}
@@ -1069,7 +1069,7 @@ const GIFTS=[
 ['hot','🌹','وردة',10],['hot','❤️','قلب',20],['hot','👏','تصفيق',5],['hot','🍦','آيس كريم',15],['hot','☕','قهوة',20],['hot','🥤','عصير',12],['hot','🎈','بالون',30],['hot','🧸','دبدوب',50],['hot','🔥','نار',40],['hot','⭐','نجمة',25],['hot','🍀','حظ سعيد',35],['hot','🎤','مايك ذهبي',99],
 ['love','🍓','فراولة',30],['love','💋','قبلة',45],['love','🍫','شوكولاتة',60],['love','🫶','حب',70],['love','🌷','توليب',80],['love','💌','رسالة حب',99],['love','💐','باقة ورد',150],['love','🕊️','حمامة سلام',180],['love','💘','سهم الحب',199],['love','🌙','قمر',250],['love','💍','خاتم',299],['love','💞','قلبان',400],
 ['pet','🦋','فراشة',60],['pet','🐼','باندا',300],['pet','🐬','دولفين',350],['pet','🐪','جمل',400],['pet','🐯','نمر',450],['pet','🦁','أسد',500],['pet','🦅','صقر',600],['pet','🐎','حصان أصيل',700],['pet','🦚','طاووس',800],['pet','🐘','فيل',900],['pet','🦄','يونيكورن',1200],['pet','🐉','تنين',1500],
-['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],['lux','⚜️','أسد الملوك',1000000],['lux','🐆','فهد الصحراء',100000000],
+['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],['lux','⚜️','أسد الملوك',1000000],['lux','🐆','فهد الصحراء',500000000],
 ['party','🎁','صندوق هدية',90],['party','🎊','قصاصات',100],['party','🎉','احتفال',120],['party','🎂','كعكة',180],['party','🎷','ساكسفون',220],['party','🎻','كمان',240],['party','🪩','كرة ديسكو',260],['party','🎆','ألعاب نارية',300],['party','🌈','قوس قزح',350],['party','🏆','كأس',800],
 ['mega','🏙️','برج ملكي',20000],['mega','🛩️','طائرة ملكية',50000],['mega','🏯','قلعة الملوك',100000],['mega','🪐','كوكب',250000],['mega','🌠','سماء الذهب',500000],['mega','💠','ماسة الملوك',1000000],['mega','🌍','العالم',2000000],
 ['luck','🪙','عملة الحظ',10],['luck','🎲','نرد الحظ',50],['luck','🎰','ماكينة الحظ',100],['luck','🐞','دعسوقة الحظ',200],['luck','🧿','عين الحظ',500],['luck','🎯','الهدف الذهبي',1000],['luck','🌟','نجمة الحظ',5000]];
@@ -1168,7 +1168,7 @@ function drawPK(){
  if(!over)pkTm=setTimeout(drawPK,1000);
 }
 function pkMenu(){
- if(!isMgr())return;
+ if(!isMgr())return toast('بدء تحدي PK للمضيف والمشرفين فقط');
  if(curRoom().pk)return sheet(`<h3>⚔️ تحدي PK</h3><p>يوجد تحدي في الغرفة الآن.</p><button class="btn r" onclick="pkEnd()">إنهاء التحدي</button>`);
  const L=SEATS.filter(Boolean);
  if(L.length<2)return toast('لازم شخصين على المايك على الأقل');
