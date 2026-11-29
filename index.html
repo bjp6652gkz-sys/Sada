@@ -235,8 +235,11 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 #rm .dock,#rm .send{background:#fff}
 /* ===== صفحة الملف الشخصي (بتصميم الصورة المرجعية) ===== */
 .box.pfs{padding:0;gap:0;border-radius:0;max-height:100%;height:100%;display:block;overflow:auto;background:#fff;border:0}
-.pfh{height:min(70vh,500px);background:var(--g) center/cover no-repeat;border-radius:0 0 30px 30px;position:relative;display:grid;place-items:center}
-.pfl{font-size:120px;color:#fff;opacity:.9}
+.pfh{height:min(68vh,480px);position:relative;display:grid;place-items:center}
+.pfhw{position:absolute;inset:0;overflow:hidden;border-radius:0 0 32px 32px;box-shadow:0 14px 34px rgba(75,31,168,.28)}
+.pfi{position:absolute;inset:0;background:var(--g) center/cover no-repeat}
+.pfh::after{content:'';position:absolute;inset:auto 0 0 0;height:90px;border-radius:0 0 32px 32px;background:linear-gradient(transparent,rgba(40,10,100,.35));pointer-events:none}
+.pfl{font-size:120px;color:#fff;opacity:.9;position:relative;z-index:1}
 .pft{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px}
 .pft button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
 .pvf{position:absolute;bottom:-30px;left:18px;width:78px;height:78px}
@@ -247,8 +250,12 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .pc{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:800;color:#fff;font-style:italic}
 .pc.idc{background:linear-gradient(#7a4a1d,#4a260c);color:#ffe08a}
 .pc.idc i{background:#ffd45a;color:#4a260c;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:8px;font-style:normal}
-.pc.vp{background:linear-gradient(#ff5a4a,#b3121a)}
-.pc.lv{background:linear-gradient(#a56bff,#5a2bc9)}
+.pc.vp1{background:linear-gradient(#ff5a4a,#b3121a)}
+.pc.vp2{background:linear-gradient(#ffd45a,#d9870a);color:#4a2a00}
+.pc.vp3{background:linear-gradient(90deg,#ff5ac8,#8a5cf0,#4aa8ff);background-size:200% 100%;animation:vlm 3s linear infinite}
+.pc.lv1{background:linear-gradient(#6aa8ff,#3a52d6)}
+.pc.lv2{background:linear-gradient(#a56bff,#5a2bc9)}
+.pc.lv3{background:linear-gradient(#ffd45a,#d9870a);color:#4a2a00}
 .pc.sp{background:linear-gradient(#1b2f86,#0c1a5a)}
 .pc.ag{background:linear-gradient(#3a2bd6,#1a1070)}
 .pc.ag2{background:linear-gradient(#8a5cf0,#6a30d4)}
@@ -267,6 +274,45 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .pgr{flex:1;border:0;border-radius:99px;padding:15px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(90deg,#f58fd6,#a56bff)}
 .pcb{width:52px;height:52px;border-radius:50%;border:0;background:#eee;font-size:22px}
 .pcb.on{background:#e6d8ff;color:#5b2bc9}
+.vl6{background:linear-gradient(90deg,hsl(200,90%,62%),hsl(245,95%,60%),hsl(200,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;}
+.vl7{background:linear-gradient(90deg,hsl(240,90%,62%),hsl(285,95%,60%),hsl(240,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;}
+.vl8{background:linear-gradient(90deg,hsl(280,90%,62%),hsl(325,95%,60%),hsl(280,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;}
+.vl9{background:linear-gradient(90deg,hsl(320,90%,62%),hsl(5,95%,60%),hsl(320,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;}
+.vl10{background:linear-gradient(90deg,hsl(0,90%,62%),hsl(45,95%,60%),hsl(0,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;}
+.vl11{background:linear-gradient(90deg,hsl(40,90%,62%),hsl(85,95%,60%),hsl(40,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;filter:drop-shadow(0 0 6px hsla(40,100%,60%,.7));}
+.vl12{background:linear-gradient(90deg,hsl(80,90%,62%),hsl(125,95%,60%),hsl(80,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;filter:drop-shadow(0 0 6px hsla(80,100%,60%,.7));}
+.vl13{background:linear-gradient(90deg,hsl(120,90%,62%),hsl(165,95%,60%),hsl(120,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;filter:drop-shadow(0 0 6px hsla(120,100%,60%,.7));}
+.vl14{background:linear-gradient(90deg,hsl(160,90%,62%),hsl(205,95%,60%),hsl(160,90%,62%));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;animation:vlm 2.4s linear infinite;filter:drop-shadow(0 0 6px hsla(160,100%,60%,.7));}
+.sh:has(.box.pfs){background:#fff;backdrop-filter:none}
+.sh.on .box.pfs{animation:pfin .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes pfin{from{opacity:0;transform:translateY(46px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pfz{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes fup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pcp{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes ulx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pfi{animation:pfz 1.3s cubic-bezier(.2,.7,.2,1) both}
+.pvf{animation:pcp .6s .35s cubic-bezier(.2,.9,.3,1.3) both}
+.pft{animation:fup .5s .2s both}
+.pfn{animation:fup .5s .2s both}
+.pc{animation:pcp .5s cubic-bezier(.2,.9,.3,1.3) both}
+.pcs .pc:nth-child(1){animation-delay:0.37s}
+.pcs .pc:nth-child(2){animation-delay:0.44s}
+.pcs .pc:nth-child(3){animation-delay:0.51s}
+.pcs .pc:nth-child(4){animation-delay:0.58s}
+.pcs .pc:nth-child(5){animation-delay:0.65s}
+.pcs .pc:nth-child(6){animation-delay:0.72s}
+.pcs .pc:nth-child(7){animation-delay:0.79s}
+.pcs .pc:nth-child(8){animation-delay:0.86s}
+.ptb{animation:fup .5s .4s both}
+.ptb button.on::after{transform-origin:center;animation:ulx .3s ease both}
+.pt:not([hidden]){animation:fup .4s both}
+.pcd{animation:fup .5s .45s both}.pcd.f2{animation-delay:.55s}
+.pfbar{animation:fup .5s .5s both}
+.pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pst div{background:#f7f2ff;border-radius:16px;padding:12px 4px;text-align:center;animation:fup .5s .6s both}
+.pst b{display:block;font-size:20px;color:#5b2bc9}.pst span{font-size:12px;color:var(--mu)}
+.pgr,.pcb{transition:transform .15s}.pgr:active,.pcb:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.sh.on .box.pfs,.pfi,.pvf,.pft,.pfn,.pc,.ptb,.pt,.pcd,.pfbar,.pst div{animation:none!important}}
 </style>
 </head>
 <body>
@@ -355,7 +401,8 @@ let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=nul
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
 let ALLU=null,allLoading=0,NEAR=[],nearOn=0,USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[],AGS=[];
 const BLANK=()=>({name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''});
-const lvl=()=>1+Math.floor((me.xp||0)/100);
+const lvOf=u=>Math.min(45,1+Math.floor((u.xp||0)/100));
+const lvl=()=>lvOf(me);
 const upd=o=>db.collection('users').doc(U.uid).update(o);
 const logu=t=>({log:[t,...(me.log||[])].slice(0,15)});
 const isOn=u=>!!u&&u.lastSeen>Date.now()-150000;
@@ -433,11 +480,12 @@ const cur={home:'rec',mom:'rec',msg:'all'};
 const avU=(u,on)=>`<div class="av ${u.av?'img':''} ${afOf(u)?'af'+afOf(u):''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
 const agOf=uid=>AGS.find(a=>(a.members||[]).includes(uid));
 /* ===== مستويات VIP: تتحدد تلقائياً من إجمالي الكوينز المشحونة (charged) ===== */
-const VIPT=[500,1500,3500,7000,15000]; /* VIP1..VIP5 — عدّل الأرقام كما تريد */
+const VIPT=[500,1500,3500,7000,15000,30000,60000,100000,160000,250000,400000,600000,900000,1500000]; /* VIP1..VIP14 — عدّل الأرقام كما تريد */
 const autoLv=c=>VIPT.filter(t=>(c||0)>=t).length;
-const vipLv=u=>Math.min(5,Math.max(+u.vipLv||0,autoLv(u.charged),u.vip?1:0));
+const vipLv=u=>Math.min(14,Math.max(+u.vipLv||0,autoLv(u.charged),u.vip?1:0));
 /* ===== مستوى الدعم: يرتفع حسب إجمالي كوينز الهدايا التي أرسلها الشخص (sup) ===== */
-const SUPT=[1000,5000,15000,40000,100000,250000,600000,1500000,4000000,10000000]; /* دعم 1..10 */
+const SUPT=[1000,5000,15000,40000,100000,250000,600000,1500000,4000000,10000000]; /* دعم 1..54 */
+for(let i=SUPT.length;i<54;i++)SUPT.push(Math.round(SUPT[i-1]*1.22/1000)*1000);
 const supLv=u=>SUPT.filter(t=>(u.sup||0)>=t).length;
 const supTier=l=>l<=3?1:l<=6?2:l<=8?3:4;
 const supInfo=u=>{const s=u.sup||0,l=supLv(u),nx=SUPT[l],pv=SUPT[l-1]||0;return{lv:l,left:nx?nx-s:0,pct:nx?Math.round((s-pv)/(nx-pv)*100):100}};
@@ -477,7 +525,7 @@ const afSeat=uid=>{const u=uid===U.uid?me:USERS.find(x=>x.uid===uid),f=u?afOf(u)
 async function equipFrame(i){try{await db.collection('users').doc(U.uid).update({af:i});me.af=i;drawMe();closeSheet();toast('تم تفعيل الإطار ✨')}catch(e){toast(authErr(e.code))}}
 
 const AFA=[0,0,1,2,4,6],NFA=[0,0,0,1,2,5]; /* الإطار التلقائي حسب مستوى VIP (0..5) إذا ما حدده المدير */
-const afOf=u=>typeof u.af==='number'?u.af:AFA[vipLv(u)],nfOf=u=>typeof u.nf==='number'?u.nf:NFA[vipLv(u)];
+const afOf=u=>typeof u.af==='number'?u.af:AFA[Math.min(vipLv(u),5)],nfOf=u=>typeof u.nf==='number'?u.nf:NFA[Math.min(vipLv(u),5)];
 const SWC=['#ff4d6d','#ff9f1c','#ffd60a','#5fd6a0','#4aa8ff','#b57bff','#ff7ac6','#ffffff'];
 const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 const nm=u=>{const lv=vipLv(u),col=okCol(u.nc)?u.nc:'',nf=nfOf(u),n=`<span class="${col?'':lv?'vl'+lv:''}" ${col?`style="color:${col};font-weight:800"`:''}>${esc(u.name||'')}</span>`;return `${nf?`<span class="nf nf${nf}">${n}</span>`:n}${lv?`<span class="vb vb${lv}">VIP ${lv}</span>`:''}${supLv(u)?`<span class="sb sb${supTier(supLv(u))}">💝 ${supLv(u)}</span>`:''}${rbs(u)}${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`};
@@ -781,16 +829,16 @@ async function profile(uid){
  const ps=POSTS.filter(p=>p.uid===uid),self=uid===U.uid;
  const fol=USERS.filter(x=>x.uid!==uid&&(x.following||[]).includes(uid)).length+(!self&&me.following.includes(uid)?1:0);
  const ag=AGS.find(a=>(a.members||[]).includes(uid)),agn=ag?ag.name:(u.agency||''),isF=me.following.includes(uid);
- const lvN=1+Math.floor((u.xp||0)/100),vl=vipLv(u),sl=supLv(u),own=AGS.find(a=>a.ownerUid===uid||(u.id&&a.ownerId===u.id)),rm=ROOMSL.find(r=>r.hostUid===uid),fr=afOf(u);
-  const chips=`<span class="pc idc"><i>ID</i>${esc(u.id||'-')}</span>${vl?`<span class="pc vp">👑 VIP${vl}</span>`:''}<span class="pc lv">⭐ ${lvN}</span>${sl?`<span class="pc sp">🏆 ${sl}</span>`:''}${own?`<span class="pc ag">👑 الوكيل</span>`:ag?`<span class="pc ag2">🏢 ${esc(ag.name)}</span>`:agn?`<span class="pc ag2">🏢 ${esc(agn)}</span>`:''}${u.family?`<span class="pc fm">👨‍👩‍👧 ${esc(u.family)}</span>`:''}`;
+ const lvN=lvOf(u),vl=vipLv(u),sl=supLv(u),own=AGS.find(a=>a.ownerUid===uid||(u.id&&a.ownerId===u.id)),rm=ROOMSL.find(r=>r.hostUid===uid),fr=afOf(u);
+  const chips=`<span class="pc idc"><i>ID</i>${esc(u.id||'-')}</span>${vl?`<span class="pc vp${vl>=12?3:vl>=8?2:1}">👑 VIP${vl}</span>`:''}<span class="pc lv${lvN>=30?3:lvN>=15?2:1}">⭐ ${lvN}</span>${sl?`<span class="pc sp">🏆 ${sl}</span>`:''}${own?`<span class="pc ag">👑 الوكيل</span>`:ag?`<span class="pc ag2">🏢 ${esc(ag.name)}</span>`:agn?`<span class="pc ag2">🏢 ${esc(agn)}</span>`:''}${u.family?`<span class="pc fm">👨‍👩‍👧 ${esc(u.family)}</span>`:''}`;
   const mgr=`${!self&&isMgr()?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" style="flex:1" onclick="sendRoomInv('${uid}')">📩 دعوة للغرفة</button>${SEATS.some(x=>x&&x.uid===uid)?`<button class="btn r" style="flex:1" onclick="micKick('${uid}');closeSheet()">⬇️ إنزال</button>`:`<button class="btn g" style="flex:1" onclick="micInvite('${uid}');closeSheet()">🎙️ دعوة للمايك</button>`}</div>`:''}${!self&&isMgr()&&uid!==RM.hostUid?`<div style="display:flex;gap:8px;margin-top:8px">${isOwner()?`<button class="btn g" style="flex:1" onclick="roomMod('${uid}',${!(curRoom().mods||[]).includes(uid)})">${(curRoom().mods||[]).includes(uid)?'إلغاء الإشراف':'⭐ تعيين مشرف'}</button>`:''}<button class="btn r" style="flex:1" onclick="roomKick('${uid}')">🚪 إخراج</button></div>`:''}`;
   const posts=ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="mu">لا توجد لحظات بعد</p>';
   const pr=(k,v)=>`<div class="prow"><span>${k}</span><b>${v}</b></div>`;
-  sheet(`<div class="pfh" style="${u.av?`background-image:url(${u.av})`:''}">${u.av?'':`<b class="pfl">${esc((u.name||'?')[0])}</b>`}<div class="pft"><button onclick="closeSheet()">✕</button></div>${fr?`<div class="pvf">${avU({...u,uid:null})}</div>`:''}</div>
+  sheet(`<div class="pfh"><div class="pfhw"><div class="pfi" style="${u.av?`background-image:url(${u.av})`:''}"></div></div>${u.av?'':`<b class="pfl">${esc((u.name||'?')[0])}</b>`}<div class="pft"><button onclick="closeSheet()">✕</button></div>${fr?`<div class="pvf">${avU({...u,uid:null})}</div>`:''}</div>
   <div class="pfb"><div class="pfn">${nm(u)}</div><div class="pcs">${chips}</div>
   <div class="ptb"><button class="on" onclick="pfTab(0,this)">ملف التعريف</button><button onclick="pfTab(1,this)">الشرف</button><button onclick="pfTab(2,this)">لحظات ${ps.length}</button><button onclick="pfTab(3,this)">العلاقات</button></div>
   <div class="pt" id="pt0"><div class="pcg">${rm?`<div class="pcd" onclick="closeSheet();enterRoom('${rm.rid}')"><div class="pci">${esc((rm.name||'?')[0])}</div><div><b>الغرفة</b><span>🎧 ${Math.max(0,rm.count||0)} · ${esc(rm.name)}</span></div></div>`:''}${u.family?`<div class="pcd f2"><div class="pci">👨‍👩‍👧</div><div><b>العائلة</b><span>${esc(u.family)}</span></div></div>`:''}</div>
-  <div class="cnt" style="border:0"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div>${mgr}</div>
+  <div class="pst"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div>${mgr}</div>
   <div class="pt" id="pt1" hidden>${pr('المستوى',lvN)}${pr('مستوى VIP',vl?'VIP '+vl:'—')}${pr('مستوى الدعم',sl||'—')}${pr('إطار الصورة',fr?AFN[fr]:'—')}${pr('الشارات',rbs(u)||'—')}</div>
   <div class="pt" id="pt2" hidden>${posts}</div>
   <div class="pt" id="pt3" hidden>${pr('المتابعون',fol)}${pr('يتابع',(u.following||[]).length)}${ag?pr('الوكالة',esc(ag.name)):''}${ag?pr('الوكيل',esc(ag.ownerName||'-')+' · ID: '+esc(ag.ownerId||'-')):''}${u.family?pr('العائلة',esc(u.family)):''}</div></div>
@@ -880,14 +928,14 @@ async function saveName(){const v=$('#nn').value.trim();if(!v)return toast('اك
 const back=`<button class="btn g" onclick="closeSheet()">إغلاق</button>`;
 const TASKS=[['أكمل ملفك الشخصي',20],['ادخل غرفة صوتية',15],['انشر لحظة',25],['ادعُ صديقاً',40]];
 function tool(k){
- const L=lvl(),pr=(me.xp||0)%100;
+ const L=lvl(),pr=L>=45?100:(me.xp||0)%100;
  if(k===0)return wallet();
  if(k===1)sheet(`<h3>👀 الزوار</h3>${empty('👀','لا زوار بعد','سيظهر هنا من زار ملفك.')}${back}`);
  if(k===2)sheet(`<h3>🎯 المهام</h3>${TASKS.map((t,i)=>`<div class="li"><span>${t[0]}<br><span class="mu">+${t[1]} خبرة</span></span>${me.done.includes(i)?'<span class="bdg">تم</span>':`<button class="btn sm" onclick="claim(${i})">استلام</button>`}</div>`).join('')}${back}`);
  if(k===3)return famUI();
  if(k===4)sheet(`<h3>✅ مركز التحقق</h3>${[['phone','📱 رقم الهاتف'],['email','✉️ البريد'],['id','🪪 الهوية']].map(([a,l])=>`<div class="li"><span>${l}</span>${(me.ver||{})[a]?'<span class="bdg">قيد المراجعة</span>':`<button class="btn sm" onclick="verify('${a}')">تحقق</button>`}</div>`).join('')}${back}`);
  if(k===5)return agUI();
- if(k===6){const own=[...new Set([0,AFA[vipLv(me)],...(me.frs||[])])].filter(i=>i<AFN.length);sheet(`<h3>🎒 حقيبة الظهر</h3><div class="mu">إطاراتي:</div>${own.map(i=>`<div class="li"><span>${AFN[i]}</span>${afOf(me)===i?'<span class="bdg">مفعّل</span>':`<button class="btn sm" onclick="equipFrame(${i})">استخدام</button>`}</div>`).join('')}${back}`)}
+ if(k===6){const own=[...new Set([0,AFA[Math.min(vipLv(me),5)],...(me.frs||[])])].filter(i=>i<AFN.length);sheet(`<h3>🎒 حقيبة الظهر</h3><div class="mu">إطاراتي:</div>${own.map(i=>`<div class="li"><span>${AFN[i]}</span>${afOf(me)===i?'<span class="bdg">مفعّل</span>':`<button class="btn sm" onclick="equipFrame(${i})">استخدام</button>`}</div>`).join('')}${back}`)}
  if(k===7)sheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p>${back}`);
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;sheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
  if(k===9)sheet(`<h3>🎧 خدمة العملاء</h3><p>اكتب مشكلتك وسنرد عليك.</p><textarea id="sp" rows="4" placeholder="كيف نساعدك؟"></textarea><button class="btn" onclick="support($('#sp').value.trim())">إرسال</button>${back}`);
@@ -1279,9 +1327,9 @@ function manage(uid){
  if(!adm&&(u.role==='admin'||u.role==='mod'))return toast('لا يمكنك إدارة المشرفين والمدراء');
  const P=u.perms||{};
  sheet(`<h3>${nm(u)}</h3>
- <p>ID: ${esc(u.id)}<br>${esc(u.email||'')} ${esc(u.phone||'')}<br>المستوى ${1+Math.floor((u.xp||0)/100)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</p>
+ <p>ID: ${esc(u.id)}<br>${esc(u.email||'')} ${esc(u.phone||'')}<br>المستوى ${lvOf(u)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</p>
  <div class="mu">VIP الحالي: ${vipLv(u)} · إجمالي الشحن: ${u.charged||0} كوين · دعم: ${supLv(u)} (${u.sup||0})</div>
-  ${adm?`<div class="pk">${[0,1,2,3,4,5].map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
+  ${adm?`<div class="pk">${Array.from({length:15},(_,n)=>n).map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
   <div class="mu">إطار الصورة:</div>
   <div class="pk">${AFN.map((t,i)=>`<button onclick="adSet('${uid}',{af:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{af:FV.delete()})">تلقائي</button></div>
   <div class="mu">منح إطار (يظهر في حقيبته):</div>
