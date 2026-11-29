@@ -321,6 +321,11 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .gmo{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10000;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #ffd34d;border-radius:18px;padding:8px 16px 8px 10px;color:#fff;font-weight:800;font-size:15px;width:max-content;max-width:92vw;pointer-events:none;animation:gmoin .5s ease}
 .gmo img{width:56px;height:80px;object-fit:cover;border-radius:10px;border:2px solid #ffd34d;flex:none}
 @keyframes gmoin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+#rm .seat .gp{color:#ffe08a;display:flex;align-items:center;gap:3px}
+#pkb{display:none;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:rgba(40,16,90,.92);color:#fff;font-weight:800;font-size:13px}
+.pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pkbar{height:12px;border-radius:99px;background:#2d7bff;overflow:hidden;margin:6px 0}
+.pkbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff8a5c);transition:width .5s}
 .gmv.full{object-fit:cover;mix-blend-mode:normal;background:#000;z-index:9999;pointer-events:auto}
 .gti{width:44px;height:44px;object-fit:cover;border-radius:12px}
 </style>
@@ -352,8 +357,9 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 <input type="file" id="avin" accept="image/*" hidden>
 
 <div class="ov" id="rm">
- <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button></div>
+ <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button><button class="ib" id="pkbtn" style="display:none" onclick="pkMenu()" aria-label="تحدي PK">⚔️</button></div>
  <div class="seats" id="seats"></div>
+ <div id="pkb"></div>
  <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
  <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" id="rq" style="display:none" onclick="micReqs()">🙋 طلبات (0)</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button></div>
@@ -701,7 +707,7 @@ function rtcStop(){Object.keys(LP).forEach(lisClose);Object.values(SP).forEach(o
 function enterRoom(rid,fb){
  const r=ROOMSL.find(x=>x.rid===rid)||fb;if(!r)return toast('الغرفة غير موجودة');
  if(RM)return;
- RM=r;enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];SIG=[];invSeen=0;mySeat=-1;
+ RM=r;GSC={};enterAt=Date.now();SEATS=Array(8).fill(null);RMS=[];MEMS=[];SIG=[];invSeen=0;mySeat=-1;
  $('#rmt').textContent=r.name;$('#rmc').textContent=r.vip?'VIP':'مباشر';
  drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');roomUI();
  const R=roomRef();rtcInit();
@@ -715,6 +721,7 @@ function enterRoom(rid,fb){
  rUn.push(R.collection('msgs').where('at','>=',enterAt).orderBy('at').limitToLast(60).onSnapshot(s=>{
   RMS=s.docs.map(d=>d.data());drawRMsgs();
   s.docChanges().forEach(c=>{if(c.type==='added'){const m=c.doc.data();if(m.gift&&m.at>enterAt&&m.from!==U.uid)fx(m.gift.e,m.gift.tot,m.x)}})}));
+ rUn.push(R.collection('gscore').onSnapshot(s=>{GSC={};s.docs.forEach(d=>{GSC[d.id]=d.data().tot||0});drawSeats();drawPK()},()=>{}));
  rhb=setInterval(()=>{R.collection('members').doc(U.uid).set({at:Date.now()},{merge:true}).catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).update({at:Date.now()}).catch(()=>{});drawMem()},30000);
  if(r.hostUid===U.uid)sitSeat(0);
 }
@@ -741,7 +748,8 @@ const freeSeat=()=>{for(let i=1;i<8;i++)if(!SEATS[i])return i;return -1};
 function sendMicReq(){
  roomRef().collection('signals').doc(U.uid).set({uid:U.uid,name:me.name||'',av:me.av||'',kind:'req',at:Date.now()}).then(()=>toast('أُرسل طلب المايك للمضيف ✋')).catch(e=>toast(authErr(e.code)));
 }
-function roomUI(){
+function roomUI(){try{const pb=$('#pkbtn');if(pb)pb.style.display=isMgr()?'':'none';drawPK()}catch(e){}
+
  const b=$('#rq'),m=$('#mdb'),n=SIG.filter(x=>x.kind==='req').length;
  if(b){b.style.display=isMgr()?'':'none';b.textContent='🙋 طلبات ('+n+')'}
  if(m)m.style.display=isMgr()?'':'none';
@@ -860,7 +868,7 @@ function pfTab(i,b){document.querySelectorAll('#box .pt').forEach((e,k)=>e.hidde
 async function greetUser(uid){if(me.muted)return toast('أنت مكتوم من الإدارة');const o=anyU(uid),cid=[U.uid,uid].sort().join('_'),ref=db.collection('chats').doc(cid),v='👋 تحية من '+me.name;try{await ref.set({members:[U.uid,uid],names:{[U.uid]:me.name,[uid]:o?o.name:'مستخدم'},last:v,lastAt:Date.now(),count:FV.increment(1),unread:{[uid]:FV.increment(1)}},{merge:true});await ref.collection('msgs').add({from:U.uid,x:v,at:Date.now()});toast('تم إرسال التحية 👋')}catch(e){toast(authErr(e.code))}}
 function drawSeats(){
  $('#seats').innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
-  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
+  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${(GSC[s.uid]||s.g)?`<span class="gp"><i class="cn"></i>${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
 async function sitSeat(i){
@@ -1061,7 +1069,7 @@ const GIFTS=[
 ['hot','🌹','وردة',10],['hot','❤️','قلب',20],['hot','👏','تصفيق',5],['hot','🍦','آيس كريم',15],['hot','☕','قهوة',20],['hot','🥤','عصير',12],['hot','🎈','بالون',30],['hot','🧸','دبدوب',50],['hot','🔥','نار',40],['hot','⭐','نجمة',25],['hot','🍀','حظ سعيد',35],['hot','🎤','مايك ذهبي',99],
 ['love','🍓','فراولة',30],['love','💋','قبلة',45],['love','🍫','شوكولاتة',60],['love','🫶','حب',70],['love','🌷','توليب',80],['love','💌','رسالة حب',99],['love','💐','باقة ورد',150],['love','🕊️','حمامة سلام',180],['love','💘','سهم الحب',199],['love','🌙','قمر',250],['love','💍','خاتم',299],['love','💞','قلبان',400],
 ['pet','🦋','فراشة',60],['pet','🐼','باندا',300],['pet','🐬','دولفين',350],['pet','🐪','جمل',400],['pet','🐯','نمر',450],['pet','🦁','أسد',500],['pet','🦅','صقر',600],['pet','🐎','حصان أصيل',700],['pet','🦚','طاووس',800],['pet','🐘','فيل',900],['pet','🦄','يونيكورن',1200],['pet','🐉','تنين',1500],
-['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],['lux','⚜️','أسد الملوك',1000000],['lux','🐆','فهد الصحراء',500000],
+['lux','🚗','سيارة فاخرة',500],['lux','⌚','ساعة فاخرة',900],['lux','🏎️','سيارة سباق',1500],['lux','💎','ألماسة نادرة',2000],['lux','🚁','مروحية',2200],['lux','🚀','صاروخ',2500],['lux','✈️','طائرة خاصة',3000],['lux','🛥️','يخت',4000],['lux','🏰','قصر',5000],['lux','👑','تاج ملكي',5000],['lux','🏝️','جزيرة',8000],['lux','🌌','المجرة',10000],['lux','⚜️','أسد الملوك',1000000],['lux','🐆','فهد الصحراء',100000000],
 ['party','🎁','صندوق هدية',90],['party','🎊','قصاصات',100],['party','🎉','احتفال',120],['party','🎂','كعكة',180],['party','🎷','ساكسفون',220],['party','🎻','كمان',240],['party','🪩','كرة ديسكو',260],['party','🎆','ألعاب نارية',300],['party','🌈','قوس قزح',350],['party','🏆','كأس',800],
 ['mega','🏙️','برج ملكي',20000],['mega','🛩️','طائرة ملكية',50000],['mega','🏯','قلعة الملوك',100000],['mega','🪐','كوكب',250000],['mega','🌠','سماء الذهب',500000],['mega','💠','ماسة الملوك',1000000],['mega','🌍','العالم',2000000],
 ['luck','🪙','عملة الحظ',10],['luck','🎲','نرد الحظ',50],['luck','🎰','ماكينة الحظ',100],['luck','🐞','دعسوقة الحظ',200],['luck','🧿','عين الحظ',500],['luck','🎯','الهدف الذهبي',1000],['luck','🌟','نجمة الحظ',5000]];
@@ -1127,7 +1135,7 @@ function giftUI(chat){
  if(!GOPTS.length)return toast('لا أحد آخر في الغرفة لإرسال هدية له');
  GTI=0;GSEL=-1;GQ=1;drawGift();
 }
-function giftCards(){return GIFTS.map((g,k)=>g[0]===GCAT?`<button class="gc ${g[3]>=1000?'epic':''} ${k===GSEL?'sel':''}" data-k="${k}" onclick="pickGift(${k})"><span class="ge">${GMEDIA[g[1]]&&GMEDIA[g[1]].t?`<img class="gti" src="${GMEDIA[g[1]].t}" alt="">`:g[1]}</span><b>${g[2]}</b><span class="gp"><i class="cn"></i>${g[3].toLocaleString('en')}</span></button>`:'').join('')}
+function giftCards(){return GIFTS.map((g,k)=>g[0]===GCAT?`<button class="gc ${g[3]>=1000?'epic':''} ${k===GSEL?'sel':''}" data-k="${k}" onclick="pickGift(${k})"><span class="ge">${GMEDIA[g[1]]&&GMEDIA[g[1]].t?`<img class="gti" src="${GMEDIA[g[1]].t}" alt="">`:g[1]}</span><b>${g[2]}</b><span class="gp"><i class="cn"></i>${g[3]>=100000?fmtK(g[3]):g[3].toLocaleString('en')}</span></button>`:'').join('')}
 
 function drawGift(){
  const chat=GCTX==='chat',si=supInfo(me);
@@ -1145,6 +1153,34 @@ function pickGift(k){GSEL=k;document.querySelectorAll('.gc').forEach(b=>b.classL
 function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));upSend()}
 function upSend(){const b=$('#gsend');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';return}const g=GIFTS[GSEL];b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+(g[3]*GQ).toLocaleString('en')}
 
+
+/* ===== مجموع الهدايا تحت الاسم + تحدي PK ===== */
+let GSC={},pkTm=null,PKA='',PKB='',PKD=5;
+const fmtK=n=>{n=+n||0;const f=(v,u)=>{const r=Math.floor(v*10)/10;return (r%1?r.toFixed(1):r)+u};return n>=1e9?f(n/1e9,'B'):n>=1e6?f(n/1e6,'M'):n>=1e3?f(n/1e3,'K'):String(n)};
+const pkClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+function drawPK(){
+ const b=$('#pkb');if(!b)return;clearTimeout(pkTm);
+ const p=RM&&curRoom().pk;
+ if(!p){b.innerHTML='';b.style.display='none';return}
+ const sa=Math.max(0,(GSC[p.a]||0)-(p.ba||0)),sb=Math.max(0,(GSC[p.b]||0)-(p.bb||0)),T=sa+sb,pa=T?Math.round(sa/T*100):50,left=p.end-Date.now(),over=left<=0;
+ b.style.display='block';
+ b.innerHTML=`<div class="pkh"><span>🔴 ${esc(p.an)}</span><b>${over?'انتهى':'⏱ '+pkClock(left)}</b><span>${esc(p.bn)} 🔵</span></div><div class="pkbar"><i style="width:${pa}%"></i></div><div class="pkh"><span><i class="cn"></i> ${fmtK(sa)}</span><span>${over?(sa===sb?'🤝 تعادل':'🏆 الفائز: '+esc(sa>sb?p.an:p.bn)):'⚔️ PK'}</span><span><i class="cn"></i> ${fmtK(sb)}</span></div>`;
+ if(!over)pkTm=setTimeout(drawPK,1000);
+}
+function pkMenu(){
+ if(!isMgr())return;
+ if(curRoom().pk)return sheet(`<h3>⚔️ تحدي PK</h3><p>يوجد تحدي في الغرفة الآن.</p><button class="btn r" onclick="pkEnd()">إنهاء التحدي</button>`);
+ const L=SEATS.filter(Boolean);
+ if(L.length<2)return toast('لازم شخصين على المايك على الأقل');
+ const bt=(k,v)=>L.map(s=>`<button class="${s.uid===v?'on':''}" onclick="${k}='${s.uid}';pkMenu()">${esc(s.name)}</button>`).join('');
+ sheet(`<h3>⚔️ بدء تحدي PK</h3><p>الأول 🔴</p><div class="subs" style="padding:0">${bt('PKA',PKA)}</div><p>الثاني 🔵</p><div class="subs" style="padding:0">${bt('PKB',PKB)}</div><p>المدة (دقيقة)</p><div class="subs" style="padding:0">${[3,5,10,15].map(m=>`<button class="${m===PKD?'on':''}" onclick="PKD=${m};pkMenu()">${m}</button>`).join('')}</div><button class="btn" onclick="pkStart()">ابدأ ⚔️</button>`);
+}
+async function pkStart(){
+ const a=SEATS.find(s=>s&&s.uid===PKA),b=SEATS.find(s=>s&&s.uid===PKB);
+ if(!a||!b||a.uid===b.uid)return toast('اختر لاعبين مختلفين');
+ try{await roomRef().update({pk:{a:a.uid,b:b.uid,an:a.name||'',bn:b.name||'',ba:GSC[a.uid]||0,bb:GSC[b.uid]||0,start:Date.now(),end:Date.now()+PKD*60000}});closeSheet();toast('بدأ التحدي ⚔️')}catch(e){toast(authErr(e.code))}
+}
+async function pkEnd(){try{await roomRef().update({pk:FV.delete()});closeSheet();toast('انتهى التحدي')}catch(e){toast(authErr(e.code))}}
 async function sendGift(){
  if(GSEL<0)return;
  if(me.muted)return toast('أنت مكتوم من الإدارة');
@@ -1163,7 +1199,7 @@ async function sendGift(){
    if(win)t+=' 🍀 وربح '+win.toLocaleString('en')+' كوينز';
    const gift={e:g[1],tot,n:g[2]};
    if(GCTX==='chat')await chatPost(t,{gift});
-   else await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,at:Date.now()});
+   else{await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,at:Date.now()});roomRef().collection('gscore').doc(to.uid).set({uid:to.uid,name:to.name,tot:FV.increment(tot)},{merge:true}).catch(()=>{})}
   }catch(e){return toast(msgErr(e))}
   closeSheet();fx(g[1],tot,t);
  if(g[0]==='luck')toast(win?'🎉 مبروك! ربحت '+win.toLocaleString('en')+' كوينز':'حظ أوفر في المرة القادمة 🍀');
