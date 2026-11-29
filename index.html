@@ -1237,31 +1237,53 @@ function agMember(a){
  <div class="sec2">💎 ألماسك وراتبك</div>
  <div class="ac col"><div class="amt">💎 ${d.toLocaleString('en')}<small>الحد الأدنى للتحويل ${PAYMIN.toLocaleString('en')}</small></div>${bar(d,PAYMIN)}
  ${ok?`<div class="mgl">كمية الألماس المراد تحويلها</div><input type="tel" id="pamt" inputmode="numeric" value="${PAYMIN}"><div class="pk"><button onclick="$('#pamt').value=${PAYMIN}">5M</button><button onclick="$('#pamt').value=${Math.min(10000000,d)}">10M</button><button onclick="$('#pamt').value=${d}">الكل</button></div>
- <div class="acb"><button class="btn" onclick="agSend('agent','${a.aid}')">📤 إرسال للوكيل</button><button class="btn g" onclick="agSend('admin','${a.aid}')">🏛️ إرسال للإدارة</button></div><p>للوكيل: يصله الألماس فوراً. للإدارة: يُرسل طلب راتب وتصرفه الإدارة لك.</p>`:`<p>🔒 يفتح التحويل عند وصول رصيدك إلى ${PAYMIN.toLocaleString('en')} ألماس (باقي ${(PAYMIN-d).toLocaleString('en')}).</p>`}</div>
+ <div class="acb"><button class="btn" onclick="agPay('agent','${a.aid}')">📤 إرسال للوكيل</button><button class="btn g" onclick="agPay('admin','${a.aid}')">🏛️ إرسال للإدارة</button></div><p>للوكيل: يصله الألماس فوراً. للإدارة: يُرسل طلب راتب وتصرفه الإدارة لك.</p>`:`<p>🔒 يفتح التحويل عند وصول رصيدك إلى ${PAYMIN.toLocaleString('en')} ألماس (باقي ${(PAYMIN-d).toLocaleString('en')}).</p>`}</div>
  <button class="btn r" onclick="agLeave('${a.aid}')">مغادرة الوكالة</button>`);
 }
-async function agSend(kind,aid){
- const a=AGS.find(x=>x.aid===aid);if(!a)return;
- const amt=Math.floor(+($('#pamt').value||0));
+async function notifyChat(uid,v){
+ const o=anyU(uid)||AGOW[uid],cid=[U.uid,uid].sort().join('_'),ref=db.collection('chats').doc(cid);
+ try{await ref.set({members:[U.uid,uid],names:{[U.uid]:me.name,[uid]:o?o.name:'مستخدم'},last:v,lastAt:Date.now(),count:FV.increment(1),unread:{[uid]:FV.increment(1)}},{merge:true});await ref.collection('msgs').add({from:U.uid,x:v,at:Date.now()});return 1}catch(e){return 0}
+}
+let AGBUSY=0;
+async function agPay(kind,aid){
+ if(AGBUSY)return;
+ const a=AGS.find(x=>String(x.aid)===String(aid));if(!a)return toast('تعذر العثور على الوكالة');
+ const amt=Math.floor(+(($('#pamt')||{}).value||0));
  if(!(amt>=PAYMIN))return toast('الحد الأدنى للتحويل '+PAYMIN.toLocaleString('en')+' ألماس');
  if(amt>(+me.diamonds||0))return toast('رصيد الألماس غير كافٍ');
- try{
-  await db.runTransaction(async tx=>{
-   const m=await tx.get(uRef(U.uid));if((m.data().diamonds||0)<amt)throw new Error('رصيد الألماس غير كافٍ');
-   tx.update(uRef(U.uid),{diamonds:FV.increment(-amt)});
-   if(kind==='agent')tx.update(uRef(a.ownerUid),{diamonds:FV.increment(amt)});
-  });
-  await db.collection('payouts').add({kind,status:kind==='agent'?'done':'pending',from:U.uid,fn:me.name||'',fid:me.id||'',aid,an:a.name||'',agent:a.ownerUid,amt,at:Date.now()}).catch(()=>{});
-  toast(kind==='agent'?'تم إرسال الألماس للوكيل ✅':'تم إرسال طلب الراتب للإدارة ⏳');
-  setTimeout(()=>agMember(a),400);
- }catch(e){toast(msgErr(e))}
+ AGBUSY=1;toast('جارٍ الإرسال…');
+ const dec=[{diamonds:FV.increment(-amt)},{diamonds:FV.increment(-amt),coins:FV.increment(0)}];
+ let done=0,lastErr=null;
+ for(const own of dec){
+  try{
+   await db.runTransaction(async tx=>{
+    const m=await tx.get(uRef(U.uid));if((m.data().diamonds||0)<amt)throw new Error('رصيد الألماس غير كافٍ');
+    tx.update(uRef(U.uid),own);
+    if(kind==='agent')tx.update(uRef(a.ownerUid),{diamonds:FV.increment(amt)});
+   });
+   done=1;break;
+  }catch(e){lastErr=e;if(/[\u0600-\u06FF]/.test(e.message||''))break}
+ }
+ if(!done){AGBUSY=0;return toast((msgErr(lastErr)||'تعذر الإرسال')+(lastErr&&lastErr.code?' ('+lastErr.code+')':''))}
+ const n=amt.toLocaleString('en'),who=(me.name||'مضيف')+' (ID '+(me.id||'-')+')';
+ let ok=1;
+ try{await db.collection('support').add({uid:U.uid,name:me.name||'',x:kind==='agent'?'💎 '+who+' أرسل '+n+' ألماس إلى الوكيل في وكالة «'+(a.name||'')+'»':'💰 '+who+' يطلب صرف راتب: '+n+' ألماس (وكالة «'+(a.name||'')+'»)',kind:'payout',to:kind,amt,aid:String(aid),an:a.name||'',fid:me.id||'',agent:a.ownerUid,at:Date.now()})}catch(e){ok=0}
+ if(!ok&&kind==='admin'){
+  try{await uRef(U.uid).update({diamonds:FV.increment(amt)});AGBUSY=0;return toast('تعذر إرسال الطلب للإدارة، أُعيد ألماسك. حاول لاحقاً')}catch(e){}
+ }
+ await notifyChat(a.ownerUid,kind==='agent'?'💎 أرسلتُ لك '+n+' ألماس 🌟':'💰 أرسلتُ طلب صرف راتب للإدارة بمبلغ '+n+' ألماس');
+ AGBUSY=0;
+ toast(kind==='agent'?'تم إرسال الألماس للوكيل وإشعار الإدارة ✅':'تم إرسال طلب الراتب للإدارة وإشعار الوكيل ✅');
+ setTimeout(()=>agMember(a),500);
 }
-async function adPayDo(pid,ok){
- const t=APAY.find(x=>x.pid===pid);if(!t)return;
+const APY=()=>ASUP.filter(m=>m.kind==='payout'),ASU=()=>ASUP.filter(m=>m.kind!=='payout');
+async function adPayDo(sid,ok){
+ const t=ASUP.find(x=>x.sid===sid);if(!t)return;
  try{
-  if(ok)await db.collection('payouts').doc(pid).update({status:'paid',by:me.name||'',paidAt:Date.now()});
-  else await db.runTransaction(async tx=>{tx.update(uRef(t.from),{diamonds:FV.increment(t.amt)});tx.update(db.collection('payouts').doc(pid),{status:'rejected',by:me.name||'',paidAt:Date.now()})});
-  toast(ok?'تم تسجيل الصرف ✅':'تم الرفض وإرجاع الألماس');
+  if(!ok&&t.to==='admin')await uRef(t.uid).update({diamonds:FV.increment(t.amt)});
+  await db.collection('support').doc(sid).delete();
+  await notifyChat(t.uid,t.to==='agent'?'✅ تم تسجيل تحويلك للوكيل':ok?'✅ تم صرف راتبك ('+(+t.amt).toLocaleString('en')+' ألماس) من الإدارة':'❌ رُفض طلب الراتب وأُعيد ألماسك إلى حسابك');
+  toast(ok?'تم ✅':'تم الرفض وإرجاع الألماس');
  }catch(e){toast(authErr(e.code))}
 }
 function agCreateUI(){
@@ -1679,7 +1701,6 @@ function openAdmin(){
  if(TABPERM.users()||can('ag'))adUn.push(db.collection('users').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{AU=s.docs.map(d=>d.data());live()},bad));
  if(can('top'))adUn.push(db.collection('topups').where('status','==','pending').onSnapshot(s=>{ATOP=s.docs.map(d=>({...d.data(),tid:d.id})).sort((a,b)=>a.at-b.at);live()},bad));
  if(can('help'))adUn.push(db.collection('support').orderBy('at','desc').limit(50).onSnapshot(s=>{ASUP=s.docs.map(d=>({...d.data(),sid:d.id}));live()},bad));
- if(me.role==='admin')adUn.push(db.collection('payouts').where('status','==','pending').onSnapshot(s=>{APAY=s.docs.map(d=>({...d.data(),pid:d.id})).filter(x=>x.kind==='admin').sort((a,b)=>a.at-b.at);live()},bad));
  if(me.role==='admin')adUn.push(db.collection('modlog').orderBy('at','desc').limit(60).onSnapshot(s=>{ALOG=s.docs.map(d=>d.data());live()},bad));
  drawAd();
 }
@@ -1687,13 +1708,13 @@ function closeAdmin(){adUn.forEach(f=>f());adUn=[];$('#ad').classList.remove('on
 const VER_L={phone:'الهاتف',email:'البريد',id:'الهوية'};
 const ADI={users:'👥',ver:'✅',top:'🪙',pay:'💰',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
 let MGO={info:1,act:1};
-const adBadge=k=>k==='top'?ATOP.length:k==='pay'?APAY.length:k==='help'?ASUP.length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
+const adBadge=k=>k==='top'?ATOP.length:k==='pay'?APY().length:k==='help'?ASU().length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
 const adHead=(i,t,s)=>`<div class="adh"><span class="adi">${i}</span><div><b>${t}</b>${s?`<small>${s}</small>`:''}</div></div>`;
 function drawAd(){
  const TB=ADTABS.filter(([k])=>TABPERM[k]());if(TB.length&&!TB.some(x=>x[0]===adTab))adTab=TB[0][0];
  $('#adrole').textContent=me.role==='admin'?'مدير النظام':'مشرف';
  $('#adsubs').innerHTML=TB.map(([k,l])=>`<button class="${k===adTab?'on':''}" onclick="adTab='${k}';drawAd()"><i>${ADI[k]||'•'}</i><span>${l}</span>${adBadge(k)?`<em>${adBadge(k)}</em>`:''}</button>`).join('');
- $('#adstats').innerHTML=[['👥','المستخدمون',AU.length,'users'],['🪙','شحن معلق',ATOP.length,'top'],['✅','توثيق',adBadge('ver'),'ver'],['🎧','دعم',ASUP.length,'help']].filter(x=>TABPERM[x[3]]()).map(([i,l,n,k])=>`<button onclick="adTab='${k}';drawAd()"><i>${i}</i><b>${n}</b><span>${l}</span></button>`).join('');
+ $('#adstats').innerHTML=[['👥','المستخدمون',AU.length,'users'],['🪙','شحن معلق',ATOP.length,'top'],['✅','توثيق',adBadge('ver'),'ver'],['🎧','دعم',ASU().length,'help']].filter(x=>TABPERM[x[3]]()).map(([i,l,n,k])=>`<button onclick="adTab='${k}';drawAd()"><i>${i}</i><b>${n}</b><span>${l}</span></button>`).join('');
  $('#adq').style.display=adTab==='users'||adTab==='ver'?'':'none';
  const q=adQ.trim().toLowerCase(),L=$('#adl'),hit=u=>!q||[u.name,u.id,u.phone,u.email].some(x=>String(x||'').toLowerCase().includes(q));
  if(adTab==='users'){
@@ -1706,8 +1727,8 @@ function drawAd(){
  }
  if(adTab==='top')L.innerHTML=adHead('🪙','طلبات الشحن',`${ATOP.length} طلب معلّق`)+(ATOP.length?ATOP.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div class="amt"><i class="cn"></i> ${(+t.coins||0).toLocaleString('en')}<small>${esc(t.price)}</small></div><div class="bub">العملية: ${esc(t.note)}</div><div class="acb"><button class="btn sm" onclick="adTop('${t.tid}',true)">✔ موافقة وإضافة</button><button class="btn r sm" onclick="adTop('${t.tid}',false)">رفض</button></div></div>`).join(''):empty('🪙','لا طلبات شحن معلقة'));
  if(adTab==='rooms')L.innerHTML=adHead('🎙️','الغرف',`${ROOMSL.length} غرفة`)+(ROOMSL.length?ROOMSL.map(r=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>المضيف: ${esc(r.hostName)}</span><div class="pl"><em>🎧 ${Math.max(0,r.count||0)}</em><em>⭐ ${(r.followers||[]).length}</em>${r.vip?'<em class="gd">VIP</em>':''}</div></div></div><div class="acb">${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${r.vip?'إلغاء VIP':'👑 جعلها VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">🗑 حذف</button></div></div>`).join(''):empty('🎙️','لا توجد غرف'));
- if(adTab==='help')L.innerHTML=adHead('🎧','رسائل الدعم',`${ASUP.length} رسالة`)+(ASUP.length?ASUP.map(m=>`<div class="ac col"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div class="bub">${esc(m.x)}</div><div class="acb"><button class="btn g sm" onclick="adHelp('${m.sid}')">✔ تمت المعالجة</button></div></div>`).join(''):empty('🎧','لا رسائل دعم'));
- if(adTab==='pay')L.innerHTML=adHead('💰','طلبات الرواتب',`${APAY.length} طلب بانتظار الصرف`)+(APAY.length?APAY.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.fn)}</b><span class="mu">ID ${esc(t.fid)}</span></div><div class="amt">💎 ${(+t.amt||0).toLocaleString('en')}<small>${esc(t.an||'')}</small></div><div class="acb"><button class="btn sm" onclick="adPayDo('${t.pid}',1)">✔ تم الدفع</button><button class="btn r sm" onclick="adPayDo('${t.pid}',0)">رفض وإرجاع الألماس</button></div></div>`).join(''):empty('💰','لا طلبات رواتب'));
+ if(adTab==='help')L.innerHTML=adHead('🎧','رسائل الدعم',`${ASU().length} رسالة`)+(ASU().length?ASU().map(m=>`<div class="ac col"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div class="bub">${esc(m.x)}</div><div class="acb"><button class="btn g sm" onclick="adHelp('${m.sid}')">✔ تمت المعالجة</button></div></div>`).join(''):empty('🎧','لا رسائل دعم'));
+ if(adTab==='pay'){const l=APY().sort((x,y)=>x.at-y.at);L.innerHTML=adHead('💰','الرواتب والتحويلات',`${l.filter(t=>t.to==='admin').length} طلب راتب · ${l.filter(t=>t.to==='agent').length} تحويل للوكيل`)+(l.length?l.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.fid)}</span></div><div class="amt">💎 ${(+t.amt||0).toLocaleString('en')}<small>${esc(t.an||'')}</small></div><div class="pl"><em class="${t.to==='admin'?'gd':'ok'}">${t.to==='admin'?'طلب راتب للإدارة':'أُرسل للوكيل'}</em><em>${fmtT(t.at)}</em></div><div class="acb">${t.to==='admin'?`<button class="btn sm" onclick="adPayDo('${t.sid}',1)">✔ تم الدفع</button><button class="btn r sm" onclick="adPayDo('${t.sid}',0)">رفض وإرجاع الألماس</button>`:`<button class="btn g sm" onclick="adPayDo('${t.sid}',1)">✔ اطلعت</button>`}</div></div>`).join(''):empty('💰','لا طلبات رواتب أو تحويلات'))}
  if(adTab==='log')L.innerHTML=adHead('📜','سجل الإدارة','آخر العمليات')+(ALOG.length?`<div class="ac col">`+ALOG.map(x=>`<div class="lg"><i></i><div><b>${esc(x.byName||'')}</b><span>${esc(x.a)} · ${fmtT(x.at)}</span></div></div>`).join('')+`</div>`:empty('📜','لا يوجد سجل'));
  if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=adHead('🏢','الوكالات',`${l.length} وكالة أو طلب`)+(l.length?l.map(u=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em class="${u.agReq?'gd':'ok'}">${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</em></div></div></div><div class="acb">${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">✔ قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء الوكالة</button>`}</div></div>`).join(''):empty('🏢','لا طلبات وكالات'))}
  if(adTab==='fam')L.innerHTML=adHead('👨‍👩‍👧','العائلات',`${FAMS.length} عائلة`)+`<div class="ac col"><b>➕ إنشاء عائلة جديدة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="ac"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')}</span><div class="pl"><em>👥 ${(f.members||[]).length} عضو</em></div></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
