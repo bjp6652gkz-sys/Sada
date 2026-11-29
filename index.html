@@ -414,6 +414,38 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
 .bars i{width:100%;max-width:28px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ffb347,#7b3fe4)}
 .bars span{font-size:10px;color:var(--mu)}.bars b{font-size:12px}
+
+/* ===== رسائل الغرفة ===== */
+.cm{display:flex;gap:8px;align-items:flex-end;max-width:92%;align-self:flex-start}
+.cm.me{flex-direction:row-reverse;align-self:flex-end}
+.cm .av{width:36px;height:36px;font-size:15px;flex:none}
+.cb{min-width:0}
+.cnm{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;margin:0 4px 3px;flex-wrap:wrap}
+.cm.me .cnm{justify-content:flex-end}
+.ct{background:#fff;border:1px solid rgba(123,63,228,.2);border-radius:4px 18px 18px 18px;padding:9px 13px;font-size:15px;line-height:1.55;word-break:break-word;box-shadow:0 2px 8px rgba(75,31,168,.08);color:var(--tx)}
+.cm.me .ct{background:var(--g);color:#fff;border-color:transparent;border-radius:18px 4px 18px 18px}
+.rbg{font-style:normal;font-size:10.5px;border-radius:99px;padding:1px 8px;color:#fff;font-weight:800}
+.rbg.rh{background:linear-gradient(#f5c542,#b8780a)}.rbg.rm{background:#7b3fe4}.rbg.ra{background:linear-gradient(#e0436b,#8c1034)}.rbg.rs{background:#2d7bff}.rbg.rg{background:linear-gradient(#18b39a,#0a6b5a)}
+.gcard,.gpv{display:flex;align-items:center;gap:10px}
+.gcard{background:linear-gradient(135deg,#fff3c4,#ffd9f0 60%,#e6d8ff);border:1.5px solid #ffd34d;border-radius:20px;padding:8px 12px;box-shadow:0 6px 18px rgba(245,197,66,.35);color:var(--tx)}
+.gic{font-size:34px;line-height:1;display:grid;place-items:center;width:46px;height:46px;flex:none}.gic img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.gtx{display:grid;min-width:0}.gtx small{color:var(--mu);font-size:11.5px}.gtx b{font-size:15px;color:#5a2bc9}
+.gq{font-weight:800;font-size:18px;color:#c9892a}
+.gv{margin-inline-start:auto;font-size:12.5px;font-weight:800;background:#fff;border-radius:99px;padding:3px 10px;color:#8a5a00;display:flex;align-items:center;gap:3px;white-space:nowrap}
+/* ===== إرسال الهدايا ===== */
+.rcp{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;touch-action:pan-x}
+.rcp button{flex:none;display:grid;justify-items:center;gap:3px;background:none;border:0;color:var(--mu);font-size:11.5px;width:62px}
+.rcp button span:last-child{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rav{width:44px;height:44px;border-radius:50%;background:var(--g) center/cover;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid transparent}
+.rcp .on{color:var(--tx);font-weight:800}.rcp .on .rav{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.4)}
+.gpv{background:linear-gradient(135deg,#f3ecff,#fff);border:1px solid rgba(123,63,228,.2);border-radius:16px;padding:8px 12px;min-height:58px;margin:8px 0}
+.gc{border-radius:16px;background:linear-gradient(180deg,#fff,#f6f1ff)}
+.gc.epic{background:linear-gradient(180deg,#fffaf0,#fff0c8)}
+.gc .ge{font-size:34px}
+.pkr{display:flex;align-items:center;gap:8px;margin:6px 0}
+.pkr b{width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pkr .pbar{flex:1;height:8px;background:rgba(255,255,255,.18)}
+.pkw{margin-top:6px;text-align:center;color:#ffd34d;font-size:15px}
 #pkb{display:none;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:rgba(40,16,90,.92);color:#fff;font-weight:800;font-size:13px}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pkbar{height:12px;border-radius:99px;background:#2d7bff;overflow:hidden;margin:6px 0}
@@ -995,8 +1027,16 @@ function setMic(on){
  if(RM)drawSeats();
  rtcMic();
 }
-function drawRMsgs(){const b=$('#rmsgs');b.innerHTML=RMS.map(m=>m.gift?`<div class="m gf">🎁 ${esc(m.x)}</div>`:`<div class="m ${m.from===U.uid?'me':''}"><small>${esc(m.name||'')}</small>${esc(m.x)}</div>`).join('');b.scrollTop=1e9}
-function rSend(){const v=$('#rin').value.trim();if(!v||!RM)return;if(me.muted)return toast('أنت مكتوم من الإدارة');$('#rin').value='';roomRef().collection('msgs').add({from:U.uid,name:me.name,x:v,at:Date.now()}).catch(e=>toast(authErr(e.code)))}
+const RBD={h:['👑','مضيف الغرفة'],m:['⭐','مشرف'],a:['⚙️','مدير'],s:['🛡️','إدارة'],g:['🏢','وكيل']};
+const myRl=()=>RM&&RM.hostUid===U.uid?'h':me.role==='admin'?'a':me.role==='mod'?'s':(curRoom().mods||[]).includes(U.uid)?'m':AGS.some(a=>a.ownerUid===U.uid)?'g':'';
+function bubbleHTML(m){
+ const own=m.from===U.uid,u=userOf(m.from,m.name),rb=RBD[m.rl],g=m.gift;
+ const head=`<div class="cnm">${rb?`<em class="rbg r${m.rl}">${rb[0]} ${rb[1]}</em>`:''}<span>${nm(u)}</span></div>`;
+ if(g)return `<div class="cm ${own?'me':''}">${avU(u)}<div class="cb">${head}<div class="gcard"><span class="gic">${gIco(g.e)}</span><div class="gtx"><small>${g.to?'أهدى '+esc(g.to):esc(m.x)}</small><b>${esc(g.n||'')}</b></div><div class="gq">×${g.q||1}</div><div class="gv"><i class="cn"></i> ${fmtK(g.tot)}</div></div></div></div>`;
+ return `<div class="cm ${own?'me':''}">${avU(u)}<div class="cb">${head}<div class="ct">${esc(m.x)}</div></div></div>`;
+}
+function drawRMsgs(){const b=$('#rmsgs');b.innerHTML=RMS.map(bubbleHTML).join('');b.scrollTop=1e9}
+function rSend(){const v=$('#rin').value.trim();if(!v||!RM)return;if(me.muted)return toast('أنت مكتوم من الإدارة');$('#rin').value='';roomRef().collection('msgs').add({from:U.uid,name:me.name,x:v,rl:myRl(),at:Date.now()}).catch(e=>toast(authErr(e.code)))}
 
 /* ===== المحادثات الخاصة ===== */
 let CC=null,CMS=[],cUn=null;
@@ -1094,7 +1134,7 @@ function openFam(fid){
  fUn=db.collection('families').doc(fid).collection('msgs').orderBy('at').limitToLast(80).onSnapshot(s=>{FMS=s.docs.map(d=>d.data());drawFM()},e=>toast(authErr(e.code)));
 }
 function closeFam(){fUn&&fUn();fUn=null;FM=null;$('#fm').classList.remove('on')}
-function drawFM(){const b=$('#fmsgs');b.innerHTML=FMS.map(m=>`<div class="m ${m.from===U.uid?'me':''}"><small>${esc(m.name||'')}</small>${esc(m.x)}</div>`).join('');b.scrollTop=1e9}
+function drawFM(){const b=$('#fmsgs');b.innerHTML=FMS.map(bubbleHTML).join('');b.scrollTop=1e9}
 function fSend(){
  const v=$('#fin').value.trim();if(!v||!FM)return;if(me.muted)return toast('أنت مكتوم من الإدارة');
  $('#fin').value='';db.collection('families').doc(FM.fid).collection('msgs').add({from:U.uid,name:me.name,x:v,at:Date.now()}).catch(e=>toast(authErr(e.code)));
@@ -1106,9 +1146,7 @@ function agUI(){
  if(a){
   const own=a.ownerUid===U.uid;
   if(own)return agDash(a);
-  return psheet(`<h3>🏢 ${esc(a.name)}</h3><p>رقم الوكالة (ID) — شاركه ليطلب الناس الانضمام:</p><div class="idb">${esc(a.aid)}</div>
-  <p>المالك: ${esc(a.ownerName||'-')} · ${(a.members||[]).length} عضو</p>
-  ${own?`<button class="btn" onclick="agManage('${a.aid}')">إدارة الطلبات والأعضاء</button>`:`<button class="btn r" onclick="agLeave('${a.aid}')">مغادرة الوكالة</button>`}${back}`);
+  return agMember(a);
  }
  if(me.agJoin&&me.agJoin.aid){
   db.collection('agencies').doc(me.agJoin.aid).collection('reqs').doc(U.uid).get().then(d=>{if(!d.exists)upd({agJoin:FV.delete()}).then(agUI)}).catch(()=>{});
@@ -1184,6 +1222,47 @@ async function agShare(aid,name){
  const u=location.href.split('?')[0].split('#')[0],t='انضم إلى وكالة «'+name+'» برقم الوكالة: '+aid+'\n'+u;
  try{if(navigator.share){await navigator.share({title:name,text:t});return}}catch(e){}
  try{await navigator.clipboard.writeText(t)}catch(e){}toast('تم نسخ رسالة الدعوة');
+}
+
+/* ===== صفحة المضيف: الوكيل + تحويل الألماس/الراتب ===== */
+const PAYMIN=5000000;let AGOW={};
+function agMember(a){
+ const ow=AGOW[a.ownerUid]||poolU().find(x=>x.uid===a.ownerUid)||{uid:a.ownerUid,name:a.ownerName||'الوكيل'};
+ if(!AGOW[a.ownerUid]&&!poolU().find(x=>x.uid===a.ownerUid)){AGOW[a.ownerUid]=ow;db.collection('users').doc(a.ownerUid).get().then(d=>{if(d.exists){AGOW[a.ownerUid]=d.data();if($('#pg').classList.contains('on')&&myAg()&&myAg().aid===a.aid)agMember(a)}}).catch(()=>{})}
+ const d=+me.diamonds||0,ok=d>=PAYMIN;
+ psheet(`<h3>🏢 ${esc(a.name)}</h3>
+ <div class="fhero agh"><div class="av big">🏢</div><h4>${esc(a.name)}</h4><div class="idb" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(a.aid)}').then(()=>toast('تم نسخ رقم الوكالة'))">ID ${esc(a.aid)} · نسخ</div></div>
+ <div class="sec2">👑 الوكيل</div>
+ <div class="ac usr" onclick="profile('${ow.uid}')">${avU(ow)}<div class="t"><b>${nm(ow)}</b><span>ID ${esc(ow.id||'-')}</span></div><i class="ch">‹</i></div>
+ <div class="sec2">💎 ألماسك وراتبك</div>
+ <div class="ac col"><div class="amt">💎 ${d.toLocaleString('en')}<small>الحد الأدنى للتحويل ${PAYMIN.toLocaleString('en')}</small></div>${bar(d,PAYMIN)}
+ ${ok?`<div class="mgl">كمية الألماس المراد تحويلها</div><input type="tel" id="pamt" inputmode="numeric" value="${PAYMIN}"><div class="pk"><button onclick="$('#pamt').value=${PAYMIN}">5M</button><button onclick="$('#pamt').value=${Math.min(10000000,d)}">10M</button><button onclick="$('#pamt').value=${d}">الكل</button></div>
+ <div class="acb"><button class="btn" onclick="agSend('agent','${a.aid}')">📤 إرسال للوكيل</button><button class="btn g" onclick="agSend('admin','${a.aid}')">🏛️ إرسال للإدارة</button></div><p>للوكيل: يصله الألماس فوراً. للإدارة: يُرسل طلب راتب وتصرفه الإدارة لك.</p>`:`<p>🔒 يفتح التحويل عند وصول رصيدك إلى ${PAYMIN.toLocaleString('en')} ألماس (باقي ${(PAYMIN-d).toLocaleString('en')}).</p>`}</div>
+ <button class="btn r" onclick="agLeave('${a.aid}')">مغادرة الوكالة</button>`);
+}
+async function agSend(kind,aid){
+ const a=AGS.find(x=>x.aid===aid);if(!a)return;
+ const amt=Math.floor(+($('#pamt').value||0));
+ if(!(amt>=PAYMIN))return toast('الحد الأدنى للتحويل '+PAYMIN.toLocaleString('en')+' ألماس');
+ if(amt>(+me.diamonds||0))return toast('رصيد الألماس غير كافٍ');
+ try{
+  await db.runTransaction(async tx=>{
+   const m=await tx.get(uRef(U.uid));if((m.data().diamonds||0)<amt)throw new Error('رصيد الألماس غير كافٍ');
+   tx.update(uRef(U.uid),{diamonds:FV.increment(-amt)});
+   if(kind==='agent')tx.update(uRef(a.ownerUid),{diamonds:FV.increment(amt)});
+  });
+  await db.collection('payouts').add({kind,status:kind==='agent'?'done':'pending',from:U.uid,fn:me.name||'',fid:me.id||'',aid,an:a.name||'',agent:a.ownerUid,amt,at:Date.now()}).catch(()=>{});
+  toast(kind==='agent'?'تم إرسال الألماس للوكيل ✅':'تم إرسال طلب الراتب للإدارة ⏳');
+  setTimeout(()=>agMember(a),400);
+ }catch(e){toast(msgErr(e))}
+}
+async function adPayDo(pid,ok){
+ const t=APAY.find(x=>x.pid===pid);if(!t)return;
+ try{
+  if(ok)await db.collection('payouts').doc(pid).update({status:'paid',by:me.name||'',paidAt:Date.now()});
+  else await db.runTransaction(async tx=>{tx.update(uRef(t.from),{diamonds:FV.increment(t.amt)});tx.update(db.collection('payouts').doc(pid),{status:'rejected',by:me.name||'',paidAt:Date.now()})});
+  toast(ok?'تم تسجيل الصرف ✅':'تم الرفض وإرجاع الألماس');
+ }catch(e){toast(authErr(e.code))}
 }
 function agCreateUI(){
  psheet(`<h3>➕ إنشاء وكالة</h3><p>اكتب اسم وكالتك. بعد موافقة الإدارة تُفعَّل ويظهر لها رقم (ID) تشاركه مع من تريد.</p>
@@ -1312,43 +1391,53 @@ function drawGift(){
  sheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>🎁 الهدايا</h3>
   <button class="li" style="width:auto;padding:6px 12px;gap:10px" onclick="rechargeUI(()=>giftUI(${chat}))"><b class="gold-t"><i class="cn"></i> ${me.coins||0}</b><span class="crest">＋ شحن</span></button></div>
  <div class="mu" style="font-size:12px">💝 مستوى دعمك ${si.lv}${si.left?' · باقي '+si.left.toLocaleString('en')+' كوين للمستوى التالي':' · أعلى مستوى'}</div><div style="height:5px;border-radius:9px;background:var(--sf2);overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:${si.pct}%;background:var(--g)"></div></div>
-  ${chat?`<p>إلى: <b>${esc(GOPTS[0].name)}</b></p>`:`<div class="subs" style="padding:0">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${esc(o.name)}</button>`).join('')}</div>`}
+  <div class="mgl">🎯 إلى</div><div class="rcp">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${rAv(userOf(o.uid,o.name))}<span>${esc(o.name)}</span></button>`).join('')}</div>
  <div class="subs" style="padding:0">${GCATS.map(([k,l])=>`<button class="${k===GCAT?'on':''}" onclick="GCAT='${k}';GSEL=-1;drawGift()">${l}</button>`).join('')}</div>
  ${GCAT==='luck'?`<p style="font-size:12px">🍀 هدية الحظ قد تعيد لك جزءاً من قيمتها كوينز: ${LUCKY.map(([m,p])=>'×'+m+' ('+(+(p*100).toFixed(2))+'%)').join(' · ')}</p>`:''}
   <div class="gg">${giftCards()}</div>
- <div class="gb"><div class="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn" id="gsend" onclick="sendGift()" disabled>اختر هدية</button></div>${back}`);
+ <div class="gpv" id="gpv"></div><div class="gb"><div class="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn" id="gsend" onclick="sendGift()" disabled>اختر هدية</button></div>${back}`);
  upSend();
 }
 function pickGift(k){GSEL=k;document.querySelectorAll('.gc').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));upSend()}
 function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));upSend()}
-function upSend(){const b=$('#gsend');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';return}const g=GIFTS[GSEL];b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+(g[3]*GQ).toLocaleString('en')}
+const rAv=u=>u&&u.av?`<span class="rav" style="background-image:url('${esc(u.av)}')"></span>`:`<span class="rav">${esc(((u&&u.name)||'?')[0])}</span>`;
+function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';if(pv)pv.innerHTML='<span class="mu">اختر هدية لتظهر هنا 🎁</span>';return}const g=GIFTS[GSEL];if(pv)pv.innerHTML=`<span class="gic">${gIco(g[1])}</span><div class="gtx"><b>${esc(g[2])}</b><small>إلى ${esc((GOPTS[GTI]||{}).name||'')}</small></div><div class="gv"><i class="cn"></i> ${(g[3]*GQ).toLocaleString('en')}</div>`;b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+(g[3]*GQ).toLocaleString('en')}
 
 
 /* ===== مجموع الهدايا تحت الاسم + تحدي PK ===== */
-let GSC={},pkTm=null,PKA='',PKB='',PKD=5;
+let GSC={},pkTm=null,PKSEL=new Set(),PKD=10;
 const fmtK=n=>{n=+n||0;const f=(v,u)=>{const r=Math.floor(v*10)/10;return (r%1?r.toFixed(1):r)+u};return n>=1e9?f(n/1e9,'B'):n>=1e6?f(n/1e6,'M'):n>=1e3?f(n/1e3,'K'):String(n)};
-const pkClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const pkClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),c=t%60,p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(c)};
+const PKDUR=[[5,'5 د'],[10,'10 د'],[15,'15 د'],[60,'ساعة'],[120,'ساعتان'],[180,'3 ساعات'],[0,'مفتوح ∞']];
 function drawPK(){
  const b=$('#pkb');if(!b)return;clearTimeout(pkTm);
  const p=RM&&curRoom().pk;
- if(!p){b.innerHTML='';b.style.display='none';return}
- const sa=Math.max(0,(GSC[p.a]||0)-(p.ba||0)),sb=Math.max(0,(GSC[p.b]||0)-(p.bb||0)),T=sa+sb,pa=T?Math.round(sa/T*100):50,left=p.end-Date.now(),over=left<=0;
+ if(!p||!p.pl){b.innerHTML='';b.style.display='none';return}
+ const open=!p.end,left=p.end-Date.now(),over=!open&&left<=0;
+ if(over&&Date.now()>p.end+30000){b.innerHTML='';b.style.display='none';if(isMgr()&&!window._pkEnd){window._pkEnd=1;roomRef().update({pk:FV.delete()}).catch(()=>{});setTimeout(()=>{window._pkEnd=0},5000)}return}
+ const sc=p.pl.map(x=>({...x,s:Math.max(0,(GSC[x.u]||0)-(x.b||0))})),T=sc.reduce((n,x)=>n+x.s,0),top=sc.slice().sort((x,y)=>y.s-x.s);
+ const win=over&&top[0].s>0&&top[0].s!==(top[1]||{s:-1}).s?top[0]:null;
+ let body;
+ if(sc.length===2){const pa=T?Math.round(sc[0].s/T*100):50;body=`<div class="pkh"><span>🔴 ${esc(sc[0].n)}</span><span>${esc(sc[1].n)} 🔵</span></div><div class="pkbar"><i style="width:${pa}%"></i></div><div class="pkh"><span><i class="cn"></i> ${fmtK(sc[0].s)}</span><span>VS</span><span><i class="cn"></i> ${fmtK(sc[1].s)}</span></div>`}
+ else body=top.map((x,i)=>`<div class="pkr"><span>${['🥇','🥈','🥉'][i]||i+1}</span><b>${esc(x.n)}</b><div class="pbar"><i style="width:${top[0].s?Math.round(x.s/top[0].s*100):0}%"></i></div><span><i class="cn"></i> ${fmtK(x.s)}</span></div>`).join('');
  b.style.display='block';
- b.innerHTML=`<div class="pkh"><span>🔴 ${esc(p.an)}</span><b>${over?'انتهى':'⏱ '+pkClock(left)}</b><span>${esc(p.bn)} 🔵</span></div><div class="pkbar"><i style="width:${pa}%"></i></div><div class="pkh"><span><i class="cn"></i> ${fmtK(sa)}</span><span>${over?(sa===sb?'🤝 تعادل':'🏆 الفائز: '+esc(sa>sb?p.an:p.bn)):'⚔️ PK'}</span><span><i class="cn"></i> ${fmtK(sb)}</span></div>`;
- if(!over)pkTm=setTimeout(drawPK,1000);
+ b.innerHTML=`<div class="pkh"><b>⚔️ PK</b><b>${open?'∞ مفتوح':over?'انتهى':'⏱ '+pkClock(left)}</b></div>${body}${over?`<div class="pkw">${win?'🏆 الفائز: '+esc(win.n):'🤝 تعادل'}</div>`:''}`;
+ pkTm=setTimeout(drawPK,1000);
 }
+function pkTog(u){PKSEL.has(u)?PKSEL.delete(u):PKSEL.add(u);pkMenu()}
+function pkAll(){SEATS.filter(Boolean).forEach(s=>PKSEL.add(s.uid));pkMenu()}
 function pkMenu(){
  if(!isMgr())return toast('بدء تحدي PK للمضيف والمشرفين فقط');
- if(curRoom().pk)return sheet(`<h3>⚔️ تحدي PK</h3><p>يوجد تحدي في الغرفة الآن.</p><button class="btn r" onclick="pkEnd()">إنهاء التحدي</button>`);
+ if(curRoom().pk)return sheet(`<h3>⚔️ تحدي PK</h3><p>يوجد تحدي في الغرفة الآن.</p><button class="btn r" onclick="pkEnd()">إنهاء التحدي</button>${back}`);
  const L=SEATS.filter(Boolean);
  if(L.length<2)return toast('لازم شخصين على المايك على الأقل');
- const bt=(k,v)=>L.map(s=>`<button class="${s.uid===v?'on':''}" onclick="${k}='${s.uid}';pkMenu()">${esc(s.name)}</button>`).join('');
- sheet(`<h3>⚔️ بدء تحدي PK</h3><p>الأول 🔴</p><div class="subs" style="padding:0">${bt('PKA',PKA)}</div><p>الثاني 🔵</p><div class="subs" style="padding:0">${bt('PKB',PKB)}</div><p>المدة (دقيقة)</p><div class="subs" style="padding:0">${[3,5,10,15].map(m=>`<button class="${m===PKD?'on':''}" onclick="PKD=${m};pkMenu()">${m}</button>`).join('')}</div><button class="btn" onclick="pkStart()">ابدأ ⚔️</button>`);
+ PKSEL=new Set([...PKSEL].filter(u=>L.some(s=>s.uid===u)));
+ sheet(`<h3>⚔️ بدء تحدي PK</h3><div class="mgl">اللاعبون (اختر 2 أو أكثر)</div><div class="pk">${L.map(s=>`<button class="${PKSEL.has(s.uid)?'on':''}" onclick="pkTog('${s.uid}')">${esc(s.name)}</button>`).join('')}<button onclick="pkAll()">✨ الكل</button></div><div class="mgl">المدة</div><div class="pk">${PKDUR.map(([m,l])=>`<button class="${m===PKD?'on':''}" onclick="PKD=${m};pkMenu()">${l}</button>`).join('')}</div><button class="btn" onclick="pkStart()">ابدأ ⚔️ (${PKSEL.size} لاعب)</button>${back}`);
 }
 async function pkStart(){
- const a=SEATS.find(s=>s&&s.uid===PKA),b=SEATS.find(s=>s&&s.uid===PKB);
- if(!a||!b||a.uid===b.uid)return toast('اختر لاعبين مختلفين');
- try{await roomRef().update({pk:{a:a.uid,b:b.uid,an:a.name||'',bn:b.name||'',ba:GSC[a.uid]||0,bb:GSC[b.uid]||0,start:Date.now(),end:Date.now()+PKD*60000}});closeSheet();toast('بدأ التحدي ⚔️')}catch(e){toast(authErr(e.code))}
+ const pl=SEATS.filter(s=>s&&PKSEL.has(s.uid)).map(s=>({u:s.uid,n:s.name||'',b:GSC[s.uid]||0}));
+ if(pl.length<2)return toast('اختر لاعبين اثنين على الأقل');
+ try{await roomRef().update({pk:{pl,start:Date.now(),end:PKD?Date.now()+PKD*60000:0}});closeSheet();toast('بدأ التحدي ⚔️')}catch(e){toast(authErr(e.code))}
 }
 async function pkEnd(){try{await roomRef().update({pk:FV.delete()});closeSheet();toast('انتهى التحدي')}catch(e){toast(authErr(e.code))}}
 
@@ -1427,9 +1516,9 @@ async function sendGift(){
    });
    db.collection('giftlog').add({from:U.uid,fn:me.name||'',to:to.uid,tn:to.name||'',e:g[1],n:g[2],q:GQ,tot,at:Date.now()}).catch(()=>{});
    if(win)t+=' 🍀 وربح '+win.toLocaleString('en')+' كوينز';
-   const gift={e:g[1],tot,n:g[2]};
+   const gift={e:g[1],tot,n:g[2],to:to.name,q:GQ};
    if(GCTX==='chat')await chatPost(t,{gift});
-   else{await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,at:Date.now()});roomRef().collection('gscore').doc(to.uid).set({uid:to.uid,name:to.name,tot:FV.increment(tot)},{merge:true}).catch(()=>{})}
+   else{await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,rl:myRl(),at:Date.now()});roomRef().collection('gscore').doc(to.uid).set({uid:to.uid,name:to.name,tot:FV.increment(tot)},{merge:true}).catch(()=>{})}
   }catch(e){return toast(msgErr(e))}
   closeSheet();fx(g[1],tot,t);
  if(g[0]==='luck')toast(win?'🎉 مبروك! ربحت '+win.toLocaleString('en')+' كوينز':'حظ أوفر في المرة القادمة 🍀');
@@ -1575,13 +1664,13 @@ function announce(){
  try{localStorage.setItem('sada_ann',String(CFG.at))}catch(e){}
  sheet(`<h3>📢 إعلان من الإدارة</h3><p style="color:var(--tx);font-size:16px">${esc(a)}</p>${back}`);
 }
-let AU=[],ATOP=[],ASUP=[],ALOG=[],adUn=[],adTab='users',adQ='';
-const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['rooms','الغرف'],['ag','الوكالات'],['fam','العائلات'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
+let APAY=[],AU=[],ATOP=[],ASUP=[],ALOG=[],adUn=[],adTab='users',adQ='';
+const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['pay','الرواتب'],['rooms','الغرف'],['ag','الوكالات'],['fam','العائلات'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
 /* ===== الأدوار: admin = كل شيء، mod = صلاحيات يحددها المدير ===== */
 const isStaff=()=>me.role==='admin'||me.role==='mod';
 const can=k=>me.role==='admin'||(me.role==='mod'&&!!(me.perms&&me.perms[k]));
 const PERM_L=[['ver','التوثيق'],['top','الشحن'],['mute','الكتم'],['ban','الحظر'],['rooms','حذف الغرف'],['help','الدعم'],['ag','الوكالات'],['fam','العائلات']];
-const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),rooms:()=>can('rooms'),help:()=>can('help'),ag:()=>can('ag'),fam:()=>can('fam'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
+const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),pay:()=>me.role==='admin',rooms:()=>can('rooms'),help:()=>can('help'),ag:()=>can('ag'),fam:()=>can('fam'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
 const logA=(a,to)=>db.collection('modlog').add({by:U.uid,byName:me.name||'',a,to:to||'',at:Date.now()}).catch(()=>{});
 function openAdmin(){
  if(!isStaff())return;
@@ -1590,14 +1679,15 @@ function openAdmin(){
  if(TABPERM.users()||can('ag'))adUn.push(db.collection('users').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{AU=s.docs.map(d=>d.data());live()},bad));
  if(can('top'))adUn.push(db.collection('topups').where('status','==','pending').onSnapshot(s=>{ATOP=s.docs.map(d=>({...d.data(),tid:d.id})).sort((a,b)=>a.at-b.at);live()},bad));
  if(can('help'))adUn.push(db.collection('support').orderBy('at','desc').limit(50).onSnapshot(s=>{ASUP=s.docs.map(d=>({...d.data(),sid:d.id}));live()},bad));
+ if(me.role==='admin')adUn.push(db.collection('payouts').where('status','==','pending').onSnapshot(s=>{APAY=s.docs.map(d=>({...d.data(),pid:d.id})).filter(x=>x.kind==='admin').sort((a,b)=>a.at-b.at);live()},bad));
  if(me.role==='admin')adUn.push(db.collection('modlog').orderBy('at','desc').limit(60).onSnapshot(s=>{ALOG=s.docs.map(d=>d.data());live()},bad));
  drawAd();
 }
 function closeAdmin(){adUn.forEach(f=>f());adUn=[];$('#ad').classList.remove('on')}
 const VER_L={phone:'الهاتف',email:'البريد',id:'الهوية'};
-const ADI={users:'👥',ver:'✅',top:'🪙',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
+const ADI={users:'👥',ver:'✅',top:'🪙',pay:'💰',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
 let MGO={info:1,act:1};
-const adBadge=k=>k==='top'?ATOP.length:k==='help'?ASUP.length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
+const adBadge=k=>k==='top'?ATOP.length:k==='pay'?APAY.length:k==='help'?ASUP.length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
 const adHead=(i,t,s)=>`<div class="adh"><span class="adi">${i}</span><div><b>${t}</b>${s?`<small>${s}</small>`:''}</div></div>`;
 function drawAd(){
  const TB=ADTABS.filter(([k])=>TABPERM[k]());if(TB.length&&!TB.some(x=>x[0]===adTab))adTab=TB[0][0];
@@ -1617,6 +1707,7 @@ function drawAd(){
  if(adTab==='top')L.innerHTML=adHead('🪙','طلبات الشحن',`${ATOP.length} طلب معلّق`)+(ATOP.length?ATOP.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div class="amt"><i class="cn"></i> ${(+t.coins||0).toLocaleString('en')}<small>${esc(t.price)}</small></div><div class="bub">العملية: ${esc(t.note)}</div><div class="acb"><button class="btn sm" onclick="adTop('${t.tid}',true)">✔ موافقة وإضافة</button><button class="btn r sm" onclick="adTop('${t.tid}',false)">رفض</button></div></div>`).join(''):empty('🪙','لا طلبات شحن معلقة'));
  if(adTab==='rooms')L.innerHTML=adHead('🎙️','الغرف',`${ROOMSL.length} غرفة`)+(ROOMSL.length?ROOMSL.map(r=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>المضيف: ${esc(r.hostName)}</span><div class="pl"><em>🎧 ${Math.max(0,r.count||0)}</em><em>⭐ ${(r.followers||[]).length}</em>${r.vip?'<em class="gd">VIP</em>':''}</div></div></div><div class="acb">${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${r.vip?'إلغاء VIP':'👑 جعلها VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">🗑 حذف</button></div></div>`).join(''):empty('🎙️','لا توجد غرف'));
  if(adTab==='help')L.innerHTML=adHead('🎧','رسائل الدعم',`${ASUP.length} رسالة`)+(ASUP.length?ASUP.map(m=>`<div class="ac col"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div class="bub">${esc(m.x)}</div><div class="acb"><button class="btn g sm" onclick="adHelp('${m.sid}')">✔ تمت المعالجة</button></div></div>`).join(''):empty('🎧','لا رسائل دعم'));
+ if(adTab==='pay')L.innerHTML=adHead('💰','طلبات الرواتب',`${APAY.length} طلب بانتظار الصرف`)+(APAY.length?APAY.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.fn)}</b><span class="mu">ID ${esc(t.fid)}</span></div><div class="amt">💎 ${(+t.amt||0).toLocaleString('en')}<small>${esc(t.an||'')}</small></div><div class="acb"><button class="btn sm" onclick="adPayDo('${t.pid}',1)">✔ تم الدفع</button><button class="btn r sm" onclick="adPayDo('${t.pid}',0)">رفض وإرجاع الألماس</button></div></div>`).join(''):empty('💰','لا طلبات رواتب'));
  if(adTab==='log')L.innerHTML=adHead('📜','سجل الإدارة','آخر العمليات')+(ALOG.length?`<div class="ac col">`+ALOG.map(x=>`<div class="lg"><i></i><div><b>${esc(x.byName||'')}</b><span>${esc(x.a)} · ${fmtT(x.at)}</span></div></div>`).join('')+`</div>`:empty('📜','لا يوجد سجل'));
  if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=adHead('🏢','الوكالات',`${l.length} وكالة أو طلب`)+(l.length?l.map(u=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em class="${u.agReq?'gd':'ok'}">${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</em></div></div></div><div class="acb">${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">✔ قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء الوكالة</button>`}</div></div>`).join(''):empty('🏢','لا طلبات وكالات'))}
  if(adTab==='fam')L.innerHTML=adHead('👨‍👩‍👧','العائلات',`${FAMS.length} عائلة`)+`<div class="ac col"><b>➕ إنشاء عائلة جديدة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="ac"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')}</span><div class="pl"><em>👥 ${(f.members||[]).length} عضو</em></div></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
