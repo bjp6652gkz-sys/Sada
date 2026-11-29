@@ -188,8 +188,8 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .af10{--fr:linear-gradient(135deg,#ffe9a0,#e0391f,#7a0a10);--fv:var(--f10);--fw:190.92%;--fl:-45.3%;--ft:-45.48%}
 .rb{display:inline-block;width:1.9em;height:1.9em;vertical-align:-.55em;margin-inline-start:3px;background:var(--b) center/contain no-repeat}
 .rb-id{--b:var(--bid)}.rb-team{--b:var(--btm)}.rb-super{--b:var(--bsp)}.rb-mgr{--b:var(--bmg)}
-.card .av:is(.af7,.af8,.af9,.af10)::before,.seat .av:is(.af7,.af8,.af9,.af10)::before{display:none}
-.card .av:is(.af7,.af8,.af9,.af10)::after,.seat .av:is(.af7,.af8,.af9,.af10)::after{content:"";position:absolute;width:var(--fw,217.4%);height:var(--fw,217.4%);left:var(--fl,-58.7%);top:var(--ft,-66.85%);background:var(--fv) center/contain no-repeat;pointer-events:none;z-index:2}
+.pvf .av:is(.af7,.af8,.af9,.af10)::before,.card .av:is(.af7,.af8,.af9,.af10)::before,.seat .av:is(.af7,.af8,.af9,.af10)::before{display:none}
+.pvf .av:is(.af7,.af8,.af9,.af10)::after,.card .av:is(.af7,.af8,.af9,.af10)::after,.seat .av:is(.af7,.af8,.af9,.af10)::after{content:"";position:absolute;width:var(--fw,217.4%);height:var(--fw,217.4%);left:var(--fl,-58.7%);top:var(--ft,-66.85%);background:var(--fv) center/contain no-repeat;pointer-events:none;z-index:2}
 .seat .av.sp:is(.af7,.af8,.af9,.af10){animation:none}
 .seat .av.sp:is(.af7,.af8,.af9,.af10)::after{animation:fpl 1.1s ease-in-out infinite}
 @keyframes fpl{50%{transform:scale(1.06);filter:drop-shadow(0 0 10px #ffd66b)}}
@@ -233,6 +233,40 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 #rm .m.me{background:var(--g);color:#fff;border-color:transparent}
 #rm .m.gf{background:linear-gradient(135deg,#efe5ff,#fff);border-color:var(--gl)}
 #rm .dock,#rm .send{background:#fff}
+/* ===== صفحة الملف الشخصي (بتصميم الصورة المرجعية) ===== */
+.box.pfs{padding:0;gap:0;border-radius:0;max-height:100%;height:100%;display:block;overflow:auto;background:#fff;border:0}
+.pfh{height:min(70vh,500px);background:var(--g) center/cover no-repeat;border-radius:0 0 30px 30px;position:relative;display:grid;place-items:center}
+.pfl{font-size:120px;color:#fff;opacity:.9}
+.pft{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px}
+.pft button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:18px;backdrop-filter:blur(6px)}
+.pvf{position:absolute;bottom:-30px;left:18px;width:78px;height:78px}
+.pvf .av{width:78px;height:78px;font-size:32px;box-shadow:0 0 0 3px #fff}
+.pfb{padding:18px 16px 120px}
+.pfn{font-size:24px;font-weight:800;margin-bottom:10px}
+.pcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pc{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:800;color:#fff;font-style:italic}
+.pc.idc{background:linear-gradient(#7a4a1d,#4a260c);color:#ffe08a}
+.pc.idc i{background:#ffd45a;color:#4a260c;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:8px;font-style:normal}
+.pc.vp{background:linear-gradient(#ff5a4a,#b3121a)}
+.pc.lv{background:linear-gradient(#a56bff,#5a2bc9)}
+.pc.sp{background:linear-gradient(#1b2f86,#0c1a5a)}
+.pc.ag{background:linear-gradient(#3a2bd6,#1a1070)}
+.pc.ag2{background:linear-gradient(#8a5cf0,#6a30d4)}
+.pc.fm{background:linear-gradient(#ffd45a,#f0a21e);color:#5a3a00}
+.ptb{display:flex;border-bottom:1px solid #eee;margin-bottom:14px}
+.ptb button{flex:1;background:none;border:0;padding:12px 4px;font:inherit;color:#999;font-weight:700;position:relative}
+.ptb button.on{color:#2a1b55}
+.ptb button.on::after{content:"";position:absolute;bottom:-1px;left:25%;right:25%;height:3px;border-radius:3px;background:var(--g)}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pcd{display:flex;align-items:center;gap:10px;border-radius:18px;padding:12px;background:linear-gradient(135deg,#efe5ff,#e0d0ff)}
+.pcd.f2{background:linear-gradient(135deg,#dff0ff,#cfe3ff)}
+.pci{width:46px;height:46px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.pcd b{display:block}.pcd span{font-size:12px;color:var(--mu)}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid #f0eaff}
+.pfbar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 35%)}
+.pgr{flex:1;border:0;border-radius:99px;padding:15px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(90deg,#f58fd6,#a56bff)}
+.pcb{width:52px;height:52px;border-radius:50%;border:0;background:#eee;font-size:22px}
+.pcb.on{background:#e6d8ff;color:#5b2bc9}
 </style>
 </head>
 <body>
@@ -303,7 +337,7 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
-const sheet=h=>{$('#box').innerHTML=h;$('#sh').classList.add('on')};
+const sheet=h=>{$('#box').classList.remove('pfs');$('#box').innerHTML=h;$('#sh').classList.add('on')};
 const closeSheet=()=>$('#sh').classList.remove('on');
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 
@@ -747,16 +781,25 @@ async function profile(uid){
  const ps=POSTS.filter(p=>p.uid===uid),self=uid===U.uid;
  const fol=USERS.filter(x=>x.uid!==uid&&(x.following||[]).includes(uid)).length+(!self&&me.following.includes(uid)?1:0);
  const ag=AGS.find(a=>(a.members||[]).includes(uid)),agn=ag?ag.name:(u.agency||''),isF=me.following.includes(uid);
- sheet(`<div class="card" style="margin:0">${avU({...u,uid:null})}<div class="nm">${nm(u)}</div>
- <div class="idl">ID: ${esc(u.id||'-')} · ⭐ المستوى ${1+Math.floor((u.xp||0)/100)}</div>
- ${u.family?`<div class="idl">👨‍👩‍👧 ${esc(u.family)}</div>`:''}${ag?`<div class="idl" style="flex-direction:column;gap:2px"><span>🏢 وكالة: <b>${esc(ag.name)}</b></span><span>الوكيل: ${esc(ag.ownerName||'-')} · ID: ${esc(ag.ownerId||'-')}</span></div>`:agn?`<div class="idl">🏢 ${esc(agn)}</div>`:''}
- <div class="cnt"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div></div>
- ${self?'':`<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="follow('${uid}');setTimeout(()=>profile('${uid}'),600)">${isF?'أتابعه ✓':'متابعة'}</button><button class="btn" style="flex:1" onclick="closeSheet();openChatWith('${uid}')">💬 رسالة</button></div>`}
- ${!self&&isMgr()?`<div style="display:flex;gap:8px"><button class="btn g" style="flex:1" onclick="sendRoomInv('${uid}')">📩 دعوة للغرفة</button>${SEATS.some(x=>x&&x.uid===uid)?`<button class="btn r" style="flex:1" onclick="micKick('${uid}');closeSheet()">⬇️ إنزال</button>`:`<button class="btn g" style="flex:1" onclick="micInvite('${uid}');closeSheet()">🎙️ دعوة للمايك</button>`}</div>`:''}
- ${!self&&isMgr()&&uid!==RM.hostUid?`<div style="display:flex;gap:8px">${isOwner()?`<button class="btn g" style="flex:1" onclick="roomMod('${uid}',${!(curRoom().mods||[]).includes(uid)})">${(curRoom().mods||[]).includes(uid)?'إلغاء الإشراف':'⭐ تعيين مشرف'}</button>`:''}<button class="btn r" style="flex:1" onclick="roomKick('${uid}')">🚪 إخراج</button></div>`:''}
- <div class="sec" style="padding:0">المنشورات</div>
- ${ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p>لا توجد منشورات بعد</p>'}${back}`);
+ const lvN=1+Math.floor((u.xp||0)/100),vl=vipLv(u),sl=supLv(u),own=AGS.find(a=>a.ownerUid===uid||(u.id&&a.ownerId===u.id)),rm=ROOMSL.find(r=>r.hostUid===uid),fr=afOf(u);
+  const chips=`<span class="pc idc"><i>ID</i>${esc(u.id||'-')}</span>${vl?`<span class="pc vp">👑 VIP${vl}</span>`:''}<span class="pc lv">⭐ ${lvN}</span>${sl?`<span class="pc sp">🏆 ${sl}</span>`:''}${own?`<span class="pc ag">👑 الوكيل</span>`:ag?`<span class="pc ag2">🏢 ${esc(ag.name)}</span>`:agn?`<span class="pc ag2">🏢 ${esc(agn)}</span>`:''}${u.family?`<span class="pc fm">👨‍👩‍👧 ${esc(u.family)}</span>`:''}`;
+  const mgr=`${!self&&isMgr()?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" style="flex:1" onclick="sendRoomInv('${uid}')">📩 دعوة للغرفة</button>${SEATS.some(x=>x&&x.uid===uid)?`<button class="btn r" style="flex:1" onclick="micKick('${uid}');closeSheet()">⬇️ إنزال</button>`:`<button class="btn g" style="flex:1" onclick="micInvite('${uid}');closeSheet()">🎙️ دعوة للمايك</button>`}</div>`:''}${!self&&isMgr()&&uid!==RM.hostUid?`<div style="display:flex;gap:8px;margin-top:8px">${isOwner()?`<button class="btn g" style="flex:1" onclick="roomMod('${uid}',${!(curRoom().mods||[]).includes(uid)})">${(curRoom().mods||[]).includes(uid)?'إلغاء الإشراف':'⭐ تعيين مشرف'}</button>`:''}<button class="btn r" style="flex:1" onclick="roomKick('${uid}')">🚪 إخراج</button></div>`:''}`;
+  const posts=ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="mu">لا توجد لحظات بعد</p>';
+  const pr=(k,v)=>`<div class="prow"><span>${k}</span><b>${v}</b></div>`;
+  sheet(`<div class="pfh" style="${u.av?`background-image:url(${u.av})`:''}">${u.av?'':`<b class="pfl">${esc((u.name||'?')[0])}</b>`}<div class="pft"><button onclick="closeSheet()">✕</button></div>${fr?`<div class="pvf">${avU({...u,uid:null})}</div>`:''}</div>
+  <div class="pfb"><div class="pfn">${nm(u)}</div><div class="pcs">${chips}</div>
+  <div class="ptb"><button class="on" onclick="pfTab(0,this)">ملف التعريف</button><button onclick="pfTab(1,this)">الشرف</button><button onclick="pfTab(2,this)">لحظات ${ps.length}</button><button onclick="pfTab(3,this)">العلاقات</button></div>
+  <div class="pt" id="pt0"><div class="pcg">${rm?`<div class="pcd" onclick="closeSheet();enterRoom('${rm.rid}')"><div class="pci">${esc((rm.name||'?')[0])}</div><div><b>الغرفة</b><span>🎧 ${Math.max(0,rm.count||0)} · ${esc(rm.name)}</span></div></div>`:''}${u.family?`<div class="pcd f2"><div class="pci">👨‍👩‍👧</div><div><b>العائلة</b><span>${esc(u.family)}</span></div></div>`:''}</div>
+  <div class="cnt" style="border:0"><div><b>${ps.length}</b><span>منشورات</span></div><div><b>${fol}</b><span>متابعون</span></div><div><b>${(u.following||[]).length}</b><span>يتابع</span></div></div>${mgr}</div>
+  <div class="pt" id="pt1" hidden>${pr('المستوى',lvN)}${pr('مستوى VIP',vl?'VIP '+vl:'—')}${pr('مستوى الدعم',sl||'—')}${pr('إطار الصورة',fr?AFN[fr]:'—')}${pr('الشارات',rbs(u)||'—')}</div>
+  <div class="pt" id="pt2" hidden>${posts}</div>
+  <div class="pt" id="pt3" hidden>${pr('المتابعون',fol)}${pr('يتابع',(u.following||[]).length)}${ag?pr('الوكالة',esc(ag.name)):''}${ag?pr('الوكيل',esc(ag.ownerName||'-')+' · ID: '+esc(ag.ownerId||'-')):''}${u.family?pr('العائلة',esc(u.family)):''}</div></div>
+  <div class="pfbar">${self?`<button class="pgr" onclick="editName()">✏️ تعديل الاسم</button>`:`<button class="pgr" onclick="greetUser('${uid}')">تحية 👋</button><button class="pcb" onclick="closeSheet();openChatWith('${uid}')">💬</button><button class="pcb ${isF?'on':''}" onclick="follow('${uid}');setTimeout(()=>profile('${uid}'),600)">${isF?'✓':'➕'}</button>`}</div>`);
+  $('#box').classList.add('pfs');
 }
+const anyU=uid=>USERS.find(x=>x.uid===uid)||NEAR.find(x=>x.uid===uid)||(ALLU||[]).find(x=>x.uid===uid);
+function pfTab(i,b){document.querySelectorAll('#box .pt').forEach((e,k)=>e.hidden=k!==i);document.querySelectorAll('#box .ptb button').forEach(x=>x.classList.toggle('on',x===b))}
+async function greetUser(uid){if(me.muted)return toast('أنت مكتوم من الإدارة');const o=anyU(uid),cid=[U.uid,uid].sort().join('_'),ref=db.collection('chats').doc(cid),v='👋 تحية من '+me.name;try{await ref.set({members:[U.uid,uid],names:{[U.uid]:me.name,[uid]:o?o.name:'مستخدم'},last:v,lastAt:Date.now(),count:FV.increment(1),unread:{[uid]:FV.increment(1)}},{merge:true});await ref.collection('msgs').add({from:U.uid,x:v,at:Date.now()});toast('تم إرسال التحية 👋')}catch(e){toast(authErr(e.code))}}
 function drawSeats(){
  $('#seats').innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
   ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${s.g?`<span class="gp"><i class="cn"></i>${s.g}</span>`:''}</button>`
@@ -830,7 +873,7 @@ function drawMe(){
  setBal();
  const f=me.following||[];$('#c1').textContent=f.length;$('#c2').textContent=f.filter(x=>FOLLOWERS.includes(x)).length;$('#c3').textContent=FOLLOWERS.length;
 }
-$('#avin').onchange=async e=>{const f=e.target.files[0];if(f){try{await upd({av:await shrink(f,160,.7)});toast('تم تغيير الصورة')}catch(er){toast(authErr(er.code))}}};
+$('#avin').onchange=async e=>{const f=e.target.files[0];if(f){try{await upd({av:await shrink(f,320,.72)});toast('تم تغيير الصورة')}catch(er){toast(authErr(er.code))}}};
 const copyId=()=>{try{navigator.clipboard.writeText(me.id)}catch(e){}toast('تم نسخ الـ ID')};
 function editName(){sheet(`<h3>تعديل الاسم</h3><input type="text" id="nn" value="${esc(me.name)}" maxlength="24"><button class="btn" onclick="saveName()">حفظ</button>`)}
 async function saveName(){const v=$('#nn').value.trim();if(!v)return toast('اكتب اسماً');try{await upd({name:v});closeSheet();toast('تم الحفظ')}catch(e){toast(authErr(e.code))}}
