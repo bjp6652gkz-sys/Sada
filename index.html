@@ -400,6 +400,20 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .gico{width:50px;height:50px;border-radius:14px;background:#f1e9ff;display:grid;place-items:center;font-size:28px;font-weight:800;color:#5b2bc9;flex:none;overflow:hidden}.gico .gti{width:50px;height:50px}
 .pc.ag3{background:linear-gradient(#18b39a,#0a6b5a)}
 .pk button.on{border-color:#7b3fe4;background:#efe5ff}
+
+.agh{background:linear-gradient(135deg,#2a1070,#6a30d4 55%,#c9892a)}
+.agh .idb{background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.55);color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;letter-spacing:1px}
+.agh .pl em{background:rgba(255,255,255,.2);color:#fff}.agh .pl em.gd{background:#ffd34d;color:#5a3a00}
+.pbar{height:10px;border-radius:99px;background:#e9e0fb;overflow:hidden;width:100%}.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b3fe4,#ffb347);transition:width .6s}
+.agh .pbar{background:rgba(255,255,255,.25)}
+.msl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mst{background:#f6f1ff;border:1px solid rgba(123,63,228,.15);border-radius:14px;padding:8px 2px;text-align:center;opacity:.55;filter:grayscale(.8)}
+.mst.ok{opacity:1;filter:none;background:linear-gradient(135deg,#fff8dc,#ffe9a8);border-color:#e0b43a}
+.mst i{font-style:normal;font-size:24px;display:block}.mst b{display:block;font-size:14px}.mst span{font-size:11px;color:var(--mu)}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:130px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.bars i{width:100%;max-width:28px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ffb347,#7b3fe4)}
+.bars span{font-size:10px;color:var(--mu)}.bars b{font-size:12px}
 #pkb{display:none;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:rgba(40,16,90,.92);color:#fff;font-weight:800;font-size:13px}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pkbar{height:12px;border-radius:99px;background:#2d7bff;overflow:hidden;margin:6px 0}
@@ -1091,6 +1105,7 @@ function agUI(){
  const a=myAg();
  if(a){
   const own=a.ownerUid===U.uid;
+  if(own)return agDash(a);
   return psheet(`<h3>🏢 ${esc(a.name)}</h3><p>رقم الوكالة (ID) — شاركه ليطلب الناس الانضمام:</p><div class="idb">${esc(a.aid)}</div>
   <p>المالك: ${esc(a.ownerName||'-')} · ${(a.members||[]).length} عضو</p>
   ${own?`<button class="btn" onclick="agManage('${a.aid}')">إدارة الطلبات والأعضاء</button>`:`<button class="btn r" onclick="agLeave('${a.aid}')">مغادرة الوكالة</button>`}${back}`);
@@ -1102,6 +1117,73 @@ function agUI(){
  psheet(`<h3>🏢 وكالتي</h3><p>يمكنك أن تكون في وكالة واحدة فقط، ويمكنك المغادرة في أي وقت.</p>
  ${me.agReq?`<p>طلبك لإنشاء وكالة <b>${esc(me.agReq)}</b> قيد المراجعة ⏳</p>`:`<button class="btn" onclick="agCreateUI()">➕ إنشاء وكالة</button>`}
  <button class="btn g" onclick="agJoinUI()">🔗 انضمام إلى وكالة</button>${back}`);
+}
+
+/* ===== لوحة الوكيل: المضيفون + الألماس + المهام + الإنجازات ===== */
+const AGMS=[[50000,'برونزي','🥉'],[100000,'فضي','🥈'],[250000,'ذهبي','🥇'],[500000,'بلاتيني','💠'],[750000,'ماسي','💎'],[1000000,'أسطوري','👑']];
+const dkey=d=>{const x=new Date(d);return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()};
+const bar=(v,t)=>`<div class="pbar"><i style="width:${Math.min(100,t?Math.round(v/t*100):0)}%"></i></div>`;
+function agMissions(G){
+ const wk='w'+Math.floor(Date.now()/(7*864e5)),dy='d'+dkey(Date.now());
+ return [
+  {k:dy+'_0',i:'💎',t:'استلم مضيفوك 5,000 ألماس اليوم',v:G.dToday,g:5000,r:50},
+  {k:dy+'_1',i:'🎙️',t:'فعّل 3 مضيفين اليوم (استلموا هدية)',v:G.actToday,g:3,r:40},
+  {k:dy+'_2',i:'🎁',t:'استلمت الوكالة 25 هدية اليوم',v:G.nToday,g:25,r:40},
+  {k:wk+'_3',i:'🏆',t:'إنجاز أسبوعي: 50,000 ألماس خلال 7 أيام',v:G.dWeek,g:50000,r:150,w:1}
+ ];
+}
+function agHtml(a,H,G,reqN){
+ const tot=H.reduce((n,u)=>n+(+u.diamonds||0),0),lv=AGMS.filter(m=>tot>=m[0]).length,nx=AGMS.find(m=>tot<m[0]);
+ const online=H.filter(u=>isOn(u)).length,ms=agMissions(G),agd=me.agd||{};
+ const rank=H.slice().sort((x,y)=>(+y.diamonds||0)-(+x.diamonds||0));
+ const best=H.slice().sort((x,y)=>(G.today[y.uid]||0)-(G.today[x.uid]||0))[0];
+ const max=Math.max(1,...G.days.map(d=>d.t)),dn=['ح','ن','ث','ر','خ','ج','س'];
+ return `<div class="fhero agh"><div class="av big">🏢</div><h4>${esc(a.name)}</h4>
+  <div class="idb" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(a.aid)}').then(()=>toast('تم نسخ رقم الوكالة'))">ID ${esc(a.aid)} · نسخ</div>
+  <div class="pl"><em class="gd">مستوى الوكالة ${lv}</em><em>${lv?AGMS[lv-1][2]+' '+AGMS[lv-1][1]:'بداية الطريق'}</em></div>
+  <div class="mu">${nx?`باقي ${(nx[0]-tot).toLocaleString('en')} ألماس للمستوى ${nx[2]} ${nx[1]}`:'🎉 وصلت أعلى مستوى'}</div>${bar(tot,nx?nx[0]:tot||1)}
+  <button class="btn" onclick="agShare('${esc(a.aid)}','${esc(a.name)}')">🔗 دعوة مضيفين جدد</button></div>
+ <div class="mgs" style="grid-template-columns:repeat(4,1fr)"><div><b>${H.length}</b><span>🎙️ مضيف</span></div><div><b>${fmtK(tot)}</b><span>💎 ألماس</span></div><div><b>${online}</b><span>🟢 متصل</span></div><div><b>${reqN}</b><span>📩 طلبات</span></div></div>
+ <button class="btn g" onclick="agManage('${a.aid}')">⚙️ إدارة الطلبات والأعضاء</button>
+ ${best&&(G.today[best.uid]||0)>0?`<div class="ac usr" onclick="profile('${best.uid}')" style="background:linear-gradient(135deg,#fff8dc,#ffe9a8)"><div class="gico">🏅</div><div class="t"><b>نجم اليوم: ${esc(best.name||'')}</b><span>استلم ${(G.today[best.uid]||0).toLocaleString('en')} ألماس اليوم</span></div><i class="ch">‹</i></div>`:''}
+ <div class="sec2">🎯 مهام الوكالة</div>
+ ${ms.map(m=>{const done=m.v>=m.g,got=agd[m.k];return `<div class="ac col"><div style="display:flex;gap:10px;align-items:center"><div class="gico">${m.i}</div><div class="t"><b>${m.t}</b><span>${m.w?'أسبوعية':'يومية'} · مكافأة +${m.r} خبرة</span></div>${got?'<span class="bdg">تم ✓</span>':done?`<button class="btn sm" onclick="agClaim('${m.k}',${m.r},'${a.aid}')">استلام</button>`:''}</div>${bar(m.v,m.g)}<div class="pl"><em>${Math.min(m.v,m.g).toLocaleString('en')} / ${m.g.toLocaleString('en')}</em></div></div>`}).join('')}
+ <div class="sec2">🏅 إنجازات الوكالة (إجمالي ألماس المضيفين)</div>
+ <div class="ac col"><div class="msl">${AGMS.map(m=>`<div class="mst ${tot>=m[0]?'ok':''}"><i>${m[2]}</i><b>${fmtK(m[0])}</b><span>${m[1]}</span></div>`).join('')}</div>${bar(tot,AGMS[AGMS.length-1][0])}<div class="pl"><em>${tot.toLocaleString('en')} / 1,000,000 💎</em></div></div>
+ <div class="sec2">📊 ألماس آخر 7 أيام</div>
+ <div class="ac col"><div class="bars">${G.days.map(d=>`<div><span>${d.t?fmtK(d.t):''}</span><i style="height:${Math.max(4,Math.round(d.t/max*90))}px"></i><b>${dn[new Date(d.d).getDay()]}</b></div>`).join('')}</div></div>
+ <div class="sec2">🎙️ المضيفون (${H.length})</div>
+ ${rank.length?rank.map((u,i)=>`<div class="ac usr" onclick="profile('${u.uid}')"><div class="gico">${['🥇','🥈','🥉'][i]||(i+1)}</div>${avU(u,isOn(u))}<div class="t"><b>${esc(u.name||'مضيف')}</b><span>ID ${esc(u.id||'-')} · ${u.gn==='f'?'مضيفة':'مضيف'}</span><div class="pl"><em>💎 ${(+u.diamonds||0).toLocaleString('en')}</em><em class="${(G.today[u.uid]||0)?'ok':''}">اليوم +${fmtK(G.today[u.uid]||0)}</em></div></div><i class="ch">‹</i></div>`).join(''):empty('🎙️','لا يوجد مضيفون بعد','شارك رقم الوكالة ليطلب الناس الانضمام.')}`;
+}
+async function agDash(a){
+ const hostIds=(a.members||[]).filter(x=>x!==a.ownerUid).slice(0,60);
+ const G0={today:{},week:{},days:Array.from({length:7},(_,i)=>({d:Date.now()-(6-i)*864e5,t:0})),dToday:0,dWeek:0,nToday:0,actToday:0};
+ const pool=hostIds.map(id=>poolU().find(x=>x.uid===id)||{uid:id,name:'مضيف'});
+ psheet(`<h3>🏢 ${esc(a.name)}</h3>`+agHtml(a,pool,G0,0));const tk=PGTK;
+ let H=pool,reqN=0,G=G0;
+ try{
+  const docs=await Promise.all(hostIds.map(id=>db.collection('users').doc(id).get().catch(()=>null)));
+  H=hostIds.map((id,i)=>docs[i]&&docs[i].exists?docs[i].data():pool[i]);
+ }catch(e){}
+ try{reqN=(await db.collection('agencies').doc(a.aid).collection('reqs').get()).size}catch(e){}
+ try{
+  const t0=new Date();t0.setHours(0,0,0,0);const start=t0.getTime()-6*864e5,td=t0.getTime();
+  const rows=(await db.collection('giftlog').where('at','>=',start).limit(1000).get()).docs.map(d=>d.data()).filter(r=>hostIds.includes(r.to));
+  G={today:{},week:{},days:Array.from({length:7},(_,i)=>({d:start+i*864e5,t:0})),dToday:0,dWeek:0,nToday:0,actToday:0};
+  rows.forEach(r=>{const v=r.tot||0,di=Math.min(6,Math.max(0,Math.floor((r.at-start)/864e5)));G.days[di].t+=v;G.dWeek+=v;G.week[r.to]=(G.week[r.to]||0)+v;if(r.at>=td){G.dToday+=v;G.nToday+=(r.q||1);G.today[r.to]=(G.today[r.to]||0)+v}});
+  G.actToday=Object.keys(G.today).length;
+ }catch(e){}
+ if(PGTK!==tk)return;
+ psheet(`<h3>🏢 ${esc(a.name)}</h3>`+agHtml(a,H,G,reqN));
+}
+async function agClaim(k,r,aid){
+ if((me.agd||{})[k])return;
+ try{await upd({['agd.'+k]:1,xp:FV.increment(r)});toast('+'+r+' خبرة 🎉');const a=AGS.find(x=>x.aid===aid);if(a)agDash(a)}catch(e){toast(authErr(e.code))}
+}
+async function agShare(aid,name){
+ const u=location.href.split('?')[0].split('#')[0],t='انضم إلى وكالة «'+name+'» برقم الوكالة: '+aid+'\n'+u;
+ try{if(navigator.share){await navigator.share({title:name,text:t});return}}catch(e){}
+ try{await navigator.clipboard.writeText(t)}catch(e){}toast('تم نسخ رسالة الدعوة');
 }
 function agCreateUI(){
  psheet(`<h3>➕ إنشاء وكالة</h3><p>اكتب اسم وكالتك. بعد موافقة الإدارة تُفعَّل ويظهر لها رقم (ID) تشاركه مع من تريد.</p>
