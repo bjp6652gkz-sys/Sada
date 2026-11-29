@@ -322,6 +322,58 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 .gmo img{width:56px;height:80px;object-fit:cover;border-radius:10px;border:2px solid #ffd34d;flex:none}
 @keyframes gmoin{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
 #rm .seat .gp{color:#ffe08a;display:flex;align-items:center;gap:3px}
+
+/* ===== تصميم لوحة الإدارة ===== */
+#ad{background:#f4effc}
+.adtop{background:linear-gradient(135deg,#3a1590,#6a30d4 60%,#7b3fe4);border-radius:0 0 26px 26px;box-shadow:0 10px 26px rgba(75,31,168,.28)}
+#ad .oh{background:none;color:#fff;padding:12px 16px 8px}
+#ad .oh h2{color:#fff;font-size:23px;line-height:1.2}
+#ad .oh h2 small{display:block;font-family:Tajawal,sans-serif;font-size:12px;font-weight:500;opacity:.8;margin-top:2px}
+#ad .oh .ib{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff}
+#adstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px;padding:4px 14px 16px}
+#adstats button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:16px;color:#fff;padding:9px 4px;display:grid;gap:1px;justify-items:center}
+#adstats button i{font-style:normal;font-size:18px}
+#adstats button b{font-size:19px;font-weight:800}
+#adstats button span{font-size:11px;opacity:.85}
+#adsubs{padding:12px 14px 4px!important}
+#adsubs button{flex:none;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid rgba(123,63,228,.18);border-radius:14px;padding:9px 14px;font-size:14px;color:var(--mu);box-shadow:0 2px 8px rgba(75,31,168,.06)}
+#adsubs button i{font-style:normal}
+#adsubs button.on{background:var(--g);color:#fff;border-color:transparent;font-weight:800;box-shadow:0 5px 16px rgba(123,63,228,.35)}
+#adsubs button em{font-style:normal;background:#e0436b;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center}
+#adq{margin:8px 14px 2px;width:calc(100% - 28px);background:#fff;border-radius:16px}
+#adl{padding:8px 14px 60px;align-content:start;gap:10px}
+.adh{display:flex;gap:10px;align-items:center;padding:4px 2px 0}
+.adi{width:40px;height:40px;border-radius:13px;background:var(--g);display:grid;place-items:center;font-size:20px;flex:none}
+.adh b{font-family:Amiri,serif;font-size:21px;display:block;line-height:1.2}
+.adh small{display:block;color:var(--mu);font-size:12.5px}
+.adg{display:grid;gap:10px}
+.ac{background:#fff;border:1px solid rgba(123,63,228,.14);border-radius:20px;padding:13px;box-shadow:0 4px 16px rgba(75,31,168,.08);display:flex;gap:12px;align-items:center}
+.ac.col{display:grid;gap:10px;align-items:stretch}
+.ac.usr{cursor:pointer}.ac.usr:active{transform:scale(.99)}
+.ac .t{flex:1;min-width:0}
+.ac .t>b{display:block;font-size:15.5px}
+.ac .t>span{display:block;font-size:12.5px;color:var(--mu)}
+.ac .ch{font-style:normal;font-size:24px;color:var(--gl)}
+.ac .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.pl em{font-style:normal;font-size:11.5px;background:#f1e9ff;color:#5b2bc9;border-radius:99px;padding:2px 9px;font-weight:700}
+.pl em.rd{background:#ffe3e8;color:#c42c4a}.pl em.gd{background:#fff1c9;color:#8a5a00}.pl em.ok{background:#dcf7ea;color:#14744f}
+.acb{display:flex;gap:8px}.acb .btn{flex:1}
+.bub{background:#f6f1ff;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.7}
+.amt{font-size:23px;font-weight:800;color:#5b2bc9;display:flex;align-items:center;gap:6px}
+.amt small{font-size:13px;color:var(--mu);font-weight:600;margin-inline-start:auto}
+.lg{display:flex;gap:10px;align-items:flex-start}.lg i{width:9px;height:9px;border-radius:50%;background:var(--gl);margin-top:7px;flex:none}
+.lg b{display:block;font-size:14px}.lg span{font-size:12.5px;color:var(--mu);word-break:break-word}
+.mgh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.mgh h3{margin:0}
+.mgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mgs div{background:var(--bg);border:1px solid rgba(123,63,228,.2);border-radius:14px;padding:10px 4px;text-align:center}
+.mgs b{display:block;font-size:16px}.mgs span{font-size:11.5px;color:var(--mu)}
+details.mgd{border:1px solid rgba(123,63,228,.22);border-radius:16px;margin:10px 0;overflow:hidden}
+details.mgd>summary{list-style:none;padding:13px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:var(--bg)}
+details.mgd>summary::-webkit-details-marker{display:none}
+details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-style:normal;transition:transform .2s}
+.mgd .in{padding:12px;display:grid;gap:10px}
+.mgl{font-size:13px;color:var(--mu);font-weight:700}
 #pkb{display:none;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:rgba(40,16,90,.92);color:#fff;font-weight:800;font-size:13px}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pkbar{height:12px;border-radius:99px;background:#2d7bff;overflow:hidden;margin:6px 0}
@@ -380,9 +432,9 @@ nav button.mid i{animation:gp 2.4s ease-in-out infinite}@keyframes gp{50%{box-sh
 </div>
 <div class="ov lock" id="ban"><h1>⛔</h1><p style="font-size:20px;font-weight:800">تم حظر حسابك</p><p class="mu" id="banr"></p><button class="btn" onclick="logout()">تسجيل الخروج</button></div>
 <div class="ov" id="ad">
- <div class="oh"><button class="ib" onclick="closeAdmin()" aria-label="إغلاق">✕</button><h2>🛡️ لوحة الإدارة</h2></div>
+ <div class="adtop"><div class="oh"><button class="ib" onclick="closeAdmin()" aria-label="إغلاق">✕</button><h2>🛡️ لوحة الإدارة<small id="adrole"></small></h2></div><div id="adstats"></div></div>
  <div class="subs" id="adsubs"></div>
- <input type="text" id="adq" placeholder="بحث بالاسم أو ID أو الهاتف أو البريد" oninput="adQ=this.value;drawAd()" style="margin:0 16px 8px;width:calc(100% - 32px)">
+ <input type="text" id="adq" placeholder="🔎  ابحث بالاسم أو ID أو الهاتف أو البريد" oninput="adQ=this.value;drawAd()">
  <div class="list" id="adl"></div>
 </div>
 <div class="ov" id="fm"><div class="oh"><button class="ib" onclick="closeFam()" aria-label="رجوع">›</button><h2 id="fmt"></h2></div><div class="msgs" id="fmsgs"></div><div class="send"><input type="text" id="fin" placeholder="اكتب رسالة للعائلة" onkeydown="if(event.key==='Enter')fSend()"><button class="btn" onclick="fSend()">إرسال</button></div></div>
@@ -496,12 +548,13 @@ const cur={home:'rec',mom:'rec',msg:'all'};
 const avU=(u,on)=>`<div class="av ${u.av?'img':''} ${afOf(u)?'af'+afOf(u):''}" ${u.uid&&U&&u.uid!==U.uid?`onclick="event.stopPropagation();profile('${u.uid}')"`:''} ${u.av?`style="background-image:url(${u.av})"`:''}>${u.av?'':esc((u.name||'?')[0])}${on?'<span class="dot"></span>':''}</div>`;
 const agOf=uid=>AGS.find(a=>(a.members||[]).includes(uid));
 /* ===== مستويات VIP: تتحدد تلقائياً من إجمالي الكوينز المشحونة (charged) ===== */
-const VIPT=[500,1500,3500,7000,15000,30000,60000,100000,160000,250000,400000,600000,900000,1500000]; /* VIP1..VIP14 — عدّل الأرقام كما تريد */
+const LVMUL=100; /* صعوبة المستويات: كبّر الرقم لتصير أصعب، وصغّره لتصير أسهل */
+const VIPT=[500,1500,3500,7000,15000,30000,60000,100000,160000,250000,400000,600000,900000,1500000].map(x=>x*LVMUL); /* VIP1..VIP14 — عدّل الأرقام كما تريد */
 const autoLv=c=>VIPT.filter(t=>(c||0)>=t).length;
 const vipLv=u=>Math.min(14,Math.max(+u.vipLv||0,autoLv(u.charged),u.vip?1:0));
 /* ===== مستوى الدعم: يرتفع حسب إجمالي كوينز الهدايا التي أرسلها الشخص (sup) ===== */
-const SUPT=[1000,5000,15000,40000,100000,250000,600000,1500000,4000000,10000000]; /* دعم 1..54 */
-for(let i=SUPT.length;i<54;i++)SUPT.push(Math.round(SUPT[i-1]*1.22/1000)*1000);
+const SUPT=[1000,5000,15000,40000,100000,250000,600000,1500000,4000000,10000000].map(x=>x*LVMUL); /* دعم 1..54 */
+for(let i=SUPT.length;i<54;i++)SUPT.push(Math.round(SUPT[i-1]*1.25/1000)*1000);
 const supLv=u=>SUPT.filter(t=>(u.sup||0)>=t).length;
 const supTier=l=>l<=3?1:l<=6?2:l<=8?3:4;
 const supInfo=u=>{const s=u.sup||0,l=supLv(u),nx=SUPT[l],pv=SUPT[l-1]||0;return{lv:l,left:nx?nx-s:0,pct:nx?Math.round((s-pv)/(nx-pv)*100):100}};
@@ -1365,57 +1418,54 @@ function openAdmin(){
 }
 function closeAdmin(){adUn.forEach(f=>f());adUn=[];$('#ad').classList.remove('on')}
 const VER_L={phone:'الهاتف',email:'البريد',id:'الهوية'};
+const ADI={users:'👥',ver:'✅',top:'🪙',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
+let MGO={info:1,act:1};
+const adBadge=k=>k==='top'?ATOP.length:k==='help'?ASUP.length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
+const adHead=(i,t,s)=>`<div class="adh"><span class="adi">${i}</span><div><b>${t}</b>${s?`<small>${s}</small>`:''}</div></div>`;
 function drawAd(){
  const TB=ADTABS.filter(([k])=>TABPERM[k]());if(TB.length&&!TB.some(x=>x[0]===adTab))adTab=TB[0][0];
- $('#adsubs').innerHTML=TB.map(([k,l])=>`<button class="${k===adTab?'on':''}" onclick="adTab='${k}';drawAd()">${l}${k==='top'&&ATOP.length?' ('+ATOP.length+')':''}</button>`).join('');
+ $('#adrole').textContent=me.role==='admin'?'مدير النظام':'مشرف';
+ $('#adsubs').innerHTML=TB.map(([k,l])=>`<button class="${k===adTab?'on':''}" onclick="adTab='${k}';drawAd()"><i>${ADI[k]||'•'}</i><span>${l}</span>${adBadge(k)?`<em>${adBadge(k)}</em>`:''}</button>`).join('');
+ $('#adstats').innerHTML=[['👥','المستخدمون',AU.length,'users'],['🪙','شحن معلق',ATOP.length,'top'],['✅','توثيق',adBadge('ver'),'ver'],['🎧','دعم',ASUP.length,'help']].filter(x=>TABPERM[x[3]]()).map(([i,l,n,k])=>`<button onclick="adTab='${k}';drawAd()"><i>${i}</i><b>${n}</b><span>${l}</span></button>`).join('');
  $('#adq').style.display=adTab==='users'||adTab==='ver'?'':'none';
  const q=adQ.trim().toLowerCase(),L=$('#adl'),hit=u=>!q||[u.name,u.id,u.phone,u.email].some(x=>String(x||'').toLowerCase().includes(q));
  if(adTab==='users'){
   const l=AU.filter(hit).slice(0,80);
-  L.innerHTML=`<div class="mu">إجمالي المستخدمين: ${AU.length}</div>`+(l.length?l.map(u=>`<div class="row" onclick="manage('${u.uid}')">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}${u.banned?'<span class="chip">محظور</span>':''}${u.muted?'<span class="chip">مكتوم</span>':''}${u.role==='admin'?'<span class="chip">مدير</span>':''}${u.role==='mod'?'<span class="chip">مشرف</span>':''}</b><span>ID ${esc(u.id)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</span></div></div>`).join(''):empty('🔎','لا نتائج'));
+  L.innerHTML=adHead('👥','المستخدمون',`${AU.length} حساب${q?' · نتائج البحث: '+l.length:''}`)+(l.length?`<div class="adg">`+l.map(u=>`<div class="ac usr" onclick="manage('${u.uid}')">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em>🪙 ${fmtK(u.coins||0)}</em><em>💎 ${fmtK(u.diamonds||0)}</em><em>⭐ ${lvOf(u)}</em>${u.banned?'<em class="rd">محظور</em>':''}${u.muted?'<em class="rd">مكتوم</em>':''}${u.verified?'<em class="ok">موثّق</em>':''}${u.role==='admin'?'<em class="gd">مدير</em>':u.role==='mod'?'<em class="gd">مشرف</em>':''}</div></div><i class="ch">‹</i></div>`).join('')+`</div>`:empty('🔎','لا نتائج'));
  }
  if(adTab==='ver'){
   const l=AU.filter(u=>Object.values(u.ver||{}).includes(1)).filter(hit);
-  L.innerHTML=l.length?l.map(u=>`<div class="row">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)} · ${Object.keys(u.ver).filter(k=>u.ver[k]===1).map(k=>VER_L[k]||k).join('، ')}</span></div><button class="btn sm" onclick="adVer('${u.uid}',true)">قبول</button><button class="btn g sm" onclick="adVer('${u.uid}',false)">رفض</button></div>`).join(''):empty('✅','لا طلبات توثيق');
+  L.innerHTML=adHead('✅','طلبات التوثيق',`${l.length} طلب بانتظار المراجعة`)+(l.length?l.map(u=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl">${Object.keys(u.ver).filter(k=>u.ver[k]===1).map(k=>`<em>${VER_L[k]||k}</em>`).join('')}</div></div></div><div class="acb"><button class="btn sm" onclick="adVer('${u.uid}',true)">✔ قبول</button><button class="btn g sm" onclick="adVer('${u.uid}',false)">رفض</button></div></div>`).join(''):empty('✅','لا طلبات توثيق'));
  }
- if(adTab==='top')L.innerHTML=ATOP.length?ATOP.map(t=>`<div class="post"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div><i class="cn"></i> ${t.coins} · ${esc(t.price)}</div><div class="mu">العملية: ${esc(t.note)}</div><div style="display:flex;gap:8px"><button class="btn sm" onclick="adTop('${t.tid}',true)">موافقة وإضافة</button><button class="btn r sm" onclick="adTop('${t.tid}',false)">رفض</button></div></div>`).join(''):empty('🪙','لا طلبات شحن معلقة');
- if(adTab==='rooms')L.innerHTML=ROOMSL.length?ROOMSL.map(r=>`<div class="row"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}${r.vip?'<span class="chip">VIP</span>':''}</b><span>${esc(r.hostName)} · 🎧 ${Math.max(0,r.count||0)}</span></div>${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${r.vip?'إلغاء VIP':'VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">حذف</button></div>`).join(''):empty('🎙️','لا توجد غرف');
- if(adTab==='help')L.innerHTML=ASUP.length?ASUP.map(m=>`<div class="post"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div>${esc(m.x)}</div><button class="btn g sm" style="justify-self:start" onclick="adHelp('${m.sid}')">تمت المعالجة</button></div>`).join(''):empty('🎧','لا رسائل دعم');
- if(adTab==='log')L.innerHTML=ALOG.length?ALOG.map(x=>`<div class="row"><div class="t"><b>${esc(x.byName||'')}</b><span>${esc(x.a)} · ${fmtT(x.at)}</span></div></div>`).join(''):empty('📜','لا يوجد سجل');
- if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=l.length?l.map(u=>`<div class="row">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)} · ${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</span></div>${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء</button>`}</div>`).join(''):empty('🏢','لا طلبات وكالات')}
- if(adTab==='fam')L.innerHTML=`<div class="post"><b>إنشاء عائلة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="row"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')} · ${(f.members||[]).length} عضو</span></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
- if(adTab==='ann')L.innerHTML=`<div class="post"><b>إعلان لكل المستخدمين</b><textarea id="an1" rows="3" placeholder="نص الإعلان">${esc(CFG.announce||'')}</textarea><button class="btn" onclick="adCfg('announce')">نشر الإعلان</button></div>
-  <div class="post"><b>طرق الدفع (تظهر أزراراً عند الشحن)</b>${PM.map(([k,l,ic])=>`<b>${ic} ${l}</b><input type="text" id="pn_${k}" dir="ltr" placeholder="رقم الحساب أو المحفظة" value="${esc(((CFG.pay||{})[k]||{}).n||'')}"><input type="text" id="pl_${k}" dir="ltr" placeholder="رابط الدفع https://... (اختياري)" value="${esc(((CFG.pay||{})[k]||{}).l||'')}">`).join('')}<button class="btn" onclick="adPay()">حفظ طرق الدفع</button></div>
-  <div class="post"><b>تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
+ if(adTab==='top')L.innerHTML=adHead('🪙','طلبات الشحن',`${ATOP.length} طلب معلّق`)+(ATOP.length?ATOP.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div class="amt"><i class="cn"></i> ${(+t.coins||0).toLocaleString('en')}<small>${esc(t.price)}</small></div><div class="bub">العملية: ${esc(t.note)}</div><div class="acb"><button class="btn sm" onclick="adTop('${t.tid}',true)">✔ موافقة وإضافة</button><button class="btn r sm" onclick="adTop('${t.tid}',false)">رفض</button></div></div>`).join(''):empty('🪙','لا طلبات شحن معلقة'));
+ if(adTab==='rooms')L.innerHTML=adHead('🎙️','الغرف',`${ROOMSL.length} غرفة`)+(ROOMSL.length?ROOMSL.map(r=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>المضيف: ${esc(r.hostName)}</span><div class="pl"><em>🎧 ${Math.max(0,r.count||0)}</em><em>⭐ ${(r.followers||[]).length}</em>${r.vip?'<em class="gd">VIP</em>':''}</div></div></div><div class="acb">${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${r.vip?'إلغاء VIP':'👑 جعلها VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">🗑 حذف</button></div></div>`).join(''):empty('🎙️','لا توجد غرف'));
+ if(adTab==='help')L.innerHTML=adHead('🎧','رسائل الدعم',`${ASUP.length} رسالة`)+(ASUP.length?ASUP.map(m=>`<div class="ac col"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div class="bub">${esc(m.x)}</div><div class="acb"><button class="btn g sm" onclick="adHelp('${m.sid}')">✔ تمت المعالجة</button></div></div>`).join(''):empty('🎧','لا رسائل دعم'));
+ if(adTab==='log')L.innerHTML=adHead('📜','سجل الإدارة','آخر العمليات')+(ALOG.length?`<div class="ac col">`+ALOG.map(x=>`<div class="lg"><i></i><div><b>${esc(x.byName||'')}</b><span>${esc(x.a)} · ${fmtT(x.at)}</span></div></div>`).join('')+`</div>`:empty('📜','لا يوجد سجل'));
+ if(adTab==='ag'){const l=AU.filter(u=>u.agReq||u.agency);L.innerHTML=adHead('🏢','الوكالات',`${l.length} وكالة أو طلب`)+(l.length?l.map(u=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em class="${u.agReq?'gd':'ok'}">${u.agReq?'طلب: '+esc(u.agReq):'وكالة: '+esc(u.agency)}</em></div></div></div><div class="acb">${u.agReq?`<button class="btn sm" onclick="adAg('${u.uid}',1)">✔ قبول</button><button class="btn g sm" onclick="adAg('${u.uid}',0)">رفض</button>`:`<button class="btn r sm" onclick="adAg('${u.uid}',2)">إلغاء الوكالة</button>`}</div></div>`).join(''):empty('🏢','لا طلبات وكالات'))}
+ if(adTab==='fam')L.innerHTML=adHead('👨‍👩‍👧','العائلات',`${FAMS.length} عائلة`)+`<div class="ac col"><b>➕ إنشاء عائلة جديدة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="ac"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')}</span><div class="pl"><em>👥 ${(f.members||[]).length} عضو</em></div></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
+ if(adTab==='ann')L.innerHTML=adHead('⚙️','الإعدادات','الإعلان وطرق الدفع')+`<div class="ac col"><b>📢 إعلان لكل المستخدمين</b><textarea id="an1" rows="3" placeholder="نص الإعلان">${esc(CFG.announce||'')}</textarea><button class="btn" onclick="adCfg('announce')">نشر الإعلان</button></div>
+  <div class="ac col"><b>💳 طرق الدفع (تظهر أزراراً عند الشحن)</b>${PM.map(([k,l,ic])=>`<div class="mgl">${ic} ${l}</div><input type="text" id="pn_${k}" dir="ltr" placeholder="رقم الحساب أو المحفظة" value="${esc(((CFG.pay||{})[k]||{}).n||'')}"><input type="text" id="pl_${k}" dir="ltr" placeholder="رابط الدفع https://... (اختياري)" value="${esc(((CFG.pay||{})[k]||{}).l||'')}">`).join('')}<button class="btn" onclick="adPay()">حفظ طرق الدفع</button></div>
+  <div class="ac col"><b>📝 تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
 }
+const mgd=(k,t,body)=>`<details class="mgd" ${MGO[k]?'open':''} ontoggle="MGO['${k}']=this.open?1:0"><summary><span>${t}</span><i>⌄</i></summary><div class="in">${body}</div></details>`;
 function manage(uid){
  const u=AU.find(x=>x.uid===uid);if(!u)return;
  const adm=me.role==='admin';
  if(!adm&&(u.role==='admin'||u.role==='mod'))return toast('لا يمكنك إدارة المشرفين والمدراء');
- const P=u.perms||{};
- sheet(`<h3>${nm(u)}</h3>
- <p>ID: ${esc(u.id)}<br>${esc(u.email||'')} ${esc(u.phone||'')}<br>المستوى ${lvOf(u)} · ${u.coins||0} كوين · ${u.diamonds||0} ألماس</p>
- <div class="mu">VIP الحالي: ${vipLv(u)} · إجمالي الشحن: ${u.charged||0} كوين · دعم: ${supLv(u)} (${u.sup||0})</div>
-  ${adm?`<div class="pk">${Array.from({length:15},(_,n)=>n).map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
-  <div class="mu">إطار الصورة:</div>
-  <div class="pk">${AFN.map((t,i)=>`<button onclick="adSet('${uid}',{af:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{af:FV.delete()})">تلقائي</button></div>
-  <div class="mu">منح إطار (يظهر في حقيبته):</div>
-  <div class="pk">${[7,8,9,10].map(i=>`<button onclick="adSet('${uid}',{frs:FV.arrayUnion(${i})})">${AFN[i]}</button>`).join('')}</div>
-  <div class="mu">شارات الاسم:</div>
-  <div class="pk">${Object.keys(BDG).map(k=>`<button onclick="adSet('${uid}',{bdg:FV.arrayUnion('${k}')})">${BDG[k]}</button>`).join('')}<button onclick="adSet('${uid}',{bdg:FV.delete()})">إزالة الشارات</button></div>
-  <div class="mu">إطار الاسم:</div>
-  <div class="pk">${NFN.map((t,i)=>`<button onclick="adSet('${uid}',{nf:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{nf:FV.delete()})">تلقائي</button></div>
-  <div class="mu">لون الاسم (يتجاوز لون المستوى):</div>
-  <div class="sw">${SWC.map(c=>`<button style="background:${c}" onclick="adSet('${uid}',{nc:'${c}'})" aria-label="${c}"></button>`).join('')}</div>
-  <input type="color" id="ncc" value="${okCol(u.nc)?u.nc:'#e6bc5a'}" style="height:46px;padding:4px">
-  <div class="pk"><button onclick="adSet('${uid}',{nc:$('#ncc').value})">🎨 تطبيق اللون</button><button onclick="adSet('${uid}',{nc:''})">إزالة اللون</button></div>`:''}
-  <div class="pk">${can('ver')?`<button onclick="adSet('${uid}',{verified:${!u.verified}})">${u.verified?'إلغاء التوثيق':'✔ توثيق'}</button>`:''}${adm?`<button onclick="adSet('${uid}',{vip:${!u.vip}})">${u.vip?'إلغاء VIP':'👑 VIP'}</button>`:''}${can('mute')?`<button onclick="adSet('${uid}',{muted:${!u.muted}})">${u.muted?'فك الكتم':'🔇 كتم'}</button>`:''}</div>
- ${adm?`<input type="text" id="mt" maxlength="20" placeholder="لقب خاص" value="${esc(u.title||'')}"><button class="btn g" onclick="adSet('${uid}',{title:$('#mt').value.trim()})">حفظ اللقب</button>
- <input type="tel" id="mn" inputmode="numeric" placeholder="الكمية (سالب للخصم)">
- <div class="pk"><button onclick="adAdd('${uid}','coins')">كوينز</button><button onclick="adAdd('${uid}','diamonds')">ألماس</button><button onclick="adAdd('${uid}','xp')">خبرة</button></div>`:''}
- ${can('ban')?(u.banned?`<button class="btn" onclick="adSet('${uid}',{banned:false,banReason:''})">رفع الحظر</button>`:`<input type="text" id="br" placeholder="سبب الحظر"><button class="btn r" onclick="adBan('${uid}')">⛔ حظر الحساب</button>`):''}
- ${adm?`<div class="mu" style="margin-top:8px">الدور: ${u.role==='admin'?'مدير':u.role==='mod'?'مشرف':'عضو'}</div><div class="pk"><button onclick="adRole('${uid}','mod')">مشرف</button><button onclick="adRole('${uid}','admin')">مدير</button><button onclick="adRole('${uid}','')">عضو عادي</button></div>`:''}
- ${adm&&u.role==='mod'?`<div class="mu">صلاحيات المشرف:</div><div class="pk">${PERM_L.map(([k,l])=>`<button onclick="adSet('${uid}',{'perms.${k}':${!P[k]}})">${P[k]?'✅':'⬜'} ${l}</button>`).join('')}</div>`:''}${back}`);
+ const P=u.perms||{},lb=t=>`<div class="mgl">${t}</div>`,N=v=>(+v||0).toLocaleString('en');
+ const head=`<div class="mgh">${avU(u)}<div><h3>${nm(u)}</h3><div class="mu">ID ${esc(u.id)}${u.email?' · '+esc(u.email):''}${u.phone?' · '+esc(u.phone):''}</div></div></div>
+ <div class="mgs"><div><b>${N(u.coins)}</b><span>🪙 كوينز</span></div><div><b>${N(u.diamonds)}</b><span>💎 ألماس</span></div><div><b>${lvOf(u)}</b><span>⭐ المستوى</span></div><div><b>${vipLv(u)||'—'}</b><span>👑 VIP</span></div><div><b>${supLv(u)||'—'}</b><span>💝 الدعم</span></div><div><b>${fmtK(u.charged||0)}</b><span>إجمالي الشحن</span></div></div>`;
+ const quick=`${can('ver')||adm||can('mute')?`<div class="pk">${can('ver')?`<button onclick="adSet('${uid}',{verified:${!u.verified}})">${u.verified?'إلغاء التوثيق':'✔ توثيق'}</button>`:''}${adm?`<button onclick="adSet('${uid}',{vip:${!u.vip}})">${u.vip?'إلغاء VIP':'👑 VIP'}</button>`:''}${can('mute')?`<button onclick="adSet('${uid}',{muted:${!u.muted}})">${u.muted?'فك الكتم':'🔇 كتم'}</button>`:''}</div>`:''}${can('ban')?(u.banned?`<button class="btn" onclick="adSet('${uid}',{banned:false,banReason:''})">رفع الحظر</button>`:`<input type="text" id="br" placeholder="سبب الحظر"><button class="btn r" onclick="adBan('${uid}')">⛔ حظر الحساب</button>`):''}`;
+ const bal=`<input type="tel" id="mn" inputmode="numeric" placeholder="الكمية (سالب للخصم)"><div class="pk"><button onclick="adAdd('${uid}','coins')">🪙 كوينز</button><button onclick="adAdd('${uid}','diamonds')">💎 ألماس</button><button onclick="adAdd('${uid}','xp')">⭐ خبرة</button></div>${lb('لقب خاص')}<input type="text" id="mt" maxlength="20" placeholder="لقب خاص" value="${esc(u.title||'')}"><button class="btn g" onclick="adSet('${uid}',{title:$('#mt').value.trim()})">حفظ اللقب</button>`;
+ const look=`${lb('مستوى VIP')}<div class="pk">${Array.from({length:15},(_,n)=>n).map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
+  ${lb('إطار الصورة')}<div class="pk">${AFN.map((t,i)=>`<button onclick="adSet('${uid}',{af:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{af:FV.delete()})">تلقائي</button></div>
+  ${lb('منح إطار (يظهر في حقيبته)')}<div class="pk">${[7,8,9,10].map(i=>`<button onclick="adSet('${uid}',{frs:FV.arrayUnion(${i})})">${AFN[i]}</button>`).join('')}</div>
+  ${lb('شارات الاسم')}<div class="pk">${Object.keys(BDG).map(k=>`<button onclick="adSet('${uid}',{bdg:FV.arrayUnion('${k}')})">${BDG[k]}</button>`).join('')}<button onclick="adSet('${uid}',{bdg:FV.delete()})">إزالة الشارات</button></div>
+  ${lb('إطار الاسم')}<div class="pk">${NFN.map((t,i)=>`<button onclick="adSet('${uid}',{nf:${i}})">${t}</button>`).join('')}<button onclick="adSet('${uid}',{nf:FV.delete()})">تلقائي</button></div>
+  ${lb('لون الاسم (يتجاوز لون المستوى)')}<div class="sw">${SWC.map(c=>`<button style="background:${c}" onclick="adSet('${uid}',{nc:'${c}'})" aria-label="${c}"></button>`).join('')}</div>
+  <input type="color" id="ncc" value="${okCol(u.nc)?u.nc:'#e6bc5a'}" style="height:46px;padding:4px"><div class="pk"><button onclick="adSet('${uid}',{nc:$('#ncc').value})">🎨 تطبيق اللون</button><button onclick="adSet('${uid}',{nc:''})">إزالة اللون</button></div>`;
+ const roles=`${lb('الدور الحالي: '+(u.role==='admin'?'مدير':u.role==='mod'?'مشرف':'عضو'))}<div class="pk"><button onclick="adRole('${uid}','mod')">مشرف</button><button onclick="adRole('${uid}','admin')">مدير</button><button onclick="adRole('${uid}','')">عضو عادي</button></div>${u.role==='mod'?`${lb('صلاحيات المشرف')}<div class="pk">${PERM_L.map(([k,l])=>`<button onclick="adSet('${uid}',{'perms.${k}':${!P[k]}})">${P[k]?'✅':'⬜'} ${l}</button>`).join('')}</div>`:''}`;
+ sheet(head+(quick.trim()?mgd('act','🛡️ إجراءات سريعة',quick):'')+(adm?mgd('bal','💰 الرصيد واللقب',bal)+mgd('look','👑 VIP والمظهر',look)+mgd('role','🔑 الدور والصلاحيات',roles):'')+back);
 }
 const KP={verified:'ver',muted:'mute',banned:'ban',banReason:'ban'};
 async function adSet(uid,o){
