@@ -398,6 +398,8 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .pqc i{font-style:normal;font-size:20px}.pqc b{font-size:15px;color:#4b1fa8}.pqc span{font-size:11.5px;color:var(--mu);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .pgsum{color:var(--mu);font-size:14px;padding:0 2px}.pgsum b{color:var(--tx)}
 .gico{width:50px;height:50px;border-radius:14px;background:#f1e9ff;display:grid;place-items:center;font-size:28px;font-weight:800;color:#5b2bc9;flex:none;overflow:hidden}.gico .gti{width:50px;height:50px}
+.pc.ag3{background:linear-gradient(#18b39a,#0a6b5a)}
+.pk button.on{border-color:#7b3fe4;background:#efe5ff}
 #pkb{display:none;margin:8px 14px 0;padding:8px 12px;border-radius:16px;background:rgba(40,16,90,.92);color:#fff;font-weight:800;font-size:13px}
 .pkh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pkbar{height:12px;border-radius:99px;background:#2d7bff;overflow:hidden;margin:6px 0}
@@ -926,17 +928,18 @@ async function profile(uid){
  const fol=followersOf(uid).length;
  const ag=AGS.find(a=>(a.members||[]).includes(uid)),agn=ag?ag.name:(u.agency||''),isF=me.following.includes(uid);
  const lvN=lvOf(u),vl=vipLv(u),sl=supLv(u),own=AGS.find(a=>a.ownerUid===uid||(u.id&&a.ownerId===u.id)),rm=ROOMSL.find(r=>r.hostUid===uid),fr=afOf(u);
-  const chips=`<span class="pc idc"><i>ID</i>${esc(u.id||'-')}</span>${vl?`<span class="pc vp${vl>=12?3:vl>=8?2:1}">👑 VIP${vl}</span>`:''}<span class="pc lv${lvN>=30?3:lvN>=15?2:1}">⭐ ${lvN}</span>${sl?`<span class="pc sp">🏆 ${sl}</span>`:''}${own?`<span class="pc ag">👑 الوكيل</span>`:ag?`<span class="pc ag2">🏢 ${esc(ag.name)}</span>`:agn?`<span class="pc ag2">🏢 ${esc(agn)}</span>`:''}${u.family?`<span class="pc fm">👨‍👩‍👧 ${esc(u.family)}</span>`:''}`;
+  const chips=`<span class="pc idc"><i>ID</i>${esc(u.id||'-')}</span>${vl?`<span class="pc vp${vl>=12?3:vl>=8?2:1}">👑 VIP${vl}</span>`:''}<span class="pc lv${lvN>=30?3:lvN>=15?2:1}">⭐ ${lvN}</span>${sl?`<span class="pc sp">🏆 ${sl}</span>`:''}${own?`<span class="pc ag">👑 وكيل</span>`:(ag||agn)?`<span class="pc ag3">🎙️ ${u.gn==='f'?'مضيفة':'مضيف'}</span>`:''}${ag?`<span class="pc ag2">🏢 ${esc(ag.name)}</span>`:agn?`<span class="pc ag2">🏢 ${esc(agn)}</span>`:''}${u.family?`<span class="pc fm">👨‍👩‍👧 ${esc(u.family)}</span>`:''}`;
   const mgr=`${!self&&isMgr()?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" style="flex:1" onclick="sendRoomInv('${uid}')">📩 دعوة للغرفة</button>${SEATS.some(x=>x&&x.uid===uid)?`<button class="btn r" style="flex:1" onclick="micKick('${uid}');closeSheet()">⬇️ إنزال</button>`:`<button class="btn g" style="flex:1" onclick="micInvite('${uid}');closeSheet()">🎙️ دعوة للمايك</button>`}</div>`:''}${!self&&isMgr()&&uid!==RM.hostUid?`<div style="display:flex;gap:8px;margin-top:8px">${isOwner()?`<button class="btn g" style="flex:1" onclick="roomMod('${uid}',${!(curRoom().mods||[]).includes(uid)})">${(curRoom().mods||[]).includes(uid)?'إلغاء الإشراف':'⭐ تعيين مشرف'}</button>`:''}<button class="btn r" style="flex:1" onclick="roomKick('${uid}')">🚪 إخراج</button></div>`:''}`;
   const posts=ps.slice(0,8).map(p=>`<div class="post">${p.x?`<div>${esc(p.x)}</div>`:''}${p.video?`<video src="${esc(p.video)}" controls playsinline preload="metadata"></video>`:''}${(p.imgs||[]).length?`<div class="imgs">${p.imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div>`:''}<span class="mu">♥ ${(p.likes||[]).length}</span></div>`).join('')||'<p class="mu">لا توجد لحظات بعد</p>';
   const pr=(k,v)=>`<div class="prow"><span>${k}</span><b>${v}</b></div>`;
   sheet(`<div class="pfh"><div class="pfhw"><div class="pfi" style="${u.av?`background-image:url(${u.av})`:''}"></div></div>${u.av?'':`<b class="pfl">${esc((u.name||'?')[0])}</b>`}<div class="pft"><button onclick="closeSheet()">✕</button></div>${fr?`<div class="pvf">${avU({...u,uid:null})}</div>`:''}</div>
   <div class="pfb"><div class="pfn">${nm(u)}</div><div class="pcs">${chips}</div>
-  <div class="pq">${rm?`<button class="pqc" onclick="closeSheet();enterRoom('${rm.rid}')"><i>🎙️</i><b>الغرفة</b><span>🎧 ${Math.max(0,rm.count||0)}</span></button>`:''}${u.family?`<button class="pqc" onclick="famView('${uid}')"><i>👨‍👩‍👧</i><b>العائلة</b><span>${esc(u.family)}</span></button>`:''}<button class="pqc" onclick="followPg('${uid}',0)"><i>👥</i><b>${fol}</b><span>متابعون</span></button><button class="pqc" onclick="followPg('${uid}',1)"><i>➕</i><b>${(u.following||[]).length}</b><span>يتابع</span></button></div>
-  <div class="ptb"><button class="on">ملف التعريف</button><button onclick="honorPg('${uid}')">الشرف</button><button onclick="momentsPg('${uid}')">لحظات ${ps.length}</button><button onclick="relPg('${uid}')">العلاقات</button></div>
+  <div class="pq">${rm?`<button class="pqc" onclick="closeSheet();enterRoom('${rm.rid}')"><i>🎙️</i><b>الغرفة</b><span>🎧 ${Math.max(0,rm.count||0)}</span></button>`:''}${u.family?`<button class="pqc" onclick="famView('${uid}')"><i>👨‍👩‍👧</i><b>العائلة</b><span>${esc(u.family)}</span></button>`:''}${self?`<button class="pqc" onclick="followPg('${uid}',0)"><i>👥</i><b>${fol}</b><span>متابعون</span></button><button class="pqc" onclick="followPg('${uid}',1)"><i>➕</i><b>${(u.following||[]).length}</b><span>يتابع</span></button>`:''}</div>
+  <div class="ptb"><button class="on">ملف التعريف</button><button onclick="honorPg('${uid}')">الشرف</button><button onclick="momentsPg('${uid}')">لحظات ${ps.length}</button><button id="reltab" style="display:none" onclick="relPg('${uid}')">العلاقات 💍</button></div>
   <div class="ppane">${pr('المستوى',lvN)}${pr('مستوى VIP',vl?'VIP '+vl:'—')}${pr('مستوى الدعم',sl||'—')}${pr('إطار الصورة',fr?AFN[fr]:'—')}${pr('الشارات',rbs(u)||'—')}${ag?pr('الوكالة',esc(ag.name)):''}${ag?pr('الوكيل',esc(ag.ownerName||'-')+' · ID: '+esc(ag.ownerId||'-')):''}${mgr}</div></div>
   <div class="pfbar">${self?`<button class="pgr" onclick="editName()">✏️ تعديل الاسم</button>`:`<button class="pgr" onclick="greetUser('${uid}')">تحية 👋</button><button class="pcb" onclick="closeSheet();openChatWith('${uid}')">💬</button><button class="pcb ${isF?'on':''}" onclick="follow('${uid}');setTimeout(()=>profile('${uid}'),600)">${isF?'✓':'➕'}</button>`}</div>`);
   $('#box').classList.add('pfs');
+ Promise.all([db.collection('giftlog').where('to','==',uid).limit(300).get(),db.collection('giftlog').where('from','==',uid).limit(300).get()]).then(r=>{const n=r.reduce((a,q)=>a+q.docs.filter(d=>d.data().e==='💍').length,0),b=document.getElementById('reltab');if(n&&b)b.style.display=''}).catch(()=>{});
 }
 const anyU=uid=>USERS.find(x=>x.uid===uid)||NEAR.find(x=>x.uid===uid)||(ALLU||[]).find(x=>x.uid===uid);
 function pfTab(i,b){document.querySelectorAll('#box .ppane').forEach((e,k)=>e.hidden=k!==i);document.querySelectorAll('#box .ptb button').forEach(x=>x.classList.toggle('on',x===b))}
@@ -1016,7 +1019,8 @@ function drawMe(){
 }
 $('#avin').onchange=async e=>{const f=e.target.files[0];if(f){try{await upd({av:await shrink(f,320,.72)});toast('تم تغيير الصورة')}catch(er){toast(authErr(er.code))}}};
 const copyId=()=>{try{navigator.clipboard.writeText(me.id)}catch(e){}toast('تم نسخ الـ ID')};
-function editName(){sheet(`<h3>تعديل الاسم</h3><input type="text" id="nn" value="${esc(me.name)}" maxlength="24"><button class="btn" onclick="saveName()">حفظ</button>`)}
+function editName(){sheet(`<h3>تعديل الملف</h3><input type="text" id="nn" value="${esc(me.name)}" maxlength="24"><button class="btn" onclick="saveName()">حفظ الاسم</button><div class="mu">الجنس (يظهر في بطاقة الوكالة: مضيف / مضيفة)</div><div class="pk" style="grid-template-columns:1fr 1fr"><button class="${me.gn==='m'?'on':''}" onclick="setGn('m')">👨 ذكر</button><button class="${me.gn==='f'?'on':''}" onclick="setGn('f')">👩 أنثى</button></div>`)}
+async function setGn(g){try{await upd({gn:g});toast('تم الحفظ');editName()}catch(e){toast(authErr(e.code))}}
 async function saveName(){const v=$('#nn').value.trim();if(!v)return toast('اكتب اسماً');try{await upd({name:v});closeSheet();toast('تم الحفظ')}catch(e){toast(authErr(e.code))}}
 const back=`<button class="btn g" onclick="closeSheet()">إغلاق</button>`;
 let PGBK=null,PGTK=0;
@@ -1131,7 +1135,7 @@ async function agManage(aid){
  psheet(`<h3>إدارة ${esc(a.name)}</h3><div class="sec" style="padding:0">طلبات الانضمام (${rq.length})</div>
  ${rq.map(r=>`<div class="li"><span>${esc(r.name)}<br><span class="mu">ID ${esc(r.id)}</span></span><span style="display:flex;gap:6px"><button class="btn sm" onclick="agAccept('${aid}','${r.uid}',1)">قبول</button><button class="btn g sm" onclick="agAccept('${aid}','${r.uid}',0)">رفض</button></span></div>`).join('')||'<p>لا طلبات</p>'}
  <div class="sec" style="padding:0">الأعضاء (${ms.length+1})</div>
- ${ms.map(u=>`<div class="li"><span>${esc(u.name||'')}</span><button class="btn r sm" onclick="agKick('${aid}','${u.uid}')">إخراج</button></div>`).join('')||'<p>أنت وحدك حالياً</p>'}
+ ${ms.map(u=>`<div class="li"><span>${esc(u.name||'')}<br><span class="mu">🎙️ ${u.gn==='f'?'مضيفة':'مضيف'}</span></span><button class="btn r sm" onclick="agKick('${aid}','${u.uid}')">إخراج</button></div>`).join('')||'<p>أنت وحدك حالياً</p>'}
  <button class="btn g" onclick="agUI()">رجوع</button>`);
 }
 async function agAccept(aid,uid,ok){
@@ -1319,12 +1323,10 @@ async function relPg(uid){
  rin.forEach(r=>{const k=r.from;(R[k]=R[k]||{uid:k,n:r.fn,c:0,at:0,d:[]});R[k].c+=r.q||1;R[k].at=Math.max(R[k].at,r.at||0);R[k].d.push('استلم خاتماً منه')});
  rout.forEach(r=>{const k=r.to;(R[k]=R[k]||{uid:k,n:r.tn,c:0,at:0,d:[]});R[k].c+=r.q||1;R[k].at=Math.max(R[k].at,r.at||0);R[k].d.push('أهداه خاتماً')});
  const rings=Object.values(R).sort((a,b)=>b.at-a.at);
- const fr=(u.following||[]).map(id=>poolU().find(x=>x.uid===id)).filter(x=>x&&(x.following||[]).includes(uid));
  psheet(`<h3>💞 العلاقات</h3><div class="pgsum"><b>${esc(u.name||'')}</b></div>
  <div class="sec2">💍 الخواتم (${rings.length})</div>
  ${rings.length?rings.map(x=>{const o=poolU().find(y=>y.uid===x.uid);return `<div class="ac ${o?'usr':''}" ${o?`onclick="profile('${x.uid}')"`:''}>${o?avU(o):`<div class="gico">💍</div>`}<div class="t"><b>${o?nm(o):esc(x.n||'مستخدم')}</b><span>${[...new Set(x.d)].join(' · ')}</span><div class="pl"><em class="gd">💍 × ${x.c}</em>${x.at?`<em>${fmtT(x.at)}</em>`:''}</div></div>${o?'<i class="ch">‹</i>':''}</div>`}).join(''):empty('💍','لا توجد خواتم بعد','يظهر هنا من تبادل معه خاتماً.')}
- <div class="sec2">🤝 الأصدقاء (${fr.length})</div>
- ${fr.length?fr.map(urow).join(''):empty('🤝','لا أصدقاء بعد','الأصدقاء هم من يتابعون بعضهم.')}`,bk);
+`,bk);
 }
 async function sendGift(){
  if(GSEL<0)return;
