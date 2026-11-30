@@ -501,6 +501,17 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .pkbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff8a5c);transition:width .5s}
 .gmv.full{object-fit:cover;mix-blend-mode:normal;background:#000;z-index:9999;pointer-events:auto}
 .gti{width:44px;height:44px;object-fit:cover;border-radius:12px}
+
+/* ===== مايكات أصغر ومسافات أوسع حتى لا تتداخل الإطارات ===== */
+#rm #seats{column-gap:var(--gx,12px);row-gap:var(--gy,26px);padding:12px 8px 26px}
+#rm #seats .seat{width:100%;min-width:0}
+#rm #seats .seat>span{max-width:var(--cw,70px)}
+/* ===== خلفية الغرفة كاملة (مايكات + رسائل) صفحة وحدة ===== */
+#rm.hasbg{background:linear-gradient(rgba(30,10,70,.42),rgba(30,10,70,.42)),var(--rbgimg) center/cover no-repeat}
+#rm.hasbg .oh{background:rgba(30,10,80,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#rm.hasbg .seats{background:transparent;box-shadow:none;border-radius:0}
+#rm.hasbg .mem{background:rgba(255,255,255,.92)}
+#rm.hasbg .dock,#rm.hasbg .send{background:rgba(255,255,255,.94)}
 </style>
 </head>
 <body>
@@ -1027,7 +1038,7 @@ async function micKick(uid){
 function micMode(){
  if(!isMgr())return;const r=curRoom(),f=!!r.micFree,l=!!r.micLock,lv=roomLv(),ow=isOwner();
  sheet(`<h3>⚙️ إعدادات الغرفة</h3>
- ${ow?`<div class="mgl">🖼️ الصورة والخلفية</div><div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="roomPic()">🖼️ صورة الغرفة</button><button onclick="roomBg()">🌄 خلفية المايكات</button></div>${r.img||RBG?`<button class="btn g sm" onclick="roomImgClear()">🗑 إزالة الصورة والخلفية</button>`:''}
+ ${ow?`<div class="mgl">🖼️ الصورة والخلفية</div><div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="roomPic()">🖼️ صورة الغرفة</button><button onclick="roomBg()">🌄 خلفية الغرفة كاملة</button></div>${r.img||RBG?`<button class="btn g sm" onclick="roomImgClear()">🗑 إزالة الصورة والخلفية</button>`:''}
  <div class="mgl">🎙️ عدد المايكات · مستوى الغرفة ${lv}</div><div class="pk">${RMIC.map((m,i)=>i<lv?`<button class="${m===SEATS.length?'on':''}" onclick="setMics(${m})">${m}</button>`:`<button disabled style="opacity:.45">${m} 🔒</button>`).join('')}<button onclick="setMics(0)">تلقائي</button></div><p>يزيد العدد تلقائياً مع دعم الغرفة، وكلما زاد صغر حجم المايك ليبقى التصميم مرتباً.</p>
  <div class="mgl">⚙️ الميزات</div><button class="btn ${r.pkOff?'g':''}" onclick="setRoomFlag('pkOff',${!r.pkOff})">⚔️ تحدي PK: ${r.pkOff?'متوقف — اضغط للتشغيل':'مفعّل — اضغط للإيقاف'}</button><button class="btn ${r.numsOff?'g':''}" onclick="setRoomFlag('numsOff',${!r.numsOff})">🔢 أرقام الدعم تحت الأسماء: ${r.numsOff?'مخفية — اضغط للإظهار':'ظاهرة — اضغط للإخفاء'}</button>`:''}
  <div class="mgl">🎤 نظام المايك</div><p>النظام: <b>${f?'بدون طلب (يجلس أي أحد)':'بطلب وموافقة'}</b> · المايكات: <b>${l?'🔒 مقفلة':'🔓 مفتوحة'}</b></p>
@@ -1110,13 +1121,14 @@ function rebuildSeats(rt){
  drawSeats();if(rt!==false)rtcSync();
 }
 function applyRBg(){
- const el=$('#seats');if(!el)return;
- el.style.backgroundImage=RBG?`linear-gradient(rgba(30,10,70,.36),rgba(30,10,70,.36)),url("${RBG}")`:'';
- el.style.backgroundSize=RBG?'cover':'';el.style.backgroundPosition=RBG?'center':'';
+ const rm=$('#rm');if(!rm)return;
+ rm.classList.toggle('hasbg',!!RBG);
+ if(RBG)rm.style.setProperty('--rbgimg','url("'+RBG+'")');else rm.style.removeProperty('--rbgimg');
+ const el=$('#seats');if(el){el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition=''}
 }
 function drawSeats(){
- const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-28,sz=Math.max(34,Math.min(sz0,Math.floor((w-(cols-1)*6)/cols)-6)),nums=!curRoom().numsOff;
- el.style.setProperty('--cols',cols);el.style.setProperty('--sz',sz+'px');el.classList.toggle('dn',n>10);
+ const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-16,gx=cols>=6?8:12,cw=Math.floor((w-(cols-1)*gx)/cols),sz=Math.max(30,Math.min(sz0-6,Math.floor(cw/1.9))),gy=Math.round(sz*.55)+14,nums=!curRoom().numsOff;
+ el.style.setProperty('--cols',cols);el.style.setProperty('--sz',sz+'px');el.style.setProperty('--gx',gx+'px');el.style.setProperty('--gy',gy+'px');el.style.setProperty('--cw',cw+'px');el.classList.toggle('dn',n>10);
  el.innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
   ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&(GSC[s.uid]||s.g)?`<span class="gp"><i class="cn"></i>${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
@@ -1153,7 +1165,7 @@ function pickImg(max,q,lim,sq,cb){
  inp.click();
 }
 function roomPic(){if(!isOwner())return;pickImg(192,.8,45000,true,d=>roomRef().update({img:d}).then(()=>toast('تم تغيير صورة الغرفة ✅')).catch(e=>toast(authErr(e.code))))}
-function roomBg(){if(!isOwner())return;pickImg(720,.72,200000,false,d=>roomRef().collection('meta').doc('bg').set({img:d,at:Date.now()}).then(()=>toast('تم تغيير خلفية المايكات ✅')).catch(e=>toast(authErr(e.code))))}
+function roomBg(){if(!isOwner())return;pickImg(720,.72,200000,false,d=>roomRef().collection('meta').doc('bg').set({img:d,at:Date.now()}).then(()=>toast('تم تغيير خلفية الغرفة ✅')).catch(e=>toast(authErr(e.code))))}
 async function roomImgClear(){
  if(!isOwner())return;
  try{await roomRef().update({img:FV.delete()});await roomRef().collection('meta').doc('bg').delete();toast('تمت الإزالة');micMode()}catch(e){toast(authErr(e.code))}
@@ -1883,7 +1895,7 @@ function drawAd(){
  const q=adQ.trim().toLowerCase(),L=$('#adl'),hit=u=>!q||[u.name,u.id,u.phone,u.email].some(x=>String(x||'').toLowerCase().includes(q));
  if(adTab==='users'){
   const l=AU.filter(hit).slice(0,80);
-  L.innerHTML=adHead('👥','المستخدمون',`${AU.length} حساب${q?' · نتائج البحث: '+l.length:''}`)+(me.role==='admin'?`<button class="btn" onclick="bulkUI()">🎁 منح للجميع: إطارات · أسماء · شارات</button>`:'')+(l.length?`<div class="adg">`+l.map(u=>`<div class="ac usr" onclick="manage('${u.uid}')">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em>🪙 ${fmtK(u.coins||0)}</em><em>💎 ${fmtK(u.diamonds||0)}</em><em>⭐ ${lvOf(u)}</em>${u.banned?'<em class="rd">محظور</em>':''}${u.muted?'<em class="rd">مكتوم</em>':''}${u.verified?'<em class="ok">موثّق</em>':''}${u.role==='admin'?'<em class="gd">مدير</em>':u.role==='mod'?'<em class="gd">مشرف</em>':''}</div></div><i class="ch">‹</i></div>`).join('')+`</div>`:empty('🔎','لا نتائج'));
+  L.innerHTML=adHead('👥','المستخدمون',`${AU.length} حساب${q?' · نتائج البحث: '+l.length:''}`)+(me.role==='admin'?`<button class="btn g" onclick="manage('${U.uid}')">💼 رصيدي كمدير: إضافة / سحب / تصفير</button><button class="btn" onclick="bulkUI()">🎁 منح للجميع: إطارات · أسماء · شارات</button>`:'')+(l.length?`<div class="adg">`+l.map(u=>`<div class="ac usr" onclick="manage('${u.uid}')">${avU(u,isOn(u))}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl"><em>🪙 ${fmtK(u.coins||0)}</em><em>💎 ${fmtK(u.diamonds||0)}</em><em>⭐ ${lvOf(u)}</em>${u.banned?'<em class="rd">محظور</em>':''}${u.muted?'<em class="rd">مكتوم</em>':''}${u.verified?'<em class="ok">موثّق</em>':''}${u.role==='admin'?'<em class="gd">مدير</em>':u.role==='mod'?'<em class="gd">مشرف</em>':''}</div></div><i class="ch">‹</i></div>`).join('')+`</div>`:empty('🔎','لا نتائج'));
  }
  if(adTab==='ver'){
   const l=AU.filter(u=>Object.values(u.ver||{}).includes(1)).filter(hit);
@@ -1901,15 +1913,16 @@ function drawAd(){
   <div class="ac col"><b>📝 تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
 }
 const mgd=(k,t,body)=>`<details class="mgd" ${MGO[k]?'open':''} ontoggle="MGO['${k}']=this.open?1:0"><summary><span>${t}</span><i>⌄</i></summary><div class="in">${body}</div></details>`;
+const AUF=uid=>AU.find(x=>x.uid===uid)||(uid===U.uid?Object.assign({},me,{uid:U.uid}):null);
 function manage(uid){
- const u=AU.find(x=>x.uid===uid);if(!u)return;
+ const u=AUF(uid);if(!u)return;
  const adm=me.role==='admin';
  if(!adm&&(u.role==='admin'||u.role==='mod'))return toast('لا يمكنك إدارة المشرفين والمدراء');
  const P=u.perms||{},lb=t=>`<div class="mgl">${t}</div>`,N=v=>(+v||0).toLocaleString('en');
  const head=`<div class="mgh">${avU(u)}<div><h3>${nm(u)}</h3><div class="mu">ID ${esc(u.id)}${u.email?' · '+esc(u.email):''}${u.phone?' · '+esc(u.phone):''}</div></div></div>
  <div class="mgs"><div><b>${N(u.coins)}</b><span>🪙 كوينز</span></div><div><b>${N(u.diamonds)}</b><span>💎 ألماس</span></div><div><b>${lvOf(u)}</b><span>⭐ المستوى</span></div><div><b>${vipLv(u)||'—'}</b><span>👑 VIP</span></div><div><b>${supLv(u)||'—'}</b><span>💝 الدعم</span></div><div><b>${fmtK(u.charged||0)}</b><span>إجمالي الشحن</span></div></div>`;
  const quick=`${can('ver')||adm||can('mute')?`<div class="pk">${can('ver')?`<button onclick="adSet('${uid}',{verified:${!u.verified}})">${u.verified?'إلغاء التوثيق':'✔ توثيق'}</button>`:''}${adm?`<button onclick="adSet('${uid}',{vip:${!u.vip}})">${u.vip?'إلغاء VIP':'👑 VIP'}</button>`:''}${can('mute')?`<button onclick="adSet('${uid}',{muted:${!u.muted}})">${u.muted?'فك الكتم':'🔇 كتم'}</button>`:''}</div>`:''}${can('ban')?(u.banned?`<button class="btn" onclick="adSet('${uid}',{banned:false,banReason:''})">رفع الحظر</button>`:`<input type="text" id="br" placeholder="سبب الحظر"><button class="btn r" onclick="adBan('${uid}')">⛔ حظر الحساب</button>`):''}`;
- const bal=`<input type="tel" id="mn" inputmode="numeric" placeholder="الكمية (رقم موجب)">${lb('➕ إضافة للرصيد')}<div class="pk"><button onclick="adAdd('${uid}','coins',1)">🪙 كوينز</button><button onclick="adAdd('${uid}','diamonds',1)">💎 ألماس</button><button onclick="adAdd('${uid}','xp',1)">⭐ خبرة</button></div>${lb('➖ سحب من رصيده (لا ينزل عن صفر)')}<div class="pk"><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','coins',-1)">🪙 سحب كوينز</button><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','diamonds',-1)">💎 سحب ألماس</button><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','xp',-1)">⭐ سحب خبرة</button></div><div class="acb"><button class="btn r sm" onclick="adTake('${uid}','coins')">سحب كل كوينزاته</button><button class="btn r sm" onclick="adTake('${uid}','diamonds')">سحب كل ألماسه</button></div>${lb('لقب خاص')}<input type="text" id="mt" maxlength="20" placeholder="لقب خاص" value="${esc(u.title||'')}"><button class="btn g" onclick="adSet('${uid}',{title:$('#mt').value.trim()})">حفظ اللقب</button>`;
+ const bal=`<input type="tel" id="mn" inputmode="numeric" placeholder="الكمية (للتعيين اكتب 0 أو أي رقم)">${lb('➕ إضافة للرصيد')}<div class="pk"><button onclick="adAdd('${uid}','coins',1)">🪙 كوينز</button><button onclick="adAdd('${uid}','diamonds',1)">💎 ألماس</button><button onclick="adAdd('${uid}','xp',1)">⭐ خبرة</button></div>${lb('➖ سحب من رصيده (لا ينزل عن صفر)')}<div class="pk"><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','coins',-1)">🪙 سحب كوينز</button><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','diamonds',-1)">💎 سحب ألماس</button><button style="border-color:#e0436b;background:#ffe3e8" onclick="adAdd('${uid}','xp',-1)">⭐ سحب خبرة</button></div><div class="acb"><button class="btn r sm" onclick="adTake('${uid}','coins')">سحب كل كوينزاته</button><button class="btn r sm" onclick="adTake('${uid}','diamonds')">سحب كل ألماسه</button></div>${lb('🎯 تعيين الرصيد لرقم محدد (اكتب 0 للتصفير)')}<div class="pk" style="grid-template-columns:1fr 1fr"><button onclick="adSetBal('${uid}','coins')">🪙 تعيين الكوينز</button><button onclick="adSetBal('${uid}','diamonds')">💎 تعيين الألماس</button></div>${lb('لقب خاص')}<input type="text" id="mt" maxlength="20" placeholder="لقب خاص" value="${esc(u.title||'')}"><button class="btn g" onclick="adSet('${uid}',{title:$('#mt').value.trim()})">حفظ اللقب</button>`;
  const look=`<div class="mgl">⏳ مدة المنح (تنطبق على المنح التالي)</div><div class="pk">${DURS.map(([d,l])=>`<button class="${d===GDUR?'on':''}" onclick="GDUR=${d};manage('${uid}')">${l}</button>`).join('')}</div>
   ${lb('مستوى VIP')}<div class="pk">${Array.from({length:15},(_,n)=>n).map(n=>`<button onclick="adSet('${uid}',{vipLv:${n}})">${n?'👑 VIP '+n:'بدون VIP'}</button>`).join('')}</div>
   ${lb('🖼️ إطارات الصورة: منح أو إلغاء لكل إطار على حدة')}<div class="frg">${AFN.map((t,i)=>{if(!i)return '';const ow=(u.frs||[]).includes(i)&&frLive(u,i),on=u.af===i&&frLive(u,i);return `<div class="frc ${ow?'own':''}"><div class="fpv">${frAv(u,i)}</div><b>${t}</b>${ow?`<small>${on?'مفعّل عنده ✔':'يملكه ✔'}${expT((u.frt||{})[i])}</small>`:''}${ow?`<button class="btn r sm" onclick="adFr('${uid}',${i},'revoke')">إلغاء الإطار</button>${on?'':`<button class="btn g sm" onclick="adFr('${uid}',${i},'equip')">تفعيل عنده</button>`}`:`<button class="btn sm" onclick="adFr('${uid}',${i},'grant')">منح · ${durL(GDUR)}</button>`}</div>`}).join('')}</div>
@@ -2060,7 +2073,7 @@ async function adAdd(uid,f,sg){
  let n=Math.abs(parseInt(($('#mn')||{}).value,10));
  if(!n)return toast('أدخل الكمية');
  if(!['coins','diamonds','xp'].includes(f))return;
- const sgn=sg<0?-1:1,u=AU.find(x=>x.uid===uid)||{},nmf={coins:'كوينز',diamonds:'ألماس',xp:'خبرة'}[f];
+ const sgn=sg<0?-1:1,u=AUF(uid)||{},nmf={coins:'كوينز',diamonds:'ألماس',xp:'خبرة'}[f];
  if(sgn<0){
   const cur=+u[f]||0;if(cur<=0)return toast('لا يوجد '+nmf+' عند هذا المستخدم');
   n=Math.min(n,cur);
@@ -2068,9 +2081,21 @@ async function adAdd(uid,f,sg){
  }
  try{await uRef(uid).update({[f]:FV.increment(sgn*n)});logA((sgn<0?'withdraw ':'adjust ')+f+' '+n,uid);toast(sgn<0?'تم السحب ✅':'تمت الإضافة ✅');manage(uid)}catch(e){toast(msgErr(e))}
 }
+async function adSetBal(uid,f){
+ if(me.role!=='admin')return toast('ليست لديك صلاحية');
+ if(!['coins','diamonds'].includes(f))return;
+ const raw=String(($('#mn')||{}).value||'').replace(/[^\d]/g,'');
+ if(raw==='')return toast('اكتب الرقم (0 للتصفير)');
+ const v=parseInt(raw,10),u=AUF(uid)||{},nmf={coins:'الكوينز',diamonds:'الألماس'}[f];
+ if(!confirm('تعيين '+nmf+' إلى '+v.toLocaleString('en')+' عند '+(u.name||'المستخدم')+'؟\nالرصيد الحالي: '+(+u[f]||0).toLocaleString('en')))return;
+ try{
+  await db.runTransaction(async tx=>{const sn=await tx.get(uRef(uid));const cur=+((sn.data()||{})[f])||0;tx.update(uRef(uid),{[f]:FV.increment(v-cur)})});
+  logA('set '+f+' '+v,uid);toast(v===0?'تم التصفير ✅':'تم تعيين الرصيد ✅');manage(uid)
+ }catch(e){toast(msgErr(e))}
+}
 async function adTake(uid,f){
  if(me.role!=='admin')return toast('ليست لديك صلاحية');
- const u=AU.find(x=>x.uid===uid)||{},cur=+u[f]||0,nmf={coins:'الكوينز',diamonds:'الألماس'}[f];
+ const u=AUF(uid)||{},cur=+u[f]||0,nmf={coins:'الكوينز',diamonds:'الألماس'}[f];
  if(cur<=0)return toast('الرصيد صفر');
  if(!confirm('سحب كل '+nmf+' ('+cur.toLocaleString('en')+') من '+(u.name||'المستخدم')+'؟'))return;
  try{await uRef(uid).update({[f]:FV.increment(-cur)});logA('withdraw all '+f+' '+cur,uid);toast('تم سحب كل الرصيد ✅');manage(uid)}catch(e){toast(msgErr(e))}
