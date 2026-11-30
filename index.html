@@ -713,7 +713,7 @@ const afSeat=uid=>{const u=uid===U.uid?me:USERS.find(x=>x.uid===uid),f=u?afOf(u)
 
 /* ===== حقيبة الظهر: كل مميزاتي، أفعّلها أو أوقفها ===== */
 let BAGT='af';
-const nfOwned=u=>{const vl=Math.min(vipLv(u),5),n=Date.now(),l=new Set((u.nfs||[]).filter(i=>!(u.nfst&&u.nfst[i]&&u.nfst[i]<n)));for(let i=0;i<lvSet(u);i++)l.add(6+i);if(NFA[vl])l.add(NFA[vl]);if(typeof u.nf==='number'&&u.nf>0&&nfOf(u)===u.nf)l.add(u.nf);return [...l].filter(i=>i>0&&i<NFN.length)};
+const nfOwned=u=>{const vl=Math.min(vipLv(u),5),n=Date.now(),l=new Set((u.nfs||[]).filter(i=>!(u.nfst&&u.nfst[i]&&u.nfst[i]<n)));if(NFA[vl])l.add(NFA[vl]);if(typeof u.nf==='number'&&u.nf>0&&nfOf(u)===u.nf)l.add(u.nf);return [...l].filter(i=>i>0&&i<NFN.length)};
 async function bagSet(remote,local){
  try{await upd(remote)}catch(e){return toast(authErr(e.code))}
  Object.assign(me,local||remote);try{drawMe()}catch(e){}
@@ -738,7 +738,7 @@ function bagUI(){
  }
  if(BAGT==='nf'){
   const own=nfOwned(me),cur=nfOf(me);
-  body=`<div class="frg">${card(cur===0&&me.nf===0,'<div class="nfp"><span class="gico">⭕</span></div>','بدون خلفية','',cur===0&&me.nf===0?'':`<button class="btn sm" onclick="bagSet({nf:0})">تفعيل</button>`)}${own.map(i=>card(cur===i,`<div class="nfp"><span class="nf nf${i}"><span>${esc(me.name||'الاسم')}</span></span></div>`,NFN[i],cur===i?'مفعّلة ✔'+expT((me.nfst||{})[i]):'',act(cur===i,`bagSet({nf:${i}})`,`bagSet({nf:0})`))).join('')}${LVS.map((t,i)=>i<k?'':lock(`<div class="nfp"><span class="nf nf${6+i}"><span>${esc(me.name||'الاسم')}</span></span></div>`,NFN[6+i],t)).join('')}</div>`;
+  body=`<div class="frg">${card(cur===0&&me.nf===0,'<div class="nfp"><span class="gico">⭕</span></div>','بدون خلفية','',cur===0&&me.nf===0?'':`<button class="btn sm" onclick="bagSet({nf:0})">تفعيل</button>`)}${own.map(i=>card(cur===i,`<div class="nfp"><span class="nf nf${i}"><span>${esc(me.name||'الاسم')}</span></span></div>`,NFN[i],cur===i?'مفعّلة ✔'+expT((me.nfst||{})[i]):'',act(cur===i,`bagSet({nf:${i}})`,`bagSet({nf:0})`))).join('')}</div>`;
  }
  if(BAGT==='nc'){
   const cs=[...new Set([...(me.ncs||[]),...(okCol(me.nc)?[me.nc]:[])])],cur=okCol(me.nc)?me.nc:'';
@@ -757,9 +757,9 @@ async function equipFrame(i){try{await db.collection('users').doc(U.uid).update(
 const AFA=[0,0,1,2,4,6],NFA=[0,0,0,1,2,5]; /* الإطار التلقائي حسب مستوى VIP (0..5) إذا ما حدده المدير */
 const frLive=(u,i)=>!(u.frt&&u.frt[i]&&u.frt[i]<Date.now());
 const lvSet=u=>LVS.filter(t=>lvOf(u)>=t).length;
-const afOf=u=>typeof u.af==='number'&&frLive(u,u.af)?u.af:(vipLv(u)>=2?AFA[Math.min(vipLv(u),5)]:(lvSet(u)?11+lvSet(u):0)),nfOf=u=>typeof u.nf==='number'&&!(u.nft&&u.nft<Date.now())&&!(u.nfst&&u.nfst[u.nf]&&u.nfst[u.nf]<Date.now())?u.nf:(vipLv(u)>=2?NFA[Math.min(vipLv(u),5)]:(lvSet(u)?5+lvSet(u):0));
+const afOf=u=>typeof u.af==='number'&&frLive(u,u.af)?u.af:(vipLv(u)>=2?AFA[Math.min(vipLv(u),5)]:(lvSet(u)?11+lvSet(u):0)),nfOf=u=>typeof u.nf==='number'&&!(u.nft&&u.nft<Date.now())&&!(u.nfst&&u.nfst[u.nf]&&u.nfst[u.nf]<Date.now())?u.nf:NFA[Math.min(vipLv(u),5)];
 const medalOf=u=>{const k=lvSet(u);if(typeof u.md==='number')return u.md>0&&lvOf(u)>=u.md?u.md:0;return k?LVS[k-1]:0};
-const rvip=r=>!!rvip(r)&&(!r.vipUntil||r.vipUntil>Date.now());
+const rvip=r=>!!r.vip&&(!r.vipUntil||r.vipUntil>Date.now());
 const SWC=['#ff4d6d','#ff9f1c','#ffd60a','#5fd6a0','#4aa8ff','#b57bff','#ff7ac6','#ffffff'];
 const okCol=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 const nm=u=>{const lv=vipLv(u),col=okCol(u.nc)?u.nc:'',nf=nfOf(u),n=`<span class="${col?'':lv?'vl'+lv:''}" ${col?`style="color:${col};font-weight:800"`:''}>${esc(u.name||'')}</span>`;return `${nf?`<span class="nf nf${nf}">${n}</span>`:n}${lv?`<span class="vb vb${lv}">VIP ${lv}</span>`:''}${supLv(u)?`<span class="sb sb${supTier(supLv(u))}">💝 ${supLv(u)}</span>`:''}${rbs(u)}${u.verified?'<span class="vf">✔</span>':''}${u.title?`<span class="ttl">${esc(u.title)}</span>`:''}${u.uid&&agOf(u.uid)?`<span class="chip">🏢 ${esc(agOf(u.uid).name)}</span>`:''}`};
@@ -1183,7 +1183,7 @@ function tool(k){
  if(k===4)psheet(`<h3>✅ مركز التحقق</h3>${[['phone','📱 رقم الهاتف'],['email','✉️ البريد'],['id','🪪 الهوية']].map(([a,l])=>`<div class="li"><span>${l}</span>${(me.ver||{})[a]?'<span class="bdg">قيد المراجعة</span>':`<button class="btn sm" onclick="verify('${a}')">تحقق</button>`}</div>`).join('')}${back}`);
  if(k===5)return agUI();
  if(k===6)return bagUI();
- if(k===7)psheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p><div class="sec2">🎖️ مكافآت المستويات</div><p>عند الوصول للمستوى تحصل مباشرة على إطار صورة وميدالية وشريط اسم، وتتحكم بإظهارها وإخفائها من الحقيبة.</p><div class="frg">${LVS.map((t,i)=>{const ok=L>=t;return `<div class="frc ${ok?'own':''}" style="${ok?'':'opacity:.6'}"><div class="bgp"><span class="rb rb-lv${t}"></span></div><b>المستوى ${t}</b><small>${ok?'مفتوحة ✔':'🔒 باقي '+((t-L)*100-((me.xp||0)%100))+' خبرة'}</small></div>`}).join('')}</div><button class="btn" onclick="BAGT='af';tool(6)">🎒 افتح الحقيبة</button>${back}`);
+ if(k===7)psheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p><div class="sec2">🎖️ مكافآت المستويات</div><p>عند الوصول للمستوى تحصل مباشرة على إطار صورة وميدالية، وتتحكم بإظهارهما وإخفائهما من الحقيبة.</p><div class="frg">${LVS.map((t,i)=>{const ok=L>=t;return `<div class="frc ${ok?'own':''}" style="${ok?'':'opacity:.6'}"><div class="bgp"><span class="rb rb-lv${t}"></span></div><b>المستوى ${t}</b><small>${ok?'مفتوحة ✔':'🔒 باقي '+((t-L)*100-((me.xp||0)%100))+' خبرة'}</small></div>`}).join('')}</div><button class="btn" onclick="BAGT='af';tool(6)">🎒 افتح الحقيبة</button>${back}`);
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;psheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
  if(k===9)psheet(`<h3>🎧 خدمة العملاء</h3><p>اكتب مشكلتك وسنرد عليك.</p><textarea id="sp" rows="4" placeholder="كيف نساعدك؟"></textarea><button class="btn" onclick="support($('#sp').value.trim())">إرسال</button>${back}`);
 }
