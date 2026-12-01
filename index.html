@@ -560,6 +560,52 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 /* ===== لمسة جمال للوحة الهدايا ===== */
 .sh.gh .box{border-radius:26px 26px 0 0;border-bottom:0}
 .sh.gh .box::before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:rgba(123,63,228,.35);margin:0 auto 2px}
+/* ===== لوحة الهدايا بشكل التطبيق المرجعي: تغطي أسفل الشاشة بالكامل ===== */
+.sh.gh .box{display:flex;flex-direction:column;height:56vh;max-height:56vh;width:100%;max-width:560px;margin:0 auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));gap:8px;border:0;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#17154f 0,#0a0a2b 100%);color:#fff;box-shadow:0 -12px 40px rgba(5,3,30,.55);overflow:hidden}
+.sh.gh .box::before{display:none}
+.gtop{display:flex;align-items:center;gap:10px;flex:none}
+.gx{background:none;border:0;color:#bdb9f5;font-size:26px;line-height:1;width:34px;flex:none}
+.gbar{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8f7cff,#6a4cff)}
+.glv{flex:none;background:linear-gradient(135deg,#3fa6ff,#6a4cff);border-radius:99px;padding:3px 11px;font-weight:800;color:#fff;font-size:15px}
+.gneed{flex:none;color:#b9b6e6;font-size:13.5px}
+.gneed b{color:#ffd34d}
+.sh.gh .rcp{flex:none;gap:10px;padding:4px 2px;overflow-x:auto}
+.sh.gh .rcp button{position:relative;width:auto;padding:0}
+.sh.gh .rav{width:46px;height:46px;border:0}
+.sh.gh .rcp .on .rav{border:0;box-shadow:0 0 0 2px #0a0a2b,0 0 0 4px #9b8cff}
+.sh.gh .rn{position:absolute;bottom:-2px;inset-inline-start:-3px;min-width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;font-style:normal}
+.sh.gh .rcp .on .rn{background:#7b5cff}
+.sh.gh .subs{flex:none;gap:2px;overflow-x:auto}
+.sh.gh .subs button{border:0;background:none;box-shadow:none;color:#8f8cc4;font-size:16px;padding:6px 11px;border-radius:0;white-space:nowrap}
+.sh.gh .subs button.on{background:none;color:#fff;font-weight:800;box-shadow:none;border-bottom:2px solid #fff}
+.sh.gh .gluck{flex:none;font-size:12px;color:#b9b6e6;margin:0}
+.sh.gh .gg{flex:1;min-height:0;max-height:none;overflow-y:auto;align-content:start;gap:6px 4px;padding:2px}
+.sh.gh .gc,.sh.gh .gc.epic{background:none;border:2px solid transparent;border-radius:16px;padding:8px 2px 6px;gap:3px;color:#fff}
+.sh.gh .gc.sel{border-color:#8f7cff;background:rgba(143,124,255,.14);box-shadow:none}
+.sh.gh .gc .ge{height:56px;display:grid;place-items:center;font-size:40px}
+.sh.gh .gc.sel .ge{transform:scale(1.08)}
+.sh.gh .gc .gti{width:56px;height:56px;object-fit:contain}
+.sh.gh .gc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8e6ff;font-weight:600;font-size:12.5px}
+.sh.gh .gc .gp{color:#ffd34d;font-weight:800;font-size:13px}
+.sh.gh .gpv{display:none}
+.sh.gh .gb{position:static;flex:none;background:none;padding:2px 0 0;gap:8px;align-items:center}
+.sh.gh .gb .btn{flex:none}
+.gcoin{display:flex;align-items:center;gap:6px;background:#1f1d5a;border:0;border-radius:26px;padding:12px 15px;color:#fff;font-size:19px;font-weight:700}
+.gcoin b{color:#fff}.gcoin span{color:#bdb9f5}
+.gtier{background:#2a2410;color:#ffd34d;border-radius:26px;padding:12px 13px;white-space:nowrap;font-size:14px;font-weight:700}
+.gsq{position:relative;display:flex;margin-inline-start:auto;border-radius:26px;overflow:visible;background:#242266}
+.qb{background:none;border:0;color:#fff;font-size:19px;padding:0 15px;border-radius:0 26px 26px 0}
+#gsend{background:#7e63ff;color:#fff;border:0;border-radius:26px 0 0 26px;padding:13px 22px;font-size:18px;font-weight:700;box-shadow:none}
+#gsend:disabled{opacity:.55}
+.sh.gh .qs{display:none;position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;flex-direction:column;gap:4px;background:#1d1b5c;border-radius:16px;padding:6px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.sh.gh .qs.open{display:flex}
+.sh.gh .qs button{background:none;border:0;color:#fff;font-size:16px;padding:8px 18px;border-radius:10px}
+.sh.gh .qs .on{background:#7e63ff}
+/* ===== مايكات: عدّاد الكوينز كحبة، وأعلى واحد ذهبي ===== */
+#rm #seats .gp{display:inline-flex;align-items:center;gap:3px;padding:2px 11px;border-radius:99px;background:rgba(10,8,40,.78);color:#fff;font-weight:800;font-size:12px;box-shadow:0 0 0 1.5px #6b6cff,0 0 0 3px rgba(168,85,247,.3)}
+#rm #seats .gp .cn{display:none}
+#rm #seats .gp.top{background:linear-gradient(180deg,#ffe58f,#e0a526);color:#4a2f00;box-shadow:0 0 0 1.5px #fff3b8,0 0 14px rgba(255,200,60,.75)}
 </style>
 </head>
 <body>
@@ -1175,10 +1221,10 @@ function applyRBg(){
  const el=$('#seats');if(el){el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition=''}
 }
 function drawSeats(){
- const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-16,gx=cols>=6?8:12,cw=Math.floor((w-(cols-1)*gx)/cols),sz=Math.max(30,Math.min(sz0-6,Math.floor(cw/1.9))),gy=Math.round(sz*.55)+14,nums=!curRoom().numsOff;
+ const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-16,gx=cols>=6?8:12,cw=Math.floor((w-(cols-1)*gx)/cols),sz=Math.max(30,Math.min(sz0-6,Math.floor(cw/1.9))),gy=Math.round(sz*.55)+14,nums=!curRoom().numsOff,scr=u=>GSC[u.uid]||u.g||0,mx=Math.max(0,...SEATS.filter(Boolean).map(scr));
  el.style.setProperty('--cols',cols);el.style.setProperty('--sz',sz+'px');el.style.setProperty('--gx',gx+'px');el.style.setProperty('--gy',gy+'px');el.style.setProperty('--cw',cw+'px');el.classList.toggle('dn',n>10);
  el.innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
-  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&(GSC[s.uid]||s.g)?`<span class="gp"><i class="cn"></i>${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
+  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&(GSC[s.uid]||s.g)?`<span class="gp ${mx>0&&scr(s)===mx?'top':''}">${mx>0&&scr(s)===mx?'👑 ':''}${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
 let rmMini=0;
@@ -1669,21 +1715,22 @@ function giftUI(chat){
 function giftCards(){return GIFTS.map((g,k)=>g[0]===GCAT?`<button class="gc ${g[3]>=1000?'epic':''} ${k===GSEL?'sel':''}" data-k="${k}" onclick="pickGift(${k})"><span class="ge">${GMEDIA[g[1]]&&GMEDIA[g[1]].t?`<img class="gti" src="${GMEDIA[g[1]].t}" alt="">`:g[1]}</span><b>${g[2]}</b><span class="gp"><i class="cn"></i>${g[3]>=100000?fmtK(g[3]):g[3].toLocaleString('en')}</span></button>`:'').join('')}
 
 function drawGift(){
- const chat=GCTX==='chat',si=supInfo(me);
- sheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3>🎁 الهدايا</h3>
-  <button class="li" style="width:auto;padding:6px 12px;gap:10px" onclick="rechargeUI(()=>giftUI(${chat}))"><b class="gold-t"><i class="cn"></i> ${me.coins||0}</b><span class="crest">＋ شحن</span></button></div>
- <div class="mu" style="font-size:12px">💝 مستوى دعمك ${si.lv}${si.left?' · باقي '+si.left.toLocaleString('en')+' كوين للمستوى التالي':' · أعلى مستوى'}</div><div style="height:5px;border-radius:9px;background:var(--sf2);overflow:hidden;margin:4px 0 8px"><div style="height:100%;width:${si.pct}%;background:var(--g)"></div></div>
-  <div class="mgl">🎯 إلى</div><div class="rcp">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${rAv(userOf(o.uid,o.name))}<span>${esc(o.name)}</span></button>`).join('')}</div>
+ const chat=GCTX==='chat',si=supInfo(me),to=(GOPTS[GTI]||{}).name||'';
+ sheet(`<div class="gtop"><button class="gx" onclick="closeSheet()" aria-label="إغلاق">⌄</button><div class="gbar"><i style="width:${si.pct}%"></i></div><span class="glv">💎 ${si.lv}</span></div>
+ <div class="gneed">إلى <b>${esc(to)}</b>${si.left?' · مطلوب <b>'+si.left.toLocaleString('en')+'</b> كوينز للترقية':' · أعلى مستوى دعم 🎉'}</div>
+ <div class="rcp">${GOPTS.map((o,i)=>`<button class="${i===GTI?'on':''}" onclick="GTI=${i};drawGift()">${rAv(userOf(o.uid,o.name))}<em class="rn">${i+1}</em></button>`).join('')}</div>
  <div class="subs" style="padding:0">${GCATS.map(([k,l])=>`<button class="${k===GCAT?'on':''}" onclick="GCAT='${k}';GSEL=-1;drawGift()">${l}</button>`).join('')}</div>
- ${GCAT==='luck'?`<p style="font-size:12px">🍀 هدية الحظ قد تعيد لك جزءاً من قيمتها كوينز: ${LUCKY.map(([m,p])=>'×'+m+' ('+(+(p*100).toFixed(2))+'%)').join(' · ')}</p>`:''}
-  <div class="gg">${giftCards()}</div>
- <div class="gpv" id="gpv"></div><div class="gb"><div class="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn rnd" id="gsend" onclick="giftTap()" disabled>🎁</button></div>${back}`);
+ ${GCAT==='luck'?`<p class="gluck">🍀 هدية الحظ قد تعيد لك جزءاً من قيمتها كوينز: ${LUCKY.map(([m,p])=>'×'+m+' ('+(+(p*100).toFixed(2))+'%)').join(' · ')}</p>`:''}
+ <div class="gg">${giftCards()}</div>
+ <div class="gpv" id="gpv"></div>
+ <div class="gb"><button class="gcoin" onclick="rechargeUI(()=>giftUI(${chat}))"><b class="gold-t"><i class="cn"></i> ${me.coins||0}</b><span>›</span></button><span class="gtier">💝 دعم ${si.lv}</span><div class="gsq"><button class="qb" onclick="qTog()"><span id="qv">${GQ}</span> ⌃</button><button class="btn" id="gsend" onclick="giftTap()" disabled>إرسال</button><div class="qs" id="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div></div></div>`);
  upSend();$('#sh').classList.add('gh');
 }
 function pickGift(k){GSEL=k;document.querySelectorAll('.gc').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));upSend()}
-function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));upSend()}
+function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));const v=$('#qv');if(v)v.textContent=q;const o=$('#qs');if(o)o.classList.remove('open');upSend()}
+function qTog(){const o=$('#qs');if(o)o.classList.toggle('open')}
 const rAv=u=>u&&u.av?`<span class="rav" style="background-image:url('${esc(u.av)}')"></span>`:`<span class="rav">${esc(((u&&u.name)||'?')[0])}</span>`;
-function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.textContent='🎁';if(pv)pv.innerHTML='<span class="mu">اختر هدية لتظهر هنا 🎁</span>';return}const g=GIFTS[GSEL];if(pv)pv.innerHTML=`<span class="gic">${gIco(g[1])}</span><div class="gtx"><b>${esc(g[2])}</b><small>إلى ${esc((GOPTS[GTI]||{}).name||'')}</small></div><div class="gv"><i class="cn"></i> ${(g[3]*GQ).toLocaleString('en')}</div>`;b.disabled=false;b.innerHTML=gIco(g[1])+'<span id="gcmb" class="gcmb"></span>';cmbShow()}
+function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.textContent='إرسال';if(pv)pv.innerHTML='';return}const g=GIFTS[GSEL];if(pv)pv.innerHTML=`<span class="gic">${gIco(g[1])}</span><div class="gtx"><b>${esc(g[2])}</b><small>إلى ${esc((GOPTS[GTI]||{}).name||'')}</small></div><div class="gv"><i class="cn"></i> ${(g[3]*GQ).toLocaleString('en')}</div>`;b.disabled=false;b.textContent='إرسال'}
 
 
 /* ===== مجموع الهدايا تحت الاسم + تحدي PK ===== */
