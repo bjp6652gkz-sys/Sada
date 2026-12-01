@@ -544,6 +544,22 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 /* ===== مايكات: الاسم والكوينز ينزلون تحت الإطار ===== */
 #rm #seats .seat .av,#rm #seats .seat .em{margin-bottom:calc(var(--sz,60px)*.42)}
 #rm #seats .seat>span{position:relative;z-index:3}
+/* ===== زر الإرسال الدائري العائم للهدايا ===== */
+#gcombo{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:0;padding:0;display:none;place-items:center;z-index:45;background:radial-gradient(circle at 32% 28%,#ffffff 0,#f1e6ff 45%,#cdb3ff 100%);box-shadow:0 10px 28px rgba(75,31,168,.55),0 0 0 4px rgba(255,255,255,.85),0 0 26px rgba(255,211,77,.65);animation:gcb 1.1s ease-in-out infinite;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#gcombo:active{transform:scale(.9)}
+#gcombo svg{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg);pointer-events:none}
+#gcombo .trk{fill:none;stroke:rgba(123,63,228,.18);stroke-width:5}
+#gcombo .prg{fill:none;stroke:#ffb347;stroke-width:5;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:0;animation:gcr 3s linear forwards}
+@keyframes gcr{to{stroke-dashoffset:226}}
+@keyframes gcb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#gcombo .gce{font-size:38px;line-height:1;display:grid;place-items:center}
+#gcombo .gce .gti{width:46px;height:46px}
+#gcombo .gcn{position:absolute;top:-12px;left:-8px;min-width:38px;text-align:center;background:linear-gradient(135deg,#ff5a8a,#e0243f);color:#fff;border-radius:99px;font-size:18px;font-weight:800;padding:2px 9px;box-shadow:0 4px 12px rgba(224,36,63,.5);direction:ltr}
+#gcombo .gcn.pop{animation:gcp .35s ease}
+@keyframes gcp{0%{transform:scale(.5)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* ===== لمسة جمال للوحة الهدايا ===== */
+.sh.gh .box{border-radius:26px 26px 0 0;border-bottom:0}
+.sh.gh .box::before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:rgba(123,63,228,.35);margin:0 auto 2px}
 </style>
 </head>
 <body>
@@ -1181,7 +1197,7 @@ function bubEl(){
 }
 function minRoom(){
  if(!RM)return;
- closeSheet();rmMini=1;$('#rm').classList.remove('on');
+ closeSheet();comboHide();rmMini=1;$('#rm').classList.remove('on');
  const b=bubEl(),r=curRoom()||{};
  b.style.backgroundImage=r.img?'url("'+r.img+'")':'';
  b.querySelector('.rbm').textContent=r.img?'':'🎙️';
@@ -1644,7 +1660,7 @@ async function exchange(all){
  }catch(e){toast(msgErr(e))}
 }
 function giftUI(chat){
- GCTX=chat?'chat':'room';
+ comboHide();GCTX=chat?'chat':'room';
  if(chat&&!CC)return toast('افتح محادثة أولاً');
  GOPTS=[];if(chat)GOPTS=[{uid:CC.uid,name:CC.name}];else{const ids=new Set([U.uid]);[...SEATS.filter(Boolean),...memAct()].forEach(x=>{if(!ids.has(x.uid)){ids.add(x.uid);GOPTS.push({uid:x.uid,name:x.name})}})}
  if(!GOPTS.length)return toast('لا أحد آخر في الغرفة لإرسال هدية له');
@@ -1770,14 +1786,36 @@ let GCB=0,GCT=null,GQE=Promise.resolve();
 function cmbShow(){const e=$('#gcmb');if(e){e.textContent=GCB>1?'×'+GCB:'';e.style.display=GCB>1?'':'none'}}
 function giftTap(){
  if(GSEL<0)return;
- GCB++;clearTimeout(GCT);GCT=setTimeout(()=>{GCB=0;cmbShow()},2500);cmbShow();
+ GCB++;
  GQE=GQE.then(()=>sendGift()).catch(()=>{});
+ closeSheet();comboShow();
 }
+function comboTap(){
+ if(GSEL<0)return;
+ GCB++;
+ GQE=GQE.then(()=>sendGift()).catch(()=>{});
+ comboShow();
+}
+function comboEl(){
+ let b=$('#gcombo');if(b)return b;
+ b=document.createElement('button');b.id='gcombo';b.setAttribute('aria-label','إرسال الهدية مرة أخرى');
+ b.innerHTML='<svg viewBox="0 0 80 80"><circle class="trk" cx="40" cy="40" r="36"/><circle class="prg" cx="40" cy="40" r="36"/></svg><span class="gce"></span><b class="gcn"></b>';
+ b.onclick=comboTap;document.body.appendChild(b);return b;
+}
+function comboShow(){
+ const b=comboEl(),g=GIFTS[GSEL];if(!g)return;
+ b.querySelector('.gce').innerHTML=gIco(g[1]);
+ const n=b.querySelector('.gcn');n.textContent='×'+GCB;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');
+ const pr=b.querySelector('.prg');pr.style.animation='none';void pr.getBoundingClientRect();pr.style.animation='';
+ b.style.display='grid';
+ clearTimeout(GCT);GCT=setTimeout(comboHide,3000);
+}
+function comboHide(){clearTimeout(GCT);GCB=0;const b=$('#gcombo');if(b)b.style.display='none'}
 async function sendGift(){
  if(GSEL<0)return;
  if(me.muted)return toast('أنت مكتوم من الإدارة');
  const g=GIFTS[GSEL],tot=g[3]*GQ,to=GOPTS[GTI];
- if((me.coins||0)<tot){toast('رصيدك غير كافٍ، اشحن الكوينز');return rechargeUI(()=>giftUI(GCTX==='chat'))}
+ if((me.coins||0)<tot){comboHide();toast('رصيدك غير كافٍ، اشحن الكوينز');return rechargeUI(()=>giftUI(GCTX==='chat'))}
  const q=GQ>1?' ×'+GQ:'';let t=me.name+' أهدى '+to.name+' '+g[1]+' '+g[2]+q,win=0;
   const up=supLv({sup:(me.sup||0)+tot}),was=supLv(me);
   try{
