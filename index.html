@@ -519,6 +519,17 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 #rm.hasbg .send{background:transparent;border-top:0}
 #rm.hasbg .send input{background:rgba(255,255,255,.85)}
 #rm.hasbg .send .btn.g{background:rgba(255,255,255,.85)}
+.sh.gh{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.sh.gh .box{pointer-events:auto;max-height:52vh;box-shadow:0 -10px 30px rgba(20,5,60,.35)}
+.sh.gh .gg{max-height:17vh}
+#gsend.rnd{flex:none;width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:30px;position:relative;margin-inline-start:auto}
+#gsend.rnd:active{transform:scale(.92)}
+#gsend .gcmb{position:absolute;top:-8px;inset-inline-end:-6px;background:#e0436b;color:#fff;border-radius:99px;font-size:12px;font-weight:800;padding:2px 7px;display:none}
+#rbub{position:fixed;width:58px;height:58px;border-radius:50%;background:var(--g) center/cover no-repeat;border:3px solid #fff;box-shadow:0 8px 22px rgba(75,31,168,.5);z-index:40;display:none;place-items:center;color:#fff;font-size:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+#rbub .rbm{font-style:normal}
+#rbub.live{animation:rbp 1.8s infinite}
+@keyframes rbp{0%,100%{box-shadow:0 0 0 0 rgba(80,220,140,.7),0 8px 22px rgba(75,31,168,.5)}50%{box-shadow:0 0 0 9px rgba(80,220,140,0),0 8px 22px rgba(75,31,168,.5)}}
+#rbub .rbx{position:absolute;top:-7px;left:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#e0436b;color:#fff;font-size:11px;line-height:1}
 </style>
 </head>
 <body>
@@ -548,13 +559,13 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 <input type="file" id="avin" accept="image/*" hidden>
 
 <div class="ov" id="rm">
- <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><div class="rmav" id="rmav" style="display:none"></div><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><span class="crest" id="rml" onclick="roomInfo()" style="cursor:pointer"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button></div>
+ <div class="oh"><button class="ib" onclick="leaveRoom()" aria-label="خروج">✕</button><button class="ib" onclick="minRoom()" aria-label="تصغير الغرفة">⌄</button><div class="rmav" id="rmav" style="display:none"></div><h2 id="rmt"></h2><button class="btn g sm" id="fwb" onclick="followRoom()">☆ 0</button><span class="crest" id="rmc"></span><span class="crest" id="rml" onclick="roomInfo()" style="cursor:pointer"></span><button class="ib" id="mdb" style="display:none" onclick="micMode()" aria-label="إعدادات المايك">⚙️</button></div>
  <div class="seats" id="seats"></div>
  <div id="pkb"></div>
  <div class="mem" id="mem" onclick="memList()"></div>
  <div class="msgs" id="rmsgs"></div>
  <div class="dock"><button class="btn" id="mic" style="flex:1" onclick="toggleMic()">🎙️ تشغيل الميكروفون</button><button class="btn g" id="rq" style="display:none" onclick="micReqs()">🙋 طلبات (0)</button><button class="btn g" onclick="giftUI(false)">🎁 هدية</button><button class="btn g" id="pkbtn" onclick="pkMenu()">⚔️ PK</button></div>
- <div class="send"><button class="btn g" id="rmenu" onclick="roomMenu()" aria-label="أدوات الغرفة" style="padding:11px 14px;font-size:20px;line-height:1">▦</button><input type="text" id="rin" placeholder="اكتب رسالة للغرفة" onkeydown="if(event.key==='Enter')rSend()"><button class="btn" onclick="rSend()">إرسال</button></div>
+ <div class="send"><button class="btn g" id="rmenu" onclick="roomMenu()" aria-label="أدوات الغرفة" style="padding:11px 14px;font-size:20px;line-height:1">▦</button><button class="btn g" onclick="giftUI(false)" aria-label="هدية" style="padding:11px 14px;font-size:20px;line-height:1">🎁</button><input type="text" id="rin" placeholder="اكتب رسالة للغرفة" onkeydown="if(event.key==='Enter')rSend()"><button class="btn" onclick="rSend()">إرسال</button></div>
 </div>
 <div class="ov" id="ch">
  <div class="oh"><button class="ib" onclick="closeChat()" aria-label="رجوع">›</button><h2 id="cht"></h2><button class="ib" id="favb" onclick="toggleFav()" aria-label="مفضل">☆</button></div>
@@ -591,8 +602,8 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
-const sheet=h=>{$('#box').classList.remove('pfs');$('#box').innerHTML=h;$('#sh').classList.add('on')};
-const closeSheet=()=>$('#sh').classList.remove('on');
+const sheet=h=>{$('#sh').classList.remove('gh');$('#box').classList.remove('pfs');$('#box').innerHTML=h;$('#sh').classList.add('on')};
+const closeSheet=()=>$('#sh').classList.remove('on','gh');
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 
 /* ===== إعدادات Firebase: الصقها هنا (Project settings ← Your apps ← Web) ===== */
@@ -949,7 +960,7 @@ function rtcMic(){const t=stream?stream.getAudioTracks()[0]:null;Object.values(S
 function rtcStop(){Object.keys(LP).forEach(lisClose);Object.values(SP).forEach(o=>o.pc.close());SP={};rtcUn&&rtcUn();rtcUn=null}
 function enterRoom(rid,fb){
  const r=ROOMSL.find(x=>x.rid===rid)||fb;if(!r)return toast('الغرفة غير موجودة');
- if(RM)return;
+ if(RM){if(rmMini)maxRoom();return}
  RM=r;GSC={};SEATDOCS={};RBG='';applyRBg();enterAt=Date.now();SEATS=Array(SEATN()).fill(null);RMS=[];MEMS=[];SIG=[];invSeen=0;mySeat=-1;
  $('#rmt').textContent=r.name;$('#rmc').textContent=rvip(r)?'VIP':'مباشر';
  drawSeats();drawRMsgs();drawMem();setMic(false);$('#rm').classList.add('on');roomUI();
@@ -972,7 +983,7 @@ function enterRoom(rid,fb){
 async function leaveRoom(){
  setMic(false);rtcStop();
  if(RM){const R=roomRef();R.collection('members').doc(U.uid).delete().catch(()=>{});R.collection('signals').doc(U.uid).delete().catch(()=>{});if(mySeat>-1)R.collection('seats').doc(String(mySeat)).delete().catch(()=>{});R.update({count:FV.increment(-1)}).catch(()=>{})}
- rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;MEMS=[];SIG=[];mySeat=-1;$('#rm').classList.remove('on');
+ rUn.forEach(f=>f());rUn=[];clearInterval(rhb);RM=null;MEMS=[];SIG=[];mySeat=-1;$('#rm').classList.remove('on');rmMini=0;hideBub();
 }
 const memAct=()=>MEMS.filter(m=>Date.now()-m.at<MACT).sort((a,b)=>(a.joined||0)-(b.joined||0));
 const memAv=m=>avU({av:m.av,name:m.name,uid:m.uid});
@@ -1140,9 +1151,35 @@ function drawSeats(){
   ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&(GSC[s.uid]||s.g)?`<span class="gp"><i class="cn"></i>${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
+let rmMini=0;
+function bubEl(){
+ let b=$('#rbub');if(b)return b;
+ b=document.createElement('div');b.id='rbub';
+ b.innerHTML='<i class="rbm">🎙️</i><button class="rbx" aria-label="خروج من الغرفة">✕</button>';
+ document.body.appendChild(b);
+ let sx=0,sy=0,ox=0,oy=0,mv=0,dn=0;
+ b.addEventListener('pointerdown',e=>{if(e.target.closest('.rbx'))return;dn=1;mv=0;sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;try{b.setPointerCapture(e.pointerId)}catch(_){}b.style.transition='none'});
+ b.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)mv=1;if(mv){b.style.left=Math.max(0,Math.min(innerWidth-b.offsetWidth,ox+dx))+'px';b.style.top=Math.max(40,Math.min(innerHeight-b.offsetHeight-80,oy+dy))+'px'}});
+ const up=()=>{if(!dn)return;dn=0;if(!mv){maxRoom();return}b.style.transition='left .25s ease';const r=b.getBoundingClientRect();b.style.left=(r.left+r.width/2<innerWidth/2?4:innerWidth-b.offsetWidth-4)+'px'};
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+ b.querySelector('.rbx').addEventListener('click',e=>{e.stopPropagation();if(confirm('الخروج من الغرفة؟'))leaveRoom()});
+ return b;
+}
+function minRoom(){
+ if(!RM)return;
+ closeSheet();rmMini=1;$('#rm').classList.remove('on');
+ const b=bubEl(),r=curRoom()||{};
+ b.style.backgroundImage=r.img?'url("'+r.img+'")':'';
+ b.querySelector('.rbm').textContent=r.img?'':'🎙️';
+ b.classList.toggle('live',!!stream);
+ b.style.display='grid';
+ if(!b.style.left){b.style.left=(innerWidth-b.offsetWidth-4)+'px';b.style.top='38%'}
+}
+function maxRoom(){rmMini=0;hideBub();if(RM){$('#rm').classList.add('on');try{drawSeats();drawRMsgs();roomUI()}catch(e){}}}
+function hideBub(){const b=$('#rbub');if(b)b.style.display='none'}
 function roomMenu(){
  const rq=$('#rq'),pb=$('#pkbtn'),mc=$('#mic');
- const b=[['mic',mc?mc.textContent:'🎙️ الميكروفون'],['gift','🎁 هدية']];
+ const b=[['mic',mc?mc.textContent:'🎙️ الميكروفون']];
  if(pb&&pb.style.display!=='none')b.push(['pk','⚔️ PK']);
  if(rq&&rq.style.display!=='none')b.push(['rq',rq.textContent]);
  sheet('<h3>▦ أدوات الغرفة</h3><div class="pk" style="grid-template-columns:1fr 1fr">'+b.map(x=>'<button onclick="roomAct(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>');
@@ -1610,13 +1647,13 @@ function drawGift(){
  <div class="subs" style="padding:0">${GCATS.map(([k,l])=>`<button class="${k===GCAT?'on':''}" onclick="GCAT='${k}';GSEL=-1;drawGift()">${l}</button>`).join('')}</div>
  ${GCAT==='luck'?`<p style="font-size:12px">🍀 هدية الحظ قد تعيد لك جزءاً من قيمتها كوينز: ${LUCKY.map(([m,p])=>'×'+m+' ('+(+(p*100).toFixed(2))+'%)').join(' · ')}</p>`:''}
   <div class="gg">${giftCards()}</div>
- <div class="gpv" id="gpv"></div><div class="gb"><div class="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn" id="gsend" onclick="sendGift()" disabled>اختر هدية</button></div>${back}`);
- upSend();
+ <div class="gpv" id="gpv"></div><div class="gb"><div class="qs">${[1,2,5,10,66].map(q=>`<button class="${q===GQ?'on':''}" onclick="setQ(${q})">×${q}</button>`).join('')}</div><button class="btn rnd" id="gsend" onclick="giftTap()" disabled>🎁</button></div>${back}`);
+ upSend();$('#sh').classList.add('gh');
 }
 function pickGift(k){GSEL=k;document.querySelectorAll('.gc').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));upSend()}
 function setQ(q){GQ=q;document.querySelectorAll('.qs button').forEach(b=>b.classList.toggle('on',b.textContent==='×'+q));upSend()}
 const rAv=u=>u&&u.av?`<span class="rav" style="background-image:url('${esc(u.av)}')"></span>`:`<span class="rav">${esc(((u&&u.name)||'?')[0])}</span>`;
-function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.textContent='اختر هدية';if(pv)pv.innerHTML='<span class="mu">اختر هدية لتظهر هنا 🎁</span>';return}const g=GIFTS[GSEL];if(pv)pv.innerHTML=`<span class="gic">${gIco(g[1])}</span><div class="gtx"><b>${esc(g[2])}</b><small>إلى ${esc((GOPTS[GTI]||{}).name||'')}</small></div><div class="gv"><i class="cn"></i> ${(g[3]*GQ).toLocaleString('en')}</div>`;b.disabled=false;b.innerHTML='إرسال '+g[1]+' ×'+GQ+' · <i class="cn"></i> '+(g[3]*GQ).toLocaleString('en')}
+function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.textContent='🎁';if(pv)pv.innerHTML='<span class="mu">اختر هدية لتظهر هنا 🎁</span>';return}const g=GIFTS[GSEL];if(pv)pv.innerHTML=`<span class="gic">${gIco(g[1])}</span><div class="gtx"><b>${esc(g[2])}</b><small>إلى ${esc((GOPTS[GTI]||{}).name||'')}</small></div><div class="gv"><i class="cn"></i> ${(g[3]*GQ).toLocaleString('en')}</div>`;b.disabled=false;b.innerHTML=gIco(g[1])+'<span id="gcmb" class="gcmb"></span>';cmbShow()}
 
 
 /* ===== مجموع الهدايا تحت الاسم + تحدي PK ===== */
@@ -1715,6 +1752,13 @@ async function relPg(uid){
  ${rings.length?rings.map(x=>{const o=poolU().find(y=>y.uid===x.uid);return `<div class="ac ${o?'usr':''}" ${o?`onclick="profile('${x.uid}')"`:''}>${o?avU(o):`<div class="gico">💍</div>`}<div class="t"><b>${o?nm(o):esc(x.n||'مستخدم')}</b><span>${[...new Set(x.d)].join(' · ')}</span><div class="pl"><em class="gd">💍 × ${x.c}</em>${x.at?`<em>${fmtT(x.at)}</em>`:''}</div></div>${o?'<i class="ch">‹</i>':''}</div>`}).join(''):empty('💍','لا توجد خواتم بعد','يظهر هنا من تبادل معه خاتماً.')}
 `,bk);
 }
+let GCB=0,GCT=null,GQE=Promise.resolve();
+function cmbShow(){const e=$('#gcmb');if(e){e.textContent=GCB>1?'×'+GCB:'';e.style.display=GCB>1?'':'none'}}
+function giftTap(){
+ if(GSEL<0)return;
+ GCB++;clearTimeout(GCT);GCT=setTimeout(()=>{GCB=0;cmbShow()},2500);cmbShow();
+ GQE=GQE.then(()=>sendGift()).catch(()=>{});
+}
 async function sendGift(){
  if(GSEL<0)return;
  if(me.muted)return toast('أنت مكتوم من الإدارة');
@@ -1736,7 +1780,7 @@ async function sendGift(){
    if(GCTX==='chat')await chatPost(t,{gift});
    else{await roomRef().collection('msgs').add({from:U.uid,name:me.name,x:t,gift,rl:myRl(),at:Date.now()});roomRef().collection('gscore').doc(to.uid).set({uid:to.uid,name:to.name,tot:FV.increment(tot)},{merge:true}).catch(()=>{})}
   }catch(e){return toast(msgErr(e))}
-  closeSheet();fx(g[1],tot,t);
+  fx(g[1],tot,t);setTimeout(()=>{const e=$('#box .gold-t');if(e)e.innerHTML='<i class="cn"></i> '+(me.coins||0)},600);
  if(g[0]==='luck')toast(win?'🎉 مبروك! ربحت '+win.toLocaleString('en')+' كوينز':'حظ أوفر في المرة القادمة 🍀');
  if(up>was)setTimeout(()=>toast('💝 ارتفع مستوى دعمك إلى '+up),g[0]==='luck'?2200:0);
 }
