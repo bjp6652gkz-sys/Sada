@@ -606,6 +606,37 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 #rm #seats .gp{display:inline-flex;align-items:center;gap:3px;padding:2px 11px;border-radius:99px;background:rgba(10,8,40,.78);color:#fff;font-weight:800;font-size:12px;box-shadow:0 0 0 1.5px #6b6cff,0 0 0 3px rgba(168,85,247,.3)}
 #rm #seats .gp .cn{display:none}
 #rm #seats .gp.top{background:linear-gradient(180deg,#ffe58f,#e0a526);color:#4a2f00;box-shadow:0 0 0 1.5px #fff3b8,0 0 14px rgba(255,200,60,.75)}
+/* ===== شاشة إعدادات التحدي PK ===== */
+.sh.pkx .box{width:100%;max-width:560px;margin:0 auto;max-height:84vh;overflow-y:auto;padding:0 16px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#d4cdfa 0,#f2efff 160px,#fbfaff 100%);color:#1d1840;box-shadow:0 -12px 40px rgba(20,10,60,.4)}
+.sh.pkx .box::before{display:none}
+.pkt{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;margin:0 -16px;padding-inline:16px;background:#d4cdfa;font-size:19px;font-weight:800}
+.pkt span{width:34px}.pkc{background:none;border:0;font-size:26px;line-height:1;width:34px;color:#1d1840}
+.pkcard{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:16px 20px;border-radius:22px;background:linear-gradient(120deg,#8f86f5,#c3b9fc);color:#1d1840;font-size:21px;font-weight:800}
+.pkcard div{display:grid;gap:2px}.pkcard span{font-size:15px;font-weight:600;opacity:.85}.pkcard i{font-size:50px;font-style:normal}
+.pksec{font-weight:800;font-size:16px;margin:16px 0 8px;color:#2a2460}
+.pkban{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:128px;padding:0 18px;border-radius:22px;background:linear-gradient(115deg,#4c68f0 0,#6f9cff 45%,#ff5a8f 55%,#e8366d 100%);overflow:hidden}
+.pkg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:34%;position:relative;z-index:2}
+.pkdot{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;color:#fff;font-size:24px;overflow:hidden}
+.pkdot .rav{width:100%;height:100%;border-radius:50%;border:0}
+.pkvs{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:42px;font-weight:900;font-style:italic;text-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
+.pklist{display:grid;gap:4px}
+.pkrow{display:flex;align-items:center;gap:12px;padding:6px 0}
+.pkimg{width:58px;height:58px;border-radius:15px;overflow:hidden;flex:none;display:block}
+.pkimg .rav{width:100%;height:100%;border-radius:0;border:0;font-size:24px}
+.pkin{flex:1;min-width:0;display:grid;gap:2px}.pkin b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.pkin small{color:#8a86a8;font-size:13px}
+.pkrk{width:26px;text-align:center;font-weight:800;font-size:18px;flex:none}
+.pkscore{font-weight:800;font-size:18px;color:#6a4cff;display:flex;align-items:center;gap:4px}
+.pkgo{border:0;border-radius:26px;padding:11px 24px;background:#8a78f5;color:#fff;font-weight:800;font-size:15px}
+.pkgo.on{background:#2fbf71}
+.pkall{display:block;margin:6px auto 0;background:none;border:0;color:#6a4cff;font-weight:800;font-size:14px;padding:8px 14px}
+.pkdur{display:flex;gap:8px;flex-wrap:wrap}
+.pkdur button{background:#fff;border:1px solid #d6d0f7;color:#5a50b5;border-radius:99px;padding:9px 15px;font-size:14px}
+.pkdur .on{background:#7e63ff;color:#fff;border-color:#7e63ff;font-weight:800}
+.pkstart{display:grid;gap:3px;width:100%;border:0;border-radius:32px;padding:16px;margin:16px 0 0;background:#ededf2;color:#a3a3b0;text-align:center}
+.pkstart b{font-size:20px}.pkstart small{font-size:12.5px}
+.pkstart.rdy{background:linear-gradient(90deg,#7e63ff,#a06bff);color:#fff;box-shadow:0 8px 22px rgba(126,99,255,.45)}
+.pkstart.end{background:linear-gradient(90deg,#ff5a6e,#e0243f);box-shadow:0 8px 22px rgba(224,36,63,.4)}
+.pkstart:disabled{opacity:1}
 </style>
 </head>
 <body>
@@ -678,8 +709,8 @@ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.pre
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
-const sheet=h=>{$('#sh').classList.remove('gh');$('#box').classList.remove('pfs');$('#box').innerHTML=h;$('#sh').classList.add('on')};
-const closeSheet=()=>$('#sh').classList.remove('on','gh');
+const sheet=h=>{$('#sh').classList.remove('gh','pkx');$('#box').classList.remove('pfs');$('#box').innerHTML=h;$('#sh').classList.add('on')};
+const closeSheet=()=>$('#sh').classList.remove('on','gh','pkx');
 $('#sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
 
 /* ===== إعدادات Firebase: الصقها هنا (Project settings ← Your apps ← Web) ===== */
@@ -1221,10 +1252,10 @@ function applyRBg(){
  const el=$('#seats');if(el){el.style.backgroundImage='';el.style.backgroundSize='';el.style.backgroundPosition=''}
 }
 function drawSeats(){
- const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-16,gx=cols>=6?8:12,cw=Math.floor((w-(cols-1)*gx)/cols),sz=Math.max(30,Math.min(sz0-6,Math.floor(cw/1.9))),gy=Math.round(sz*.55)+14,nums=!curRoom().numsOff,scr=u=>GSC[u.uid]||u.g||0,mx=Math.max(0,...SEATS.filter(Boolean).map(scr));
+ const el=$('#seats'),n=SEATS.length,[cols,sz0]=seatLayout(n),w=Math.min(innerWidth,520)-16,gx=cols>=6?8:12,cw=Math.floor((w-(cols-1)*gx)/cols),sz=Math.max(30,Math.min(sz0-6,Math.floor(cw/1.9))),gy=Math.round(sz*.55)+14,nums=!curRoom().numsOff,pkv=u=>pkS(u.uid),pkOn=!!(RM&&curRoom().pk&&curRoom().pk.pl&&!curRoom().pkOff),scr=u=>{const v=pkOn?pkv(u):null;return v!==null?v:(GSC[u.uid]||u.g||0)},inC=u=>!pkOn||pkv(u)!==null,mx=Math.max(0,...SEATS.filter(Boolean).filter(inC).map(scr));
  el.style.setProperty('--cols',cols);el.style.setProperty('--sz',sz+'px');el.style.setProperty('--gx',gx+'px');el.style.setProperty('--gy',gy+'px');el.style.setProperty('--cw',cw+'px');el.classList.toggle('dn',n>10);
  el.innerHTML=SEATS.map((s,i)=>(s=s?{...s,av:s.av||userOf(s.uid,s.name).av}:s)
-  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&(GSC[s.uid]||s.g)?`<span class="gp ${mx>0&&scr(s)===mx?'top':''}">${mx>0&&scr(s)===mx?'👑 ':''}${fmtK(GSC[s.uid]||s.g)}</span>`:''}</button>`
+  ?`<button class="seat" onclick="seatTap(${i})"><div class="av ${s.av?'img':''} ${s.uid===U.uid&&stream?'sp':''} ${afSeat(s.uid)}" ${s.av?`style="background-image:url(${s.av})"`:''}>${s.av?'':esc((s.name||'?')[0])}${i===0?'<span class="cr">👑</span>':''}</div><span>${esc(s.name)}${agOf(s.uid)?' 🏢':''}</span>${nums&&((pkOn&&pkv(s)!==null)||GSC[s.uid]||s.g)?`<span class="gp ${mx>0&&inC(s)&&scr(s)===mx?'top':''}">${mx>0&&inC(s)&&scr(s)===mx?'👑 ':''}${fmtK(scr(s))}</span>`:''}</button>`
   :`<button class="seat" onclick="seatTap(${i})"><div class="em">＋</div><span>${i===0?'مقعد المضيف':'مقعد '+i}</span></button>`).join('');
 }
 let rmMini=0;
@@ -1734,17 +1765,19 @@ function upSend(){const b=$('#gsend'),pv=$('#gpv');if(GSEL<0){b.disabled=true;b.
 
 
 /* ===== مجموع الهدايا تحت الاسم + تحدي PK ===== */
-let GSC={},pkTm=null,PKSEL=new Set(),PKD=10;
+let PKSIG='',GSC={},pkTm=null,PKSEL=new Set(),PKD=10;
 const fmtK=n=>{n=+n||0;const f=(v,u)=>{const r=Math.floor(v*10)/10;return (r%1?r.toFixed(1):r)+u};return n>=1e9?f(n/1e9,'B'):n>=1e6?f(n/1e6,'M'):n>=1e3?f(n/1e3,'K'):String(n)};
 const pkClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),c=t%60,p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(c)};
 const PKDUR=[[5,'5 د'],[10,'10 د'],[15,'15 د'],[60,'ساعة'],[120,'ساعتان'],[180,'3 ساعات'],[0,'مفتوح ∞']];
 function drawPK(){
  const b=$('#pkb');if(!b)return;clearTimeout(pkTm);
  const p=RM&&curRoom().pk;
+ {const sg=p?(p.start+'|'+(p.end||0)+'|'+(p.fin?1:0)):'';if(sg!==PKSIG){PKSIG=sg;try{drawSeats()}catch(e){}}}
  if(!p||!p.pl||curRoom().pkOff){b.innerHTML='';b.style.display='none';return}
  const open=!p.end,left=p.end-Date.now(),over=!open&&left<=0;
- if(over&&Date.now()>p.end+30000){b.innerHTML='';b.style.display='none';if(isMgr()&&!window._pkEnd){window._pkEnd=1;roomRef().update({pk:FV.delete()}).catch(()=>{});setTimeout(()=>{window._pkEnd=0},5000)}return}
- const sc=p.pl.map(x=>({...x,s:Math.max(0,(GSC[x.u]||0)-(x.b||0))})),T=sc.reduce((n,x)=>n+x.s,0),top=sc.slice().sort((x,y)=>y.s-x.s);
+ if(over&&!p.fin&&isMgr()&&!window._pkFin){window._pkFin=1;const fin={};p.pl.forEach(x=>{fin[x.u]=Math.max(0,(GSC[x.u]||0)-(x.b||0))});roomRef().update({'pk.fin':fin}).catch(()=>{});setTimeout(()=>{window._pkFin=0},5000)}
+ if(over&&Date.now()>p.end+60000){b.innerHTML='';b.style.display='none';if(isMgr()&&!window._pkEnd){window._pkEnd=1;roomRef().update({pk:FV.delete()}).catch(()=>{});setTimeout(()=>{window._pkEnd=0},5000)}return}
+ const sc=p.pl.map(x=>({...x,s:pkScore(p,x)})),T=sc.reduce((n,x)=>n+x.s,0),top=sc.slice().sort((x,y)=>y.s-x.s);
  const win=over&&top[0].s>0&&top[0].s!==(top[1]||{s:-1}).s?top[0]:null;
  let body;
  if(sc.length===2){const pa=T?Math.round(sc[0].s/T*100):50;body=`<div class="pkh"><span>🔴 ${esc(sc[0].n)}</span><span>${esc(sc[1].n)} 🔵</span></div><div class="pkbar"><i style="width:${pa}%"></i></div><div class="pkh"><span><i class="cn"></i> ${fmtK(sc[0].s)}</span><span>VS</span><span><i class="cn"></i> ${fmtK(sc[1].s)}</span></div>`}
@@ -1753,22 +1786,56 @@ function drawPK(){
  b.innerHTML=`<div class="pkh"><b>⚔️ PK</b><b>${open?'∞ مفتوح':over?'انتهى':'⏱ '+pkClock(left)}</b></div>${body}${over?`<div class="pkw">${win?'🏆 الفائز: '+esc(win.n):'🤝 تعادل'}</div>`:''}`;
  pkTm=setTimeout(drawPK,1000);
 }
-function pkTog(u){PKSEL.has(u)?PKSEL.delete(u):PKSEL.add(u);pkMenu()}
-function pkAll(){SEATS.filter(Boolean).forEach(s=>PKSEL.add(s.uid));pkMenu()}
-function pkMenu(){
+function pkTog(u){PKSEL.has(u)?PKSEL.delete(u):PKSEL.add(u);pkMenu(1)}
+function pkAll(){SEATS.filter(Boolean).forEach(s=>PKSEL.add(s.uid));pkMenu(1)}
+function pkScore(p,x){return p.fin&&p.fin[x.u]!=null?+p.fin[x.u]:Math.max(0,(GSC[x.u]||0)-(x.b||0))}
+const pkS=uid=>{const p=RM&&curRoom().pk;if(!p||!p.pl)return null;const x=p.pl.find(y=>y.u===uid);return x?pkScore(p,x):null};
+function pkMenu(keep){
  if(!isMgr())return toast('بدء تحدي PK للمضيف والمشرفين فقط');
- if(curRoom().pk)return sheet(`<h3>⚔️ تحدي PK</h3><p>يوجد تحدي في الغرفة الآن.</p><button class="btn r" onclick="pkEnd()">إنهاء التحدي</button>${back}`);
+ if(curRoom().pk)return pkActiveUI();
  const L=SEATS.filter(Boolean);
  if(L.length<2)return toast('لازم شخصين على المايك على الأقل');
  PKSEL=new Set([...PKSEL].filter(u=>L.some(s=>s.uid===u)));
- sheet(`<h3>⚔️ بدء تحدي PK</h3><div class="mgl">اللاعبون (اختر 2 أو أكثر)</div><div class="pk">${L.map(s=>`<button class="${PKSEL.has(s.uid)?'on':''}" onclick="pkTog('${s.uid}')">${esc(s.name)}</button>`).join('')}<button onclick="pkAll()">✨ الكل</button></div><div class="mgl">المدة</div><div class="pk">${PKDUR.map(([m,l])=>`<button class="${m===PKD?'on':''}" onclick="PKD=${m};pkMenu()">${l}</button>`).join('')}</div><button class="btn" onclick="pkStart()">ابدأ ⚔️ (${PKSEL.size} لاعب)</button>${back}`);
+ const sc=keep&&$('#box')?$('#box').scrollTop:0,n=PKSEL.size,sel=L.filter(s=>PKSEL.has(s.uid)),k=Math.max(2,n+(n%2)),half=k/2;
+ const dot=i=>{const s=sel[i];return `<span class="pkdot">${s?rAv(userOf(s.uid,s.name)):'+'}</span>`};
+ const grp=(a,b)=>Array.from({length:b-a},(_,i)=>dot(a+i)).join('');
+ const durL=(PKDUR.find(x=>x[0]===PKD)||[0,''])[1];
+ sheet(`<div class="pkt"><button class="pkc" onclick="closeSheet()" aria-label="إغلاق">⌄</button><b>إعدادات التحدي</b><span></span></div>
+ <div class="pkcard"><div><b>تحدي</b><span>في الغرفة</span></div><i>🎤</i></div>
+ <div class="pksec">مباراة PK</div>
+ <div class="pkban"><div class="pkg">${grp(0,half)}</div><b class="pkvs">VS</b><div class="pkg">${grp(half,k)}</div></div>
+ <div class="pksec">اللاعبون (اختر 2 أو أكثر)</div>
+ <div class="pklist">${L.map(s=>{const on=PKSEL.has(s.uid);return `<div class="pkrow"><span class="pkimg">${rAv(userOf(s.uid,s.name))}</span><div class="pkin"><b>${esc(s.name)}</b><small>على المايك</small></div><button class="pkgo ${on?'on':''}" onclick="pkTog('${s.uid}')">${on?'✓ مختار':'اختيار'}</button></div>`}).join('')}</div>
+ <button class="pkall" onclick="pkAll()">✨ اختيار الكل</button>
+ <div class="pksec">المدة</div>
+ <div class="pkdur">${PKDUR.map(([m,l])=>`<button class="${m===PKD?'on':''}" onclick="PKD=${m};pkMenu(1)">${l}</button>`).join('')}</div>
+ <button class="pkstart ${n>=2?'rdy':''}" onclick="pkStart()" ${n>=2?'':'disabled'}><b>بدء التحدي</b><small>${n>=2?n+' لاعب · '+durL+' · العدّاد يبدأ من الصفر':'اختر لاعبين اثنين على الأقل'}</small></button>`);
+ $('#sh').classList.add('pkx');$('#box').scrollTop=sc;
+}
+function pkActiveUI(){
+ const p=curRoom().pk;if(!p||!p.pl)return;
+ const over=!!p.end&&p.end<=Date.now(),open=!p.end,left=p.end-Date.now();
+ const rows=p.pl.map(x=>({...x,s:pkScore(p,x)})).sort((a,b)=>b.s-a.s);
+ const st=over?'🏁 انتهى التحدي · هذه النتيجة النهائية':open?'⚔️ التحدي جارٍ · مفتوح ∞':'⏱ باقي '+pkClock(left);
+ sheet(`<div class="pkt"><button class="pkc" onclick="closeSheet()" aria-label="إغلاق">⌄</button><b>${over?'نتيجة التحدي':'التحدي الحالي'}</b><span></span></div>
+ <div class="pkcard"><div><b>PK</b><span>${st}</span></div><i>⚔️</i></div>
+ <div class="pksec">عدد الكوينزات التي حصل عليها كل لاعب</div>
+ <div class="pklist">${rows.map((x,i)=>{const u=userOf(x.u,x.n);return `<div class="pkrow"><span class="pkrk">${['🥇','🥈','🥉'][i]||i+1}</span><span class="pkimg">${rAv(u)}</span><div class="pkin"><b>${esc(x.n)}</b><small>${i===0&&x.s>0?'الأعلى حالياً':'لاعب'}</small></div><span class="pkscore"><i class="cn"></i> ${x.s.toLocaleString('en')}</span></div>`}).join('')}</div>
+ ${over?`<button class="pkstart rdy" onclick="pkClear()"><b>إخفاء النتيجة</b><small>تمسح بطاقة التحدي من الغرفة</small></button>`:`<button class="pkstart rdy end" onclick="pkEnd()"><b>إنهاء التحدي</b><small>يوقف العدّاد ويثبّت كوينزات كل لاعب</small></button>`}`);
+ $('#sh').classList.add('pkx');
 }
 async function pkStart(){
  const pl=SEATS.filter(s=>s&&PKSEL.has(s.uid)).map(s=>({u:s.uid,n:s.name||'',b:GSC[s.uid]||0}));
  if(pl.length<2)return toast('اختر لاعبين اثنين على الأقل');
  try{await roomRef().update({pk:{pl,start:Date.now(),end:PKD?Date.now()+PKD*60000:0}});closeSheet();toast('بدأ التحدي ⚔️')}catch(e){toast(authErr(e.code))}
 }
-async function pkEnd(){try{await roomRef().update({pk:FV.delete()});closeSheet();toast('انتهى التحدي')}catch(e){toast(authErr(e.code))}}
+async function pkEnd(){
+ const p=curRoom().pk;if(!p)return;
+ if(p.end&&p.end<=Date.now())return pkClear();
+ const fin={};(p.pl||[]).forEach(x=>{fin[x.u]=Math.max(0,(GSC[x.u]||0)-(x.b||0))});
+ try{await roomRef().update({'pk.end':Date.now(),'pk.fin':fin});closeSheet();toast('🏁 انتهى التحدي وتم تثبيت الكوينزات')}catch(e){toast(authErr(e.code))}
+}
+async function pkClear(){try{await roomRef().update({pk:FV.delete()});closeSheet();toast('تم إخفاء التحدي')}catch(e){toast(authErr(e.code))}}
 
 /* ===== صفحات الملف الشخصي للمستخدمين ===== */
 const frAv=(u,i)=>`<div class="av ${u&&u.av?'img':''} af${i}" ${u&&u.av?`style="background-image:url('${esc(u.av)}')"`:''}>${u&&u.av?'':esc(((u&&u.name)||'?')[0])}</div>`;
