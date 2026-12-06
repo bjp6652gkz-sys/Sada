@@ -668,6 +668,10 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;width:100%}
 .mg button{aspect-ratio:1;font-size:30px;background:#fff;border:1px solid rgba(123,63,228,.3);border-radius:14px;display:grid;place-items:center}
 .mg button.ok{background:#e4f7ee;border-color:var(--ok)}
+.dmn{font-size:56px;font-weight:800;text-align:center;line-height:1.2;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dmb{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.dmb i,.dmc i{font-style:normal;font-size:11px;text-align:center;padding:3px 0;border-radius:6px;background:var(--sf2);color:var(--mu)}
+.dmc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;border-radius:14px;border:1px solid rgba(123,63,228,.3)}.dmc i{font-size:16px;padding:8px 0;font-weight:700}
+.dmb i.on,.dmc i.on{background:var(--g);color:#fff}
 </style>
 </head>
 <body>
@@ -1466,9 +1470,38 @@ function tool(k){
 }
 
 /* ===== الألعاب ===== */
-const GM_L=[['⭕','إكس أو','العب ضد الجهاز'],['🧠','لعبة الذاكرة','طابق البطاقات المتشابهة'],['🔢','خمّن الرقم','رقم من 1 إلى 100']];
+const GM_L=[['⭕','إكس أو','العب ضد الجهاز'],['🧠','لعبة الذاكرة','طابق البطاقات المتشابهة'],['🔢','خمّن الرقم','رقم من 1 إلى 100'],['🎟️','الدمبلة المباشرة','العب مع الناس بالكوينز · من 5,000']];
 function gamesUI(){psheet(`<h3>🎮 الألعاب</h3>${GM_L.map(([i,t,d],k)=>`<div class="li" onclick="gameOpen(${k})" style="cursor:pointer"><span>${i} ${t}<br><span class="mu">${d}</span></span><button class="btn sm">العب</button></div>`).join('')}${back}`)}
-function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);[xoStart,memStart,gsStart][k]()}
+function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);[xoStart,memStart,gsStart,dmStart][k]()}
+/* ===== الدمبلة المباشرة (كوينز) — عدّل المستويات والعمولة من هنا ===== */
+const DM_T=[[5000,'🥉 مبتدئ'],[25000,'🥈 متوسط'],[100000,'🥇 VIP']],DM_FEE=.1,DM_GAP=5000,DM_WAIT=30000,DM_MIN=2,DM_MAXC=3;
+let DMT=0,DMD=null,DMU=0,DMI=0,DMB=0;
+const dmRef=t=>db.collection('dumbala').doc('t'+t),dmN=v=>(+v||0).toLocaleString('en');
+function dmCard(){const p=[];for(let n=1;n<=90;n++)p.push(n);for(let i=89;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,15).sort((a,b)=>a-b)}
+function dmStop(){if(DMU)DMU();DMU=0;clearInterval(DMI);DMI=0}
+function dmStart(){dmStop();const g=$('#gm');g.dataset.dm=1;g.innerHTML=DM_T.map(([c,n])=>`<div class="li" onclick="dmJoin(${c})" style="cursor:pointer"><span>${n}<br><span class="mu">سعر الكرت ${dmN(c)} كوينز</span></span><button class="btn sm">دخول</button></div>`).join('')+`<p class="mu" style="text-align:center">أول كرت يكمل كل أرقامه يفوز ويأخذ ${(1-DM_FEE)*100}% من المجموع</p>`}
+function dmJoin(t){if(!hasFB)return toast('Firebase غير جاهز');dmStop();DMT=t;DMD=null;DMU=dmRef(t).onSnapshot(s=>{DMD=s.exists?s.data():null;dmDraw()},e=>toast('تأكد من قواعد Firestore لمجموعة dumbala'));DMI=setInterval(dmTick,1000);dmDraw()}
+async function dmTick(){const g=$('#gm');if(!g||!g.dataset.dm)return dmStop();dmDraw();const d=DMD;if(!d||DMB)return;const n=Date.now();
+ if((d.state==='wait'&&d.startAt&&n>=d.startAt)||(d.state==='play'&&n>=d.nextAt)||(d.state==='done'&&n>=d.doneAt+12000)){DMB=1;try{await db.runTransaction(dmStep)}catch(e){}DMB=0}}
+async function dmStep(tx){const r=dmRef(DMT),s=await tx.get(r),d=s.data();if(!d)return;const n=Date.now(),P=d.players||{},ids=Object.keys(P);
+ if(d.state==='wait'&&d.startAt&&n>=d.startAt){ids.length>=DM_MIN?tx.update(r,{state:'play',drawn:[],nextAt:n+DM_GAP}):tx.update(r,{startAt:n+DM_WAIT})}
+ else if(d.state==='play'&&n>=d.nextAt){const dr=d.drawn||[];let x;do{x=1+Math.floor(Math.random()*90)}while(dr.includes(x));const nd=[...dr,x],W=ids.filter(u=>P[u].cards.some(c=>c.every(v=>nd.includes(v))));
+  if(W.length){const pz=Math.floor((d.pot||0)*(1-DM_FEE)/W.length);W.forEach(u=>tx.update(uRef(u),{coins:FV.increment(pz)}));tx.update(r,{drawn:nd,state:'done',doneAt:n,winners:W.map(u=>P[u].name),winIds:W,prize:pz})}
+  else tx.update(r,{drawn:nd,nextAt:n+DM_GAP})}
+ else if(d.state==='done'&&n>=d.doneAt+12000)tx.set(r,{tier:DMT,state:'wait',players:{},pot:0,drawn:[],startAt:0,round:(d.round||0)+1})}
+async function dmBuy(){const c=DMT;try{await db.runTransaction(async tx=>{const r=dmRef(c),s=await tx.get(r),u=await tx.get(uRef(U.uid)),d=s.exists?s.data():{players:{},pot:0,drawn:[],state:'wait'};
+ if(d.state!=='wait')throw new Error('الجولة بدأت، انتظر الجولة القادمة');const mine=d.players[U.uid]||{name:me.name,cards:[]};
+ if(mine.cards.length>=DM_MAXC)throw new Error('الحد الأقصى '+DM_MAXC+' كروت');if((u.data().coins||0)<c)throw new Error('رصيدك غير كافٍ، اشحن الكوينز');
+ mine.cards.push(dmCard());tx.update(uRef(U.uid),{coins:FV.increment(-c)});
+ tx.set(r,{tier:c,state:'wait',players:{...d.players,[U.uid]:mine},pot:(d.pot||0)+c,startAt:d.startAt||Date.now()+DM_WAIT,drawn:[],round:d.round||0})})}catch(e){toast(e.message)}}
+async function dmOut(){const c=DMT;try{await db.runTransaction(async tx=>{const r=dmRef(c),s=await tx.get(r),d=s.data();if(!d||d.state!=='wait'||!d.players[U.uid])throw new Error('لا يمكن الاسترجاع الآن');
+ const k=d.players[U.uid].cards.length*c,P={...d.players};delete P[U.uid];tx.update(uRef(U.uid),{coins:FV.increment(k)});tx.set(r,{...d,players:P,pot:(d.pot||0)-k,startAt:Object.keys(P).length?d.startAt:0})});toast('تم استرجاع كوينزاتك')}catch(e){toast(e.message)}}
+function dmDraw(){const g=$('#gm');if(!g||!g.dataset.dm)return;const d=DMD||{state:'wait',players:{},pot:0,drawn:[]},P=d.players||{},my=P[U.uid],dr=d.drawn||[],n=Date.now(),sec=t=>Math.max(0,Math.ceil((t-n)/1000));
+ const st=d.state==='play'?`🔴 مباشر · الرقم التالي بعد ${sec(d.nextAt)} ث`:d.state==='done'?`🏆 ${esc((d.winners||[]).join(' + '))} ربح ${dmN(d.prize)} كوينز · جولة جديدة بعد قليل`:d.startAt?`⏳ تبدأ بعد ${sec(d.startAt)} ث (يلزم ${DM_MIN} لاعبين)`:'كن أول من يشتري كرتاً';
+ g.innerHTML=`<button class="btn sm" onclick="dmStart()">⬅ المستويات</button><div class="mu" style="text-align:center">كرت ${dmN(DMT)} · اللاعبون ${Object.keys(P).length} · 💰 ${dmN(d.pot)} · رصيدك ${dmN(me.coins)}</div><div class="dmn">${dr.length?dr[dr.length-1]:'–'}</div><div class="mu" style="text-align:center">${st}</div>
+ <div class="dmb">${Array.from({length:90},(_,i)=>`<i class="${dr.includes(i+1)?'on':''}">${i+1}</i>`).join('')}</div>${my?my.cards.map(c=>`<div class="dmc">${c.map(v=>`<i class="${dr.includes(v)?'on':''}">${v}</i>`).join('')}</div>`).join(''):''}
+ ${d.state==='wait'?`<button class="btn" onclick="dmBuy()">🎟️ اشترِ كرت (${dmN(DMT)})</button>${my?'<button class="btn sm" onclick="dmOut()">استرجاع كروتي</button>':''}`:''}`}
+
 /* إكس أو */
 let XO=null;const XL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const xoWin=(b,p)=>XL.some(l=>l.every(i=>b[i]===p));
