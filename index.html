@@ -662,12 +662,18 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .pkovr{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:16px}
 .pkovr b{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 .pkovc small{display:block;margin-top:14px;opacity:.7;font-size:12.5px}
+
+.xg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto;width:100%}
+.xg button{aspect-ratio:1;font-size:38px;background:#fff;border:1px solid rgba(123,63,228,.3);border-radius:16px;display:grid;place-items:center}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;width:100%}
+.mg button{aspect-ratio:1;font-size:30px;background:#fff;border:1px solid rgba(123,63,228,.3);border-radius:14px;display:grid;place-items:center}
+.mg button.ok{background:#e4f7ee;border-color:var(--ok)}
 </style>
 </head>
 <body>
 <div class="stars"></div>
 <main>
- <section id="home" class="scr on"><div class="hd"><h1><span class="cw">👑</span> دردشة صوتية</h1><span class="crest">VIP</span></div><div class="subs" data-k="home"></div><div class="list" id="list-home"></div></section>
+ <section id="home" class="scr on"><div class="hd"><h1><span class="cw">👑</span> دردشة صوتية</h1><div style="display:flex;gap:8px;align-items:center"><button class="btn sm" onclick="gamesUI()">🎮 الألعاب</button><span class="crest">VIP</span></div></div><div class="subs" data-k="home"></div><div class="list" id="list-home"></div></section>
  <section id="mom" class="scr"><div class="hd"><h1>اللحظات</h1></div><div class="subs" data-k="mom"></div><div class="list" id="list-mom"></div></section>
  <section id="room" class="scr"><div class="hd"><h1>الغرفة</h1><button class="btn sm" id="newroom" onclick="newRoom()">＋ إنشاء غرفة</button></div><div class="list" id="list-room"></div></section>
  <section id="msg" class="scr"><div class="hd"><h1>الرسائل</h1></div><div class="subs" data-k="msg"></div><div class="list" id="list-msg"></div></section>
@@ -1424,7 +1430,7 @@ async function chatPost(v,extra){
 async function cSend(){const v=$('#cin').value.trim();if(!v||!CC)return;if(me.muted)return toast('أنت مكتوم من الإدارة');$('#cin').value='';try{await chatPost(v)}catch(e){toast(authErr(e.code))}}
 
 /* ===== أنا ===== */
-const TOOLS=[['💎','الماسات'],['👀','الزوار'],['🎯','المهام'],['👨‍👩‍👧','العائلة'],['✅','مركز التحقق'],['🏢','وكالتي'],['🎒','حقيبة الظهر'],['📈','المستوى'],['🎁','دعوة الأصدقاء'],['🎧','خدمة العملاء']];
+const TOOLS=[['💎','الماسات'],['👀','الزوار'],['🎯','المهام'],['👨‍👩‍👧','العائلة'],['✅','مركز التحقق'],['🏢','وكالتي'],['🎒','حقيبة الظهر'],['📈','المستوى'],['🎁','دعوة الأصدقاء'],['🎧','خدمة العملاء'],['🎮','الألعاب']];
 $('#tools').innerHTML=TOOLS.map(([i,l],k)=>`<button onclick="tool(${k})"><i>${i}</i>${l}</button>`).join('');
 function setBal(){[['mycoin',me.coins||0],['mydia',me.diamonds||0]].forEach(([i,v])=>{const e=$('#'+i);if(e.textContent!=v){e.textContent=v;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}})}
 function drawMe(){
@@ -1455,7 +1461,57 @@ function tool(k){
  if(k===6)return bagUI();
  if(k===7)psheet(`<h3>📈 المستوى ${L}</h3><div class="bar"><i style="width:${pr}%"></i></div><p>${pr} / 100 خبرة للمستوى ${L+1}. أنجز المهام لترتفع.</p><div class="sec2">🎖️ مكافآت المستويات</div><p>عند الوصول للمستوى تحصل مباشرة على إطار صورة وميدالية، وتتحكم بإظهارهما وإخفائهما من الحقيبة.</p><div class="frg">${LVS.map((t,i)=>{const ok=L>=t;return `<div class="frc ${ok?'own':''}" style="${ok?'':'opacity:.6'}"><div class="bgp"><span class="rb rb-lv${t}"></span></div><b>المستوى ${t}</b><small>${ok?'مفتوحة ✔':'🔒 باقي '+((t-L)*100-((me.xp||0)%100))+' خبرة'}</small></div>`}).join('')}</div><button class="btn" onclick="BAGT='af';tool(6)">🎒 افتح الحقيبة</button>${back}`);
  if(k===8){const link=location.href.split('?')[0].split('#')[0]+'?ref='+me.id;psheet(`<h3>🎁 دعوة الأصدقاء</h3><input type="text" id="lk" value="${esc(link)}" readonly dir="ltr"><button class="btn" onclick="invite()">مشاركة الرابط</button>${back}`)}
+ if(k===10)return gamesUI();
  if(k===9)psheet(`<h3>🎧 خدمة العملاء</h3><p>اكتب مشكلتك وسنرد عليك.</p><textarea id="sp" rows="4" placeholder="كيف نساعدك؟"></textarea><button class="btn" onclick="support($('#sp').value.trim())">إرسال</button>${back}`);
+}
+
+/* ===== الألعاب ===== */
+const GM_L=[['⭕','إكس أو','العب ضد الجهاز'],['🧠','لعبة الذاكرة','طابق البطاقات المتشابهة'],['🔢','خمّن الرقم','رقم من 1 إلى 100']];
+function gamesUI(){psheet(`<h3>🎮 الألعاب</h3>${GM_L.map(([i,t,d],k)=>`<div class="li" onclick="gameOpen(${k})" style="cursor:pointer"><span>${i} ${t}<br><span class="mu">${d}</span></span><button class="btn sm">العب</button></div>`).join('')}${back}`)}
+function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);[xoStart,memStart,gsStart][k]()}
+/* إكس أو */
+let XO=null;const XL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const xoWin=(b,p)=>XL.some(l=>l.every(i=>b[i]===p));
+function xoStart(){XO={b:Array(9).fill(''),end:false};xoDraw('دورك أنت ❌')}
+function xoDraw(m){$('#gm').innerHTML=`<div class="mu" style="text-align:center">${m}</div><div class="xg">${XO.b.map((v,i)=>`<button onclick="xoPlay(${i})">${v==='X'?'❌':v==='O'?'⭕':''}</button>`).join('')}</div><button class="btn" onclick="xoStart()">🔄 لعبة جديدة</button>`}
+function xoEnd(m){XO.end=true;xoDraw(m)}
+function xoPlay(i){
+ if(XO.end||XO.b[i])return;
+ XO.b[i]='X';
+ if(xoWin(XO.b,'X'))return xoEnd('🎉 فزت!');
+ if(XO.b.every(Boolean))return xoEnd('🤝 تعادل');
+ const f=p=>{for(const l of XL){const v=l.map(k=>XO.b[k]);if(v.filter(x=>x===p).length===2&&v.includes(''))return l[v.indexOf('')]}return -1};
+ let m=f('O');if(m<0)m=f('X');if(m<0&&!XO.b[4])m=4;
+ if(m<0){const e=XO.b.map((v,k)=>v?-1:k).filter(k=>k>=0);m=e[Math.floor(Math.random()*e.length)]}
+ XO.b[m]='O';
+ if(xoWin(XO.b,'O'))return xoEnd('😅 فاز الجهاز');
+ if(XO.b.every(Boolean))return xoEnd('🤝 تعادل');
+ xoDraw('دورك أنت ❌');
+}
+/* الذاكرة */
+let MM=null;
+function memStart(){const e=['🍎','🚀','🎧','🐱','⚽','🌙'];MM={d:[...e,...e].sort(()=>Math.random()-.5),o:[],m:[],lock:false,t:0};memDraw()}
+function memDraw(){if(!$('#gm'))return;$('#gm').innerHTML=`<div class="mu" style="text-align:center">المحاولات: ${MM.t}${MM.m.length===12?' — 🎉 أحسنت!':''}</div><div class="mg">${MM.d.map((v,i)=>`<button class="${MM.m.includes(i)?'ok':''}" onclick="memFlip(${i})">${MM.o.includes(i)||MM.m.includes(i)?v:'❓'}</button>`).join('')}</div><button class="btn" onclick="memStart()">🔄 لعبة جديدة</button>`}
+function memFlip(i){
+ if(MM.lock||MM.o.includes(i)||MM.m.includes(i))return;
+ MM.o.push(i);
+ if(MM.o.length<2)return memDraw();
+ MM.t++;const[a,b]=MM.o,g=MM;
+ if(MM.d[a]===MM.d[b]){MM.m.push(a,b);MM.o=[];return memDraw()}
+ MM.lock=true;memDraw();
+ setTimeout(()=>{if(MM!==g)return;MM.o=[];MM.lock=false;memDraw()},800);
+}
+/* خمّن الرقم */
+let GUESSG=null;
+function gsStart(){GUESSG={n:1+Math.floor(Math.random()*100),t:7,h:'خمّن رقماً من 1 إلى 100',end:false};gsDraw()}
+function gsDraw(){$('#gm').innerHTML=`<div class="mu" style="text-align:center">${GUESSG.h}<br>المحاولات المتبقية: ${GUESSG.t}</div>${GUESSG.end?'':'<input type="number" id="gn" inputmode="numeric" min="1" max="100" placeholder="اكتب رقمك"><button class="btn" onclick="gsTry()">تخمين</button>'}<button class="btn g" onclick="gsStart()">🔄 لعبة جديدة</button>`}
+function gsTry(){
+ const v=parseInt($('#gn').value);if(!(v>=1&&v<=100))return toast('اكتب رقماً من 1 إلى 100');
+ GUESSG.t--;
+ if(v===GUESSG.n){GUESSG.end=true;GUESSG.h='🎉 صحيح! الرقم هو '+GUESSG.n}
+ else if(GUESSG.t===0){GUESSG.end=true;GUESSG.h='😅 انتهت المحاولات، الرقم كان '+GUESSG.n}
+ else GUESSG.h=(v<GUESSG.n?'⬆️ الرقم أكبر من ':'⬇️ الرقم أصغر من ')+v;
+ gsDraw();
 }
 async function claim(i){if(me.done.includes(i))return;try{await upd({done:FV.arrayUnion(i),xp:FV.increment(TASKS[i][1])});toast('تم الاستلام');tool(2)}catch(e){toast(msgErr(e))}}
 async function setFam(v){if(v!==null&&!v)return toast('اكتب اسم العائلة');try{await upd({family:v||''});tool(3)}catch(e){toast(authErr(e.code))}}
