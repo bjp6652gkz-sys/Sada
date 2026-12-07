@@ -668,10 +668,23 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;width:100%}
 .mg button{aspect-ratio:1;font-size:30px;background:#fff;border:1px solid rgba(123,63,228,.3);border-radius:14px;display:grid;place-items:center}
 .mg button.ok{background:#e4f7ee;border-color:var(--ok)}
-.dmn{font-size:56px;font-weight:800;text-align:center;line-height:1.2;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dmb{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.dmb i,.dmc i{font-style:normal;font-size:11px;text-align:center;padding:3px 0;border-radius:6px;background:var(--sf2);color:var(--mu)}
-.dmc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;border-radius:14px;border:1px solid rgba(123,63,228,.3)}.dmc i{font-size:16px;padding:8px 0;font-weight:700}
-.dmb i.on,.dmc i.on{background:var(--g);color:#fff}
+.dm{display:flex;flex-direction:column;gap:12px}
+.dmt{display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:20px;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.18)}.dmt b{display:block;font-size:18px}.dmt span{font-size:12px;opacity:.85}.dmt em{font-style:normal;font-weight:800;font-size:20px}
+.dmtop{display:flex;justify-content:space-between;align-items:center}.dmpill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--sf2);color:var(--mu)}.dmpill.live{background:#ef4444;color:#fff}
+.dmstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dmstat div{background:var(--sf2);border-radius:14px;padding:10px 4px;text-align:center;font-size:11px;color:var(--mu)}.dmstat b{display:block;font-size:15px;color:inherit}
+.dmball{width:116px;height:116px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;color:#fff;background:var(--g);box-shadow:0 10px 28px rgba(123,63,228,.4),inset 0 -8px 16px rgba(0,0,0,.2)}.dmball.pop{animation:dmpop .5s}
+@keyframes dmpop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.dmlast{display:flex;gap:6px;justify-content:center}.dmlast i{font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--sf2);color:var(--mu)}
+.dmbar{height:6px;border-radius:9px;background:var(--sf2);overflow:hidden}.dmbar u{display:block;height:100%;background:var(--g);transition:width 1s linear}
+.dmmsg{text-align:center;font-size:13px;font-weight:700;color:var(--mu)}
+.dmb{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.dmb i{font-style:normal;font-size:10px;text-align:center;padding:4px 0;border-radius:6px;background:var(--sf2);color:var(--mu)}
+.dmb i.on{background:var(--g);color:#fff}.dmb i.cur{outline:2px solid #f59e0b}
+.dmc{border-radius:16px;padding:10px;border:1px solid rgba(123,63,228,.3);background:var(--sf2)}.dmc.hot{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.dmch{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;color:var(--mu)}
+.dmg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dmg i{font-style:normal;text-align:center;padding:9px 0;border-radius:10px;font-size:16px;font-weight:700;background:rgba(255,255,255,.6);color:inherit}.dmg i.on{background:var(--g);color:#fff}
+.dmpl{display:flex;flex-wrap:wrap;gap:6px}.dmpl span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--sf2);color:var(--mu)}
+.dmwin{text-align:center;padding:16px;border-radius:20px;background:linear-gradient(135deg,#f5b301,#d97706);color:#fff;font-weight:800;line-height:1.8}.dmwin div{font-size:34px}
+.dmbtns{display:flex;gap:8px}.dmbtns .btn{flex:1}
 </style>
 </head>
 <body>
@@ -1475,11 +1488,12 @@ function gamesUI(){psheet(`<h3>🎮 الألعاب</h3>${GM_L.map(([i,t,d],k)=>`
 function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);[xoStart,memStart,gsStart,dmStart][k]()}
 /* ===== الدمبلة المباشرة (كوينز) — عدّل المستويات والعمولة من هنا ===== */
 const DM_T=[[5000,'🥉 مبتدئ'],[25000,'🥈 متوسط'],[100000,'🥇 VIP']],DM_FEE=.1,DM_GAP=5000,DM_WAIT=30000,DM_MIN=2,DM_MAXC=3;
-let DMT=0,DMD=null,DMU=0,DMI=0,DMB=0;
+let DML=0,DMT=0,DMD=null,DMU=0,DMI=0,DMB=0;
 const dmRef=t=>db.collection('dumbala').doc('t'+t),dmN=v=>(+v||0).toLocaleString('en');
 function dmCard(){const p=[];for(let n=1;n<=90;n++)p.push(n);for(let i=89;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,15).sort((a,b)=>a-b)}
 function dmStop(){if(DMU)DMU();DMU=0;clearInterval(DMI);DMI=0}
-function dmStart(){dmStop();const g=$('#gm');g.dataset.dm=1;g.innerHTML=DM_T.map(([c,n])=>`<div class="li" onclick="dmJoin(${c})" style="cursor:pointer"><span>${n}<br><span class="mu">سعر الكرت ${dmN(c)} كوينز</span></span><button class="btn sm">دخول</button></div>`).join('')+`<p class="mu" style="text-align:center">أول كرت يكمل كل أرقامه يفوز ويأخذ ${(1-DM_FEE)*100}% من المجموع</p>`}
+function dmStart(){dmStop();const g=$('#gm');g.dataset.dm=1;const C=['#d9822b,#a85b1a','#9aa4b2,#64748b','#f5b301,#d97706'];
+ g.innerHTML=`<div class="dm"><div class="mu" style="text-align:center;line-height:1.8">اشترِ كرتاً وتابع الأرقام مباشرة مع اللاعبين.<br>أول كرت تكتمل أرقامه الـ15 يفوز بـ ${(1-DM_FEE)*100}% من المجموع 🏆</div>${DM_T.map(([c,n],i)=>`<div class="dmt" style="background:linear-gradient(135deg,${C[i]})" onclick="dmJoin(${c})"><div><b>${n}</b><span>سعر الكرت</span></div><em>${dmN(c)} 🪙</em></div>`).join('')}</div>`}
 function dmJoin(t){if(!hasFB)return toast('Firebase غير جاهز');dmStop();DMT=t;DMD=null;DMU=dmRef(t).onSnapshot(s=>{DMD=s.exists?s.data():null;dmDraw()},e=>toast('تأكد من قواعد Firestore لمجموعة dumbala'));DMI=setInterval(dmTick,1000);dmDraw()}
 async function dmTick(){const g=$('#gm');if(!g||!g.dataset.dm)return dmStop();dmDraw();const d=DMD;if(!d||DMB)return;const n=Date.now();
  if((d.state==='wait'&&d.startAt&&n>=d.startAt)||(d.state==='play'&&n>=d.nextAt)||(d.state==='done'&&n>=d.doneAt+12000)){DMB=1;try{await db.runTransaction(dmStep)}catch(e){}DMB=0}}
@@ -1496,11 +1510,17 @@ async function dmBuy(){const c=DMT;try{await db.runTransaction(async tx=>{const 
  tx.set(r,{tier:c,state:'wait',players:{...d.players,[U.uid]:mine},pot:(d.pot||0)+c,startAt:d.startAt||Date.now()+DM_WAIT,drawn:[],round:d.round||0})})}catch(e){toast(e.message)}}
 async function dmOut(){const c=DMT;try{await db.runTransaction(async tx=>{const r=dmRef(c),s=await tx.get(r),d=s.data();if(!d||d.state!=='wait'||!d.players[U.uid])throw new Error('لا يمكن الاسترجاع الآن');
  const k=d.players[U.uid].cards.length*c,P={...d.players};delete P[U.uid];tx.update(uRef(U.uid),{coins:FV.increment(k)});tx.set(r,{...d,players:P,pot:(d.pot||0)-k,startAt:Object.keys(P).length?d.startAt:0})});toast('تم استرجاع كوينزاتك')}catch(e){toast(e.message)}}
-function dmDraw(){const g=$('#gm');if(!g||!g.dataset.dm)return;const d=DMD||{state:'wait',players:{},pot:0,drawn:[]},P=d.players||{},my=P[U.uid],dr=d.drawn||[],n=Date.now(),sec=t=>Math.max(0,Math.ceil((t-n)/1000));
- const st=d.state==='play'?`🔴 مباشر · الرقم التالي بعد ${sec(d.nextAt)} ث`:d.state==='done'?`🏆 ${esc((d.winners||[]).join(' + '))} ربح ${dmN(d.prize)} كوينز · جولة جديدة بعد قليل`:d.startAt?`⏳ تبدأ بعد ${sec(d.startAt)} ث (يلزم ${DM_MIN} لاعبين)`:'كن أول من يشتري كرتاً';
- g.innerHTML=`<button class="btn sm" onclick="dmStart()">⬅ المستويات</button><div class="mu" style="text-align:center">كرت ${dmN(DMT)} · اللاعبون ${Object.keys(P).length} · 💰 ${dmN(d.pot)} · رصيدك ${dmN(me.coins)}</div><div class="dmn">${dr.length?dr[dr.length-1]:'–'}</div><div class="mu" style="text-align:center">${st}</div>
- <div class="dmb">${Array.from({length:90},(_,i)=>`<i class="${dr.includes(i+1)?'on':''}">${i+1}</i>`).join('')}</div>${my?my.cards.map(c=>`<div class="dmc">${c.n.map(v=>`<i class="${dr.includes(v)?'on':''}">${v}</i>`).join('')}</div>`).join(''):''}
- ${d.state==='wait'?`<button class="btn" onclick="dmBuy()">🎟️ اشترِ كرت (${dmN(DMT)})</button>${my?'<button class="btn sm" onclick="dmOut()">استرجاع كروتي</button>':''}`:''}`}
+function dmDraw(){const g=$('#gm');if(!g||!g.dataset.dm)return;const d=DMD||{state:'wait',players:{},pot:0,drawn:[]},P=d.players||{},ids=Object.keys(P),my=P[U.uid],dr=d.drawn||[],n=Date.now(),sec=t=>Math.max(0,Math.ceil((t-n)/1000)),last=dr[dr.length-1],pop=dr.length!==DML;DML=dr.length;
+ const live=d.state==='play',done=d.state==='done',wait=!live&&!done,left=live?sec(d.nextAt):d.startAt?sec(d.startAt):0,tot=(live?DM_GAP:DM_WAIT)/1000,pct=done||!left&&!live&&!d.startAt?0:Math.min(100,(1-left/tot)*100),prize=Math.floor((d.pot||0)*(1-DM_FEE)),won=(d.winIds||[]).includes(U.uid);
+ const msg=live?`الرقم التالي بعد ${left} ث`:d.startAt?`تبدأ الجولة بعد ${left} ث${ids.length<DM_MIN?' · يلزم لاعبان على الأقل':''}`:'اشترِ كرتاً لتبدأ الجولة';
+ g.innerHTML=`<div class="dm"><div class="dmtop"><button class="btn sm" onclick="dmStart()">⬅ المستويات</button>${live?'<span class="dmpill live">● مباشر</span>':done?'<span class="dmpill">🏁 انتهت</span>':'<span class="dmpill">⏳ انتظار</span>'}</div>
+ <div class="dmstat"><div><b>${dmN(prize)}</b>الجائزة 🏆</div><div><b>${ids.length}</b>اللاعبون 👥</div><div><b>${dmN(me.coins)}</b>رصيدك 🪙</div></div>
+ ${done?`<div class="dmwin"><div>${won?'🎉':'🏆'}</div>${won?'مبروك! ربحت ':esc((d.winners||[]).join(' + '))+' ربح '}${dmN(d.prize)} كوينز<br><span style="font-size:12px;font-weight:600">جولة جديدة بعد قليل</span></div>`:`<div class="dmball ${pop&&last?'pop':''}">${last||'؟'}</div><div class="dmlast">${dr.slice(-6,-1).reverse().map(v=>`<i>${v}</i>`).join('')}</div>`}
+ <div class="dmbar"><u style="width:${pct}%"></u></div><div class="dmmsg">${done?'':msg}</div>
+ <div class="dmb">${Array.from({length:90},(_,i)=>`<i class="${dr.includes(i+1)?'on':''}${i+1===last?' cur':''}">${i+1}</i>`).join('')}</div>
+ ${my?my.cards.map((c,i)=>{const m=c.n.filter(v=>dr.includes(v)).length;return `<div class="dmc ${m>=13?'hot':''}"><div class="dmch"><span>🎟️ كرت ${i+1}</span><span>${m}/15${m>=13?' 🔥':''}</span></div><div class="dmg">${c.n.map(v=>`<i class="${dr.includes(v)?'on':''}">${v}</i>`).join('')}</div></div>`}).join(''):''}
+ ${ids.length?`<div class="dmpl">${ids.map(u=>`<span>👤 ${esc(P[u].name||'لاعب')} ×${P[u].cards.length}</span>`).join('')}</div>`:''}
+ ${wait?`<div class="dmbtns"><button class="btn" onclick="dmBuy()">🎟️ اشترِ كرت · ${dmN(DMT)}</button>${my?'<button class="btn sm" onclick="dmOut()">استرجاع</button>':''}</div>`:''}</div>`}
 
 /* إكس أو */
 let XO=null;const XL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
