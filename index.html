@@ -668,7 +668,7 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:0 auto;width:100%}
 .mg button{aspect-ratio:1;font-size:30px;background:#fff;border:1px solid rgba(123,63,228,.3);border-radius:14px;display:grid;place-items:center}
 .mg button.ok{background:#e4f7ee;border-color:var(--ok)}
-.dm{display:flex;flex-direction:column;gap:12px}
+.dmx{display:flex;flex-direction:column;gap:12px}
 .dmt{display:flex;justify-content:space-between;align-items:center;padding:18px;border-radius:20px;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.18)}.dmt b{display:block;font-size:18px}.dmt span{font-size:12px;opacity:.85}.dmt em{font-style:normal;font-weight:800;font-size:20px}
 .dmtop{display:flex;justify-content:space-between;align-items:center}.dmpill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--sf2);color:var(--mu)}.dmpill.live{background:#ef4444;color:#fff}
 .dmstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dmstat div{background:var(--sf2);border-radius:14px;padding:10px 4px;text-align:center;font-size:11px;color:var(--mu)}.dmstat b{display:block;font-size:15px;color:inherit}
@@ -1493,7 +1493,7 @@ const dmRef=t=>db.collection('dumbala').doc('t'+t),dmN=v=>(+v||0).toLocaleString
 function dmCard(){const p=[];for(let n=1;n<=90;n++)p.push(n);for(let i=89;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,15).sort((a,b)=>a-b)}
 function dmStop(){if(DMU)DMU();DMU=0;clearInterval(DMI);DMI=0}
 function dmStart(){dmStop();DMS='';const g=$('#gm');g.dataset.dm=1;const C=['#d9822b,#a85b1a','#9aa4b2,#64748b','#f5b301,#d97706'];
- g.innerHTML=`<div class="dm"><div class="mu" style="text-align:center;line-height:1.8">اشترِ كرتاً وتابع الأرقام مباشرة مع اللاعبين.<br>أول كرت تكتمل أرقامه الـ15 يفوز بـ ${(1-DM_FEE)*100}% من المجموع 🏆</div>${DM_T.map(([c,n],i)=>`<div class="dmt" style="background:linear-gradient(135deg,${C[i]})" onclick="dmJoin(${c})"><div><b>${n}</b><span>سعر الكرت</span></div><em>${dmN(c)} 🪙</em></div>`).join('')}</div>`}
+ g.innerHTML=`<div class="dmx"><div class="mu" style="text-align:center;line-height:1.8">اشترِ كرتاً وتابع الأرقام مباشرة مع اللاعبين.<br>أول كرت تكتمل أرقامه الـ15 يفوز بـ ${(1-DM_FEE)*100}% من المجموع 🏆</div>${DM_T.map(([c,n],i)=>`<div class="dmt" style="background:linear-gradient(135deg,${C[i]})" onclick="dmJoin(${c})"><div><b>${n}</b><span>سعر الكرت</span></div><em>${dmN(c)} 🪙</em></div>`).join('')}</div>`}
 function dmJoin(t){if(!hasFB)return toast('Firebase غير جاهز');dmStop();DMS='';DMT=t;DMD=null;DMU=dmRef(t).onSnapshot(s=>{DMD=s.exists?s.data():null;dmDraw()},e=>toast('تأكد من قواعد Firestore لمجموعة dumbala'));DMI=setInterval(dmTick,1000);dmDraw()}
 async function dmTick(){const g=$('#gm');if(!g||!g.dataset.dm)return dmStop();dmDraw();const d=DMD;if(!d||DMB)return;const n=Date.now();
  if((d.state==='wait'&&d.startAt&&n>=d.startAt)||(d.state==='play'&&n>=d.nextAt)||(d.state==='done'&&n>=d.doneAt+12000)){DMB=1;try{await db.runTransaction(dmStep)}catch(e){}DMB=0}}
@@ -1513,7 +1513,7 @@ async function dmOut(){const c=DMT;try{await db.runTransaction(async tx=>{const 
 function dmDraw(){const g=$('#gm');if(!g||!g.dataset.dm)return;const d=DMD||{state:'wait',players:{},pot:0,drawn:[]},P=d.players||{},ids=Object.keys(P),my=P[U.uid],dr=d.drawn||[],n=Date.now(),sec=t=>Math.max(0,Math.ceil((t-n)/1000)),last=dr[dr.length-1],pop=dr.length!==DML;DML=dr.length;
  const live=d.state==='play',done=d.state==='done',wait=!live&&!done,left=live?sec(d.nextAt):d.startAt?sec(d.startAt):0,tot=(live?DM_GAP:DM_WAIT)/1000,pct=done||!left&&!live&&!d.startAt?0:Math.min(100,(1-left/tot)*100),prize=Math.floor((d.pot||0)*(1-DM_FEE)),won=(d.winIds||[]).includes(U.uid);
  const msg=live?`الرقم التالي بعد ${left} ث`:d.startAt?`تبدأ الجولة بعد ${left} ث${ids.length<DM_MIN?' · يلزم لاعبان على الأقل':''}`:'اشترِ كرتاً لتبدأ الجولة';
- const h=`<div class="dm"><div class="dmtop"><button class="btn sm" onclick="dmStart()">⬅ المستويات</button>${live?'<span class="dmpill live">● مباشر</span>':done?'<span class="dmpill">🏁 انتهت</span>':'<span class="dmpill">⏳ انتظار</span>'}</div>
+ const h=`<div class="dmx"><div class="dmtop"><button class="btn sm" onclick="dmStart()">⬅ المستويات</button>${live?'<span class="dmpill live">● مباشر</span>':done?'<span class="dmpill">🏁 انتهت</span>':'<span class="dmpill">⏳ انتظار</span>'}</div>
  <div class="dmstat"><div><b>${dmN(prize)}</b>الجائزة 🏆</div><div><b>${ids.length}</b>اللاعبون 👥</div><div><b>${dmN(me.coins)}</b>رصيدك 🪙</div></div>
  ${done?`<div class="dmwin"><div>${won?'🎉':'🏆'}</div>${won?'مبروك! ربحت ':esc((d.winners||[]).join(' + '))+' ربح '}${dmN(d.prize)} كوينز<br><span style="font-size:12px;font-weight:600">جولة جديدة بعد قليل</span></div>`:`<div class="dmball ${pop&&last?'pop':''}">${last||'؟'}</div><div class="dmlast">${dr.slice(-6,-1).reverse().map(v=>`<i>${v}</i>`).join('')}</div>`}
  <div class="dmbar"><u id="dmu"></u></div><div class="dmmsg" id="dmm"></div>
