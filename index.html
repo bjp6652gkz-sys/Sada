@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>دردشة صوتية | VIP</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000002">
+<meta name="apple-mobile-web-app-title" content="دردشة صوتية">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f0ff;--sf:#ffffff;--sf2:#ece3ff;--wine:#7a3fd8;--tx:#2b1560;--mu:#7d6fa8;--ok:#2fa97a;--rd:#d63a5a;
@@ -773,7 +778,7 @@ const fnErr=e=>(e&&e.message&&e.message!=='internal')?e.message:'حدث خطأ،
 
 let U=null,PENDING='',making=false,deleting=false,streams=false,unsubs=[],hb=null;
 let me={name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''};
-let ALLU=null,allLoading=0,NEAR=[],nearOn=0,USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],CFG={},FAMS=[],AGS=[];
+let ALLU=null,allLoading=0,NEAR=[],nearOn=0,USERS=[],ROOMSL=[],POSTS=[],CHATS=[],FOLLOWERS=[],TOPS=[],WDS=[],CFG={},FAMS=[],AGS=[];
 const BLANK=()=>({name:'',id:'',av:'',coins:0,diamonds:0,xp:0,done:[],log:[],ver:{},favs:[],following:[],phone:'',family:''});
 const lvOf=u=>Math.min(45,1+Math.floor((u.xp||0)/100));
 const lvl=()=>lvOf(me);
@@ -813,7 +818,7 @@ async function makeProfile(u,x){
 function onAuth(u){
  unsubs.forEach(f=>f());unsubs=[];nearOn=0;NEAR=[];ALLU=null;clearInterval(hb);streams=false;U=u;
  $('#ban').classList.remove('on');
- if(!u){NEAR=[];nearOn=0;USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];CFG={};FAMS=[];AGS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
+ if(!u){NEAR=[];nearOn=0;USERS=[];ROOMSL=[];POSTS=[];CHATS=[];FOLLOWERS=[];TOPS=[];WDS=[];CFG={};FAMS=[];AGS=[];me=BLANK();$('#ap').value='';$('#lock').classList.add('on');return}
  unsubs.push(db.collection('users').doc(u.uid).onSnapshot(async d=>{
   if(!d.exists){
    if(!making&&!deleting){making=true;try{const em=u.email||'',ph=em.endsWith('@phone.sada.app');await makeProfile(u,PENDING||{name:'مستخدم',phone:ph?'+'+em.split('@')[0]:'',email:ph?'':em})}catch(e){toast(authErr(e.code))}making=false}
@@ -838,6 +843,7 @@ function startStreams(){
  },bad));
  unsubs.push(Q('users').where('following','array-contains',U.uid).onSnapshot(s=>{FOLLOWERS=s.docs.map(d=>d.id);drawMe()},bad));
  unsubs.push(Q('topups').where('uid','==',U.uid).onSnapshot(s=>{TOPS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
+  unsubs.push(Q('withdrawals').where('uid','==',U.uid).onSnapshot(s=>{WDS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
  unsubs.push(Q('config').doc('app').onSnapshot(d=>{CFG=d.exists?d.data():{};announce();popAd()},()=>{}));
  unsubs.push(Q('invites').where('to','==',U.uid).onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;const d=c.doc.data();if(Date.now()-d.at>300000)return c.doc.ref.delete().catch(()=>{});showRoomInv(c.doc.id,d)}),()=>{}));
   unsubs.push(Q('agencies').limit(100).onSnapshot(s=>{AGS=s.docs.map(d=>({...d.data(),aid:d.id}))},()=>{}));
@@ -1822,11 +1828,12 @@ let RET=()=>{},GOPTS=[],GSET=new Set(),GTI=0,GCTX='room',GCAT='hot',GSEL=-1,GQ=1
 function wallet(){
  psheet(`<h3>المحفظة</h3>
  <div class="bal"><div><b>${me.coins||0}</b><span><i class="cn"></i> كوينز</span></div><div><b>${me.diamonds||0}</b><span><i class="dm"></i> ألماس</span></div></div>
- <button class="btn" onclick="rechargeUI()"><i class="cn"></i> شحن كوينز</button>
+ <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="rechargeUI()">📥 إيداع (شحن كوينز)</button><button class="btn g" style="flex:1" onclick="withdrawUI()">📤 سحب</button></div>
  <p>الهدايا التي تستلمها تتحول إلى ألماس، وتُفك الماسات إلى كوينز (كل 10 ماسات = ${Math.floor(10*COIN_PER_DIAMOND)} كوينز).</p>
  <input type="tel" id="ex" inputmode="numeric" placeholder="عدد الماسات المراد فكها">
  <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="exchange()">فك الماسات</button><button class="btn g" onclick="exchange(1)">فك الكل</button></div>
  ${TOPS.slice().sort((a,b)=>b.at-a.at).slice(0,3).map(t=>`<div class="li"><span class="mu">طلب شحن ${t.coins} · ${({pending:'قيد المراجعة',done:'تمت الموافقة',rejected:'مرفوض'})[t.status]||''}</span></div>`).join('')}
+ ${WDS.slice().sort((a,b)=>b.at-a.at).slice(0,3).map(t=>`<div class="li"><span class="mu">طلب سحب ${(+t.dia||0).toLocaleString('en')} ألماس · ${(+t.usd||0).toFixed(2)}$ · ${WDST[t.status]||''}</span></div>`).join('')}
  ${(me.log||[]).slice(0,5).map(l=>`<div class="li"><span class="mu">${esc(l)}</span></div>`).join('')}${back}`);
 }
 function rechargeUI(r){
@@ -1859,6 +1866,44 @@ async function topupSend(i,k){
  const note=$('#tn').value.trim();if(!note)return toast('اكتب رقم العملية');
  if(TOPS.filter(t=>t.status==='pending').length>=3)return toast('لديك طلبات معلقة كثيرة، انتظر المراجعة');
  try{await db.collection('topups').add({uid:U.uid,name:me.name,id:me.id,coins:PACKS[i][0],price:PACKS[i][1],method:k||'',note,status:'pending',at:Date.now()});closeSheet();toast('أُرسل الطلب، سيُضاف الرصيد بعد المراجعة')}catch(e){toast(authErr(e.code))}
+}
+/* ===== السحب المحلي: طلب سحب الألماس عبر زين كاش / فاست باي / ... وتراجعه الإدارة ===== */
+const wdCfg=()=>{const w=CFG.wd||{};return{min:+w.min>0?+w.min:10000,per:+w.per>0?+w.per:200}};
+const WDST={pending:'قيد المراجعة',done:'تم التحويل ✅',rejected:'مرفوض (أُعيد الألماس)'};
+let WDM='';
+function wdPick(k){WDM=k;document.querySelectorAll('.wdm button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+function wdEst(){const c=wdCfg(),n=parseInt($('#wn').value,10)||0,e=$('#west');if(e)e.textContent=n>=c.min?'المبلغ المستلم: '+(n/c.per).toFixed(2)+'$':'المبلغ المستلم: —'}
+function withdrawUI(){
+ RET=wallet;WDM='';const c=wdCfg(),d=+me.diamonds||0;
+ sheet(`<h3>📤 سحب الأرباح</h3>
+ <div class="li"><b class="gold-t" style="font-size:20px"><i class="dm"></i> ${d.toLocaleString('en')}</b><span>رصيدك من الألماس</span></div>
+ <p>الحد الأدنى ${c.min.toLocaleString('en')} ألماس · كل ${c.per.toLocaleString('en')} ألماسة = 1$</p>
+ <div class="mgl">طريقة الاستلام</div>
+ <div class="pk wdm">${PM.map(([k,l,ic])=>`<button data-k="${k}" onclick="wdPick('${k}')">${ic} ${l}</button>`).join('')}</div>
+ <input type="text" id="wa" dir="ltr" placeholder="رقم الحساب / المحفظة / الهاتف">
+ <input type="text" id="wh" placeholder="اسم صاحب الحساب">
+ <input type="tel" id="wn" inputmode="numeric" placeholder="عدد الألماس المراد سحبه" oninput="wdEst()">
+ <div class="li"><span id="west" class="mu">المبلغ المستلم: —</span></div>
+ <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="withdrawSend()">إرسال طلب السحب</button><button class="btn g" onclick="$('#wn').value=${d};wdEst()">الكل</button></div>
+ <button class="btn g" onclick="RET()">رجوع</button>`);
+}
+async function withdrawSend(){
+ const c=wdCfg(),n=parseInt($('#wn').value,10),acct=$('#wa').value.trim(),holder=$('#wh').value.trim();
+ if(!WDM)return toast('اختر طريقة الاستلام');
+ if(acct.length<5)return toast('اكتب رقم الحساب أو المحفظة');
+ if(!holder)return toast('اكتب اسم صاحب الحساب');
+ if(!(n>=c.min))return toast('الحد الأدنى للسحب '+c.min.toLocaleString('en')+' ألماس');
+ if(n>(+me.diamonds||0))return toast('رصيد الألماس غير كافٍ');
+ if(WDS.filter(t=>t.status==='pending').length>=2)return toast('لديك طلبات سحب معلقة، انتظر المراجعة');
+ const usd=+(n/c.per).toFixed(2);
+ try{
+  await db.runTransaction(async tx=>{
+   const a=await tx.get(uRef(U.uid));if((a.data().diamonds||0)<n)throw new Error('رصيد الألماس غير كافٍ');
+   tx.update(uRef(U.uid),{diamonds:FV.increment(-n)});
+   tx.set(db.collection('withdrawals').doc(),{uid:U.uid,name:me.name,id:me.id,dia:n,usd,method:WDM,acct,holder,status:'pending',at:Date.now()});
+  });
+  toast('أُرسل طلب السحب، سيُحوَّل المبلغ بعد المراجعة');wallet();
+ }catch(e){toast(msgErr(e))}
 }
 async function exchange(all){
  const d=all?(me.diamonds||0):parseInt($('#ex').value,10);
@@ -2307,13 +2352,13 @@ function announce(){
  try{localStorage.setItem('sada_ann',String(CFG.at))}catch(e){}
  sheet(`<h3>📢 إعلان من الإدارة</h3><p style="color:var(--tx);font-size:16px">${esc(a)}</p>${back}`);
 }
-let APAY=[],AU=[],ATOP=[],ASUP=[],ALOG=[],adUn=[],adTab='users',adQ='';
-const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['pay','الرواتب'],['rooms','الغرف'],['ag','الوكالات'],['fam','العائلات'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
+let APAY=[],AU=[],ATOP=[],AWD=[],ASUP=[],ALOG=[],adUn=[],adTab='users',adQ='';
+const ADTABS=[['users','المستخدمون'],['ver','التوثيق'],['top','الشحن'],['wd','السحب'],['pay','الرواتب'],['rooms','الغرف'],['ag','الوكالات'],['fam','العائلات'],['help','الدعم'],['log','السجل'],['ann','الإعدادات']];
 /* ===== الأدوار: admin = كل شيء، mod = صلاحيات يحددها المدير ===== */
 const isStaff=()=>me.role==='admin'||me.role==='mod';
 const can=k=>me.role==='admin'||(me.role==='mod'&&!!(me.perms&&me.perms[k]));
 const PERM_L=[['ver','التوثيق'],['top','الشحن'],['mute','الكتم'],['ban','الحظر'],['rooms','حذف الغرف'],['help','الدعم'],['ag','الوكالات'],['fam','العائلات']];
-const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),pay:()=>me.role==='admin',rooms:()=>can('rooms'),help:()=>can('help'),ag:()=>can('ag'),fam:()=>can('fam'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
+const TABPERM={users:()=>can('ver')||can('mute')||can('ban'),ver:()=>can('ver'),top:()=>can('top'),wd:()=>me.role==='admin',pay:()=>me.role==='admin',rooms:()=>can('rooms'),help:()=>can('help'),ag:()=>can('ag'),fam:()=>can('fam'),log:()=>me.role==='admin',ann:()=>me.role==='admin'};
 const logA=(a,to)=>db.collection('modlog').add({by:U.uid,byName:me.name||'',a,to:to||'',at:Date.now()}).catch(()=>{});
 function openAdmin(){
  if(!isStaff())return;
@@ -2321,15 +2366,16 @@ function openAdmin(){
  const bad=e=>toast(authErr(e.code)),live=()=>{if(adTab!=='ann'&&adTab!=='fam')drawAd()};
  if(TABPERM.users()||can('ag'))adUn.push(db.collection('users').orderBy('createdAt','desc').limit(300).onSnapshot(s=>{AU=s.docs.map(d=>d.data());live()},bad));
  if(can('top'))adUn.push(db.collection('topups').where('status','==','pending').onSnapshot(s=>{ATOP=s.docs.map(d=>({...d.data(),tid:d.id})).sort((a,b)=>a.at-b.at);live()},bad));
+   if(me.role==='admin')adUn.push(db.collection('withdrawals').where('status','==','pending').onSnapshot(s=>{AWD=s.docs.map(d=>({...d.data(),tid:d.id})).sort((a,b)=>a.at-b.at);live()},bad));
  if(can('help'))adUn.push(db.collection('support').orderBy('at','desc').limit(50).onSnapshot(s=>{ASUP=s.docs.map(d=>({...d.data(),sid:d.id}));live()},bad));
  if(me.role==='admin')adUn.push(db.collection('modlog').orderBy('at','desc').limit(60).onSnapshot(s=>{ALOG=s.docs.map(d=>d.data());live()},bad));
  drawAd();
 }
 function closeAdmin(){adUn.forEach(f=>f());adUn=[];$('#ad').classList.remove('on')}
 const VER_L={phone:'الهاتف',email:'البريد',id:'الهوية'};
-const ADI={users:'👥',ver:'✅',top:'🪙',pay:'💰',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
+const ADI={users:'👥',ver:'✅',top:'🪙',wd:'📤',pay:'💰',rooms:'🎙️',ag:'🏢',fam:'👨‍👩‍👧',help:'🎧',log:'📜',ann:'⚙️'};
 let MGO={info:1,act:1};
-const adBadge=k=>k==='top'?ATOP.length:k==='pay'?APY().length:k==='help'?ASU().length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
+const adBadge=k=>k==='top'?ATOP.length:k==='wd'?AWD.length:k==='pay'?APY().length:k==='help'?ASU().length:k==='ver'?AU.filter(u=>Object.values(u.ver||{}).includes(1)).length:k==='ag'?AU.filter(u=>u.agReq).length:0;
 const adHead=(i,t,s)=>`<div class="adh"><span class="adi">${i}</span><div><b>${t}</b>${s?`<small>${s}</small>`:''}</div></div>`;
 function drawAd(){
  const TB=ADTABS.filter(([k])=>TABPERM[k]());if(TB.length&&!TB.some(x=>x[0]===adTab))adTab=TB[0][0];
@@ -2346,6 +2392,7 @@ function drawAd(){
   const l=AU.filter(u=>Object.values(u.ver||{}).includes(1)).filter(hit);
   L.innerHTML=adHead('✅','طلبات التوثيق',`${l.length} طلب بانتظار المراجعة`)+(l.length?l.map(u=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center">${avU(u)}<div class="t"><b>${nm(u)}</b><span>ID ${esc(u.id)}</span><div class="pl">${Object.keys(u.ver).filter(k=>u.ver[k]===1).map(k=>`<em>${VER_L[k]||k}</em>`).join('')}</div></div></div><div class="acb"><button class="btn sm" onclick="adVer('${u.uid}',true)">✔ قبول</button><button class="btn g sm" onclick="adVer('${u.uid}',false)">رفض</button></div></div>`).join(''):empty('✅','لا طلبات توثيق'));
  }
+ if(adTab==='wd')L.innerHTML=adHead('📤','طلبات السحب',`${AWD.length} طلب معلّق`)+(AWD.length?AWD.map(t=>{const m=PM.find(x=>x[0]===t.method)||['',t.method||'','💳'];return `<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div class="amt"><i class="dm"></i> ${(+t.dia||0).toLocaleString('en')}<small>${(+t.usd||0).toFixed(2)}$</small></div><div class="bub">${m[2]} ${esc(m[1])}<br>الحساب: <b dir="ltr">${esc(t.acct)}</b><br>الاسم: ${esc(t.holder)}</div><div class="acb"><button class="btn sm" onclick="adWd('${t.tid}',true)">✔ تم التحويل</button><button class="btn r sm" onclick="adWd('${t.tid}',false)">رفض وإرجاع الألماس</button></div></div>`}).join(''):empty('📤','لا طلبات سحب معلقة'));
  if(adTab==='top')L.innerHTML=adHead('🪙','طلبات الشحن',`${ATOP.length} طلب معلّق`)+(ATOP.length?ATOP.map(t=>`<div class="ac col"><div class="top"><b>${esc(t.name)}</b><span class="mu">ID ${esc(t.id)}</span></div><div class="amt"><i class="cn"></i> ${(+t.coins||0).toLocaleString('en')}<small>${esc(t.price)}</small></div><div class="bub">العملية: ${esc(t.note)}</div><div class="acb"><button class="btn sm" onclick="adTop('${t.tid}',true)">✔ موافقة وإضافة</button><button class="btn r sm" onclick="adTop('${t.tid}',false)">رفض</button></div></div>`).join(''):empty('🪙','لا طلبات شحن معلقة'));
  if(adTab==='rooms')L.innerHTML=adHead('🎙️','الغرف',`${ROOMSL.length} غرفة`)+(me.role==='admin'?`<div class="ac col"><b>👑 VIP لكل الغرف مرة واحدة</b><div class="pk">${DURS.map(([d,l])=>`<button class="${d===GDUR?'on':''}" onclick="GDUR=${d};drawAd()">${l}</button>`).join('')}</div><div class="acb"><button class="btn sm" onclick="adRoomsAll(1)">👑 تفعيل للكل (${durL(GDUR)})</button><button class="btn g sm" onclick="adRoomsAll(0)">إلغاء VIP عن الكل</button></div></div>`:'')+(ROOMSL.length?ROOMSL.map(r=>`<div class="ac col"><div style="display:flex;gap:12px;align-items:center"><div class="av">${esc((r.name||'?')[0])}</div><div class="t"><b>${esc(r.name)}</b><span>المضيف: ${esc(r.hostName)}</span><div class="pl"><em>🎧 ${Math.max(0,r.count||0)}</em><em>⭐ ${(r.followers||[]).length}</em>${rvip(r)?`<em class="gd">VIP${r.vipUntil?' · '+Math.ceil((r.vipUntil-Date.now())/864e5)+' يوم':''}</em>`:''}</div></div></div><div class="acb">${me.role==='admin'?`<button class="btn g sm" onclick="adRoom('${r.rid}',0)">${rvip(r)?'إلغاء VIP':'👑 جعلها VIP'}</button>`:''}<button class="btn r sm" onclick="adRoom('${r.rid}',1)">🗑 حذف</button></div></div>`).join(''):empty('🎙️','لا توجد غرف'));
  if(adTab==='help')L.innerHTML=adHead('🎧','رسائل الدعم',`${ASU().length} رسالة`)+(ASU().length?ASU().map(m=>`<div class="ac col"><div class="top"><b>${esc(m.name)}</b><span class="mu">${fmtT(m.at)}</span></div><div class="bub">${esc(m.x)}</div><div class="acb"><button class="btn g sm" onclick="adHelp('${m.sid}')">✔ تمت المعالجة</button></div></div>`).join(''):empty('🎧','لا رسائل دعم'));
@@ -2355,7 +2402,8 @@ function drawAd(){
  if(adTab==='fam')L.innerHTML=adHead('👨‍👩‍👧','العائلات',`${FAMS.length} عائلة`)+`<div class="ac col"><b>➕ إنشاء عائلة جديدة</b><input type="text" id="fnn" maxlength="24" placeholder="اسم العائلة"><input type="text" id="fno" inputmode="numeric" placeholder="ID قائد العائلة (اختياري)"><button class="btn" onclick="adFamNew()">إنشاء</button></div>`+FAMS.map(f=>`<div class="ac"><div class="av">${esc((f.name||'?')[0])}</div><div class="t"><b>${esc(f.name)}</b><span>القائد: ${esc(f.ownerName||'-')}</span><div class="pl"><em>👥 ${(f.members||[]).length} عضو</em></div></div><button class="btn r sm" onclick="adFamDel('${f.fid}')">حذف</button></div>`).join('');
  if(adTab==='ann')L.innerHTML=adHead('⚙️','الإعدادات','الإعلان وطرق الدفع')+popCard()+`<div class="ac col"><b>📢 إعلان لكل المستخدمين</b><textarea id="an1" rows="3" placeholder="نص الإعلان">${esc(CFG.announce||'')}</textarea><button class="btn" onclick="adCfg('announce')">نشر الإعلان</button></div>
   <div class="ac col"><b>💳 طرق الدفع (تظهر أزراراً عند الشحن)</b>${PM.map(([k,l,ic])=>`<div class="mgl">${ic} ${l}</div><input type="text" id="pn_${k}" dir="ltr" placeholder="رقم الحساب أو المحفظة" value="${esc(((CFG.pay||{})[k]||{}).n||'')}"><input type="text" id="pl_${k}" dir="ltr" placeholder="رابط الدفع https://... (اختياري)" value="${esc(((CFG.pay||{})[k]||{}).l||'')}">`).join('')}<button class="btn" onclick="adPay()">حفظ طرق الدفع</button></div>
-  <div class="ac col"><b>📝 تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>`;
+  <div class="ac col"><b>📝 تعليمات الشحن (تظهر عند طلب الشحن)</b><textarea id="pn1" rows="3" placeholder="مثال: حوّل إلى الحساب ... ثم اكتب رقم العملية">${esc(CFG.payNote||'')}</textarea><button class="btn" onclick="adCfg('payNote')">حفظ التعليمات</button></div>
+   <div class="ac col"><b>📤 إعدادات السحب</b><div class="mgl">الحد الأدنى للسحب (ألماس)</div><input type="tel" id="wdmin" inputmode="numeric" value="${wdCfg().min}"><div class="mgl">كل كم ألماسة = 1$</div><input type="tel" id="wdper" inputmode="numeric" value="${wdCfg().per}"><button class="btn" onclick="adWdCfg()">حفظ إعدادات السحب</button></div>`;
 }
 const mgd=(k,t,body)=>`<details class="mgd" ${MGO[k]?'open':''} ontoggle="MGO['${k}']=this.open?1:0"><summary><span>${t}</span><i>⌄</i></summary><div class="in">${body}</div></details>`;
 const AUF=uid=>AU.find(x=>x.uid===uid)||(uid===U.uid?Object.assign({},me,{uid:U.uid}):null);
@@ -2571,6 +2619,25 @@ async function adTop(tid,ok){
   });
   toast(ok?'تمت الموافقة وأُضيف الرصيد':'تم الرفض');
  }catch(e){toast(msgErr(e))}
+}
+async function adWd(tid,ok){
+ if(me.role!=='admin')return toast('ليست لديك صلاحية');
+ if(!confirm(ok?'تأكيد أنك حوّلت المبلغ للمستخدم؟':'رفض الطلب وإرجاع الألماس للمستخدم؟'))return;
+ try{
+  const ref=db.collection('withdrawals').doc(tid);
+  await db.runTransaction(async tx=>{
+   const sn=await tx.get(ref);if(!sn.exists||sn.data().status!=='pending')throw new Error('الطلب تمت معالجته مسبقاً');
+   const d=sn.data();tx.update(ref,{status:ok?'done':'rejected',by:U.uid,doneAt:Date.now()});
+   if(!ok)tx.update(uRef(d.uid),{diamonds:FV.increment(d.dia)});
+  });
+  logA((ok?'withdraw done ':'withdraw rejected ')+tid,'');toast(ok?'تم تسجيل التحويل ✅':'تم الرفض وأُعيد الألماس');
+ }catch(e){toast(msgErr(e))}
+}
+async function adWdCfg(){
+ if(me.role!=='admin')return toast('ليست لديك صلاحية');
+ const min=parseInt($('#wdmin').value,10),per=parseInt($('#wdper').value,10);
+ if(!(min>0&&per>0))return toast('أدخل أرقاماً صحيحة');
+ try{await db.collection('config').doc('app').set({wd:{min,per}},{merge:true});toast('تم حفظ إعدادات السحب')}catch(e){toast(authErr(e.code))}
 }
 async function adRoom(rid,del){
  const r=ROOMSL.find(x=>x.rid===rid);if(!r)return;
