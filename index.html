@@ -690,6 +690,13 @@ details.mgd[open]>summary i{transform:rotate(180deg)}details.mgd>summary i{font-
 .dmpl{display:flex;flex-wrap:wrap;gap:6px}.dmpl span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--sf2);color:var(--mu)}
 .dmwin{text-align:center;padding:16px;border-radius:20px;background:linear-gradient(135deg,#f5b301,#d97706);color:#fff;font-weight:800;line-height:1.8}.dmwin div{font-size:34px}
 .dmbtns{display:flex;gap:8px}.dmbtns .btn{flex:1}
+.ldb{direction:ltr;position:relative;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(15,minmax(0,1fr));aspect-ratio:1;width:100%;background:#fff;border:2px solid #2b1560;border-radius:8px;overflow:hidden}
+.ldq{border:.5px solid #c9bfe4;display:grid;place-items:center;font-size:11px;color:#2b1560;min-width:0;min-height:0}
+.ldbase{display:grid;padding:16%}.ldbase i{background:#fff;border-radius:14px}
+.ldmid{background:#ece3ff;display:grid;place-items:center;font-size:24px}
+.ldt{position:absolute;width:5.4%;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #2b1560}
+.ldt.go{box-shadow:0 0 0 3px #2b1560;animation:ldp .7s infinite alternate}@keyframes ldp{to{transform:scale(1.3)}}
+.ldps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ldpl{border:2px solid;border-radius:99px;padding:3px 10px;font-size:13px}.ldpl.on{font-weight:800;background:var(--sf2)}
 </style>
 </head>
 <body>
@@ -1489,9 +1496,9 @@ function tool(k){
 }
 
 /* ===== الألعاب ===== */
-const GM_L=[['⭕','إكس أو','العب ضد الجهاز'],['🧠','لعبة الذاكرة','طابق البطاقات المتشابهة'],['🔢','خمّن الرقم','رقم من 1 إلى 100'],['🎟️','الدمبلة المباشرة','العب مع الناس بالكوينز · من 5,000']];
+const GM_L=[['⭕','إكس أو','العب ضد الجهاز'],['🧠','لعبة الذاكرة','طابق البطاقات المتشابهة'],['🔢','خمّن الرقم','رقم من 1 إلى 100'],['🎲','لودو أونلاين','العب مع أصحاب الحسابات · 2 إلى 4']];
 function gamesUI(){psheet(`<h3>🎮 الألعاب</h3>${GM_L.map(([i,t,d],k)=>`<div class="li" onclick="gameOpen(${k})" style="cursor:pointer"><span>${i} ${t}<br><span class="mu">${d}</span></span><button class="btn sm">العب</button></div>`).join('')}${back}`)}
-function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);[xoStart,memStart,gsStart,dmStart][k]()}
+function gameOpen(k){psheet(`<h3>${GM_L[k][0]} ${GM_L[k][1]}</h3><div id="gm" style="display:grid;gap:12px"></div>`,gamesUI);ldStop();[xoStart,memStart,gsStart,ldStart][k]()}
 /* ===== الدمبلة المباشرة (كوينز) — عدّل المستويات والعمولة من هنا ===== */
 const DM_T=[[5000,'🥉 مبتدئ'],[25000,'🥈 متوسط'],[100000,'🥇 VIP']],DM_FEE=.1,DM_GAP=5000,DM_WAIT=30000,DM_MIN=2,DM_MAXC=3;
 let DMS='',DML=0,DMT=0,DMD=null,DMU=0,DMI=0,DMB=0;
@@ -1528,6 +1535,100 @@ function dmDraw(){const g=$('#gm');if(!g||!g.dataset.dm)return;const d=DMD||{sta
  ${ids.length?`<div class="dmpl">${ids.map(u=>`<span>👤 ${esc(P[u].name||'لاعب')} ×${P[u].cards.length}</span>`).join('')}</div>`:''}
  ${wait?`<div class="dmbtns"><button class="btn" onclick="dmBuy()">🎟️ اشترِ كرت · ${dmN(DMT)}</button>${my?'<button class="btn sm" onclick="dmOut()">استرجاع</button>':''}</div>`:''}</div>`;
  const k=h.replace('dmball pop','dmball ');if(k!==DMS){DMS=k;g.innerHTML=h}const u=$('#dmu'),m=$('#dmm');if(u)u.style.width=pct+'%';if(m)m.textContent=done?'':msg}
+
+/* ===== لودو أونلاين (مجموعة ludo في Firestore) ===== */
+const LD_C=['#e53950','#27a567','#e9a800','#2f7de1'],LD_N=['الأحمر','الأخضر','الأصفر','الأزرق'],LD_SAFE=[0,8,13,21,26,34,39,47],LD_WAIT=30000;
+const LD_TR=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const LD_HC=[i=>[1+i,7],i=>[7,1+i],i=>[13-i,7],i=>[7,13-i]],LD_BASE=[[0,0],[9,0],[9,9],[0,9]];
+let LD=null,LDID='',LDUN=null,LDI=0,LDB=0;
+const ldRef=id=>db.collection('ludo').doc(id);
+const ldErr=e=>toast(e&&e.code==='permission-denied'?'أضف قواعد Firestore لمجموعة ludo':msgErr(e));
+const ldMe=d=>d.players.findIndex(p=>p.uid===U.uid);
+const ldCan=(p,v)=>p<0?v===6:p+v<=56;
+function ldStop(){if(LDUN)LDUN();LDUN=null;clearInterval(LDI);LDI=0;LD=null}
+function ldStart(){ldStop();if(!hasFB||!U)return toast('سجّل الدخول أولاً');let id='';try{id=localStorage.getItem('ld_'+U.uid)||''}catch(e){}id?ldWatch(id):ldLobby()}
+async function ldLobby(){
+ ldStop();LDID='';try{localStorage.removeItem('ld_'+U.uid)}catch(e){}
+ const g=$('#gm');if(!g)return;
+ g.innerHTML=`<button class="btn" onclick="ldNew()">➕ إنشاء طاولة</button><input type="text" id="ldc" inputmode="numeric" maxlength="5" placeholder="رمز الطاولة"><button class="btn g" onclick="ldJoin($('#ldc').value.trim())">دخول بالرمز</button><div class="mu">طاولات تنتظر لاعبين:</div><div id="ldl" style="display:grid;gap:8px"><span class="mu">جارٍ التحميل…</span></div><button class="btn g sm" onclick="ldLobby()">🔄 تحديث</button>`;
+ try{
+  const s=await db.collection('ludo').where('status','==','wait').limit(30).get(),el=$('#ldl');if(!el)return;
+  const L=s.docs.map(x=>({...x.data(),id:x.id})).filter(d=>d.players.length<4&&Date.now()-d.at<9e5);
+  el.innerHTML=L.length?L.map(d=>`<div class="li"><span>👤 ${esc(d.players[0].name)} · ${d.players.length}/4</span><button class="btn sm" onclick="ldJoin('${esc(d.id)}')">انضمام</button></div>`).join(''):'<span class="mu">لا توجد طاولات حالياً، أنشئ واحدة</span>';
+ }catch(e){ldErr(e)}
+}
+const ldP=c=>({uid:U.uid,name:me.name||'لاعب',c,t:[-1,-1,-1,-1]});
+async function ldNew(){
+ const id=String(10000+Math.floor(rnd()*90000));
+ try{await db.runTransaction(async tx=>{if((await tx.get(ldRef(id))).exists)throw new Error('حاول مرة أخرى');
+  tx.set(ldRef(id),{status:'wait',players:[ldP(0)],uids:[U.uid],turn:0,dice:0,six:0,at:Date.now(),msg:'',winner:''})});ldWatch(id)}catch(e){ldErr(e)}
+}
+async function ldJoin(id){
+ if(!/^\d{5}$/.test(id))return toast('الرمز من 5 أرقام');
+ try{await db.runTransaction(async tx=>{const s=await tx.get(ldRef(id)),d=s.data();if(!d)throw new Error('الطاولة غير موجودة');
+  if(ldMe(d)>=0)return;if(d.status!=='wait'||d.players.length>=4)throw new Error('الطاولة ممتلئة أو بدأت');
+  const c=[0,2,1,3].find(x=>!d.players.some(p=>p.c===x));
+  tx.update(ldRef(id),{players:[...d.players,ldP(c)].sort((a,b)=>a.c-b.c),uids:[...d.uids,U.uid],at:Date.now()})});ldWatch(id)}catch(e){ldErr(e)}
+}
+function ldWatch(id){
+ ldStop();LDID=id;try{localStorage.setItem('ld_'+U.uid,id)}catch(e){}
+ LDUN=ldRef(id).onSnapshot(s=>{const d=s.data();if(!d||ldMe(d)<0)return ldLobby();LD=d;ldDraw()},e=>{ldErr(e);ldLobby()});
+ LDI=setInterval(()=>{if(!$('#gm')||!$('#pg').classList.contains('on'))return ldStop();const b=$('#ldsk');if(b&&LD)b.style.display=Date.now()-LD.at>LD_WAIT?'':'none'},1000);
+}
+async function ldTx(fn){
+ if(LDB||!LDID)return;LDB=1;const r=ldRef(LDID);
+ try{await db.runTransaction(async tx=>{const d=(await tx.get(r)).data();if(!d||ldMe(d)<0)return;if(fn(d)===false)return;d.players.length?tx.set(r,d):tx.delete(r)})}catch(e){ldErr(e)}
+ LDB=0;
+}
+function ldNext(d){d.turn=(d.turn+1)%d.players.length;d.dice=0;d.six=0}
+const ldBegin=()=>ldTx(d=>{if(d.status!=='wait'||d.players.length<2||d.players[0].uid!==U.uid&&d.uids[0]!==U.uid)return false;d.status='play';d.turn=0;d.at=Date.now()});
+const ldRoll=()=>ldTx(d=>{
+ const p=d.players[d.turn];if(d.status!=='play'||p.uid!==U.uid||d.dice)return false;
+ const v=1+Math.floor(rnd()*6);d.at=Date.now();d.six=v===6?d.six+1:0;d.msg=p.name+' رمى '+v;
+ if(d.six===3){d.msg+=' (ثلاث ستات، ضاع الدور)';return ldNext(d)}
+ if(!p.t.some(x=>ldCan(x,v))){d.msg+=' ولا توجد حركة';return ldNext(d)}
+ d.dice=v;
+});
+const ldMove=i=>ldTx(d=>{
+ const p=d.players[d.turn],v=d.dice;if(d.status!=='play'||p.uid!==U.uid||!v||!ldCan(p.t[i],v))return false;
+ p.t[i]=p.t[i]<0?0:p.t[i]+v;d.at=Date.now();let again=v===6||p.t[i]===56;
+ if(p.t[i]<=50){const a=(p.c*13+p.t[i])%52;if(!LD_SAFE.includes(a))d.players.forEach(q=>{if(q!==p)q.t=q.t.map(x=>{if(x>=0&&x<=50&&(q.c*13+x)%52===a){again=true;d.msg=p.name+' أكل قطعة '+q.name;return -1}return x})})}
+ if(p.t.every(x=>x===56)){d.status='done';d.winner=p.name;d.dice=0}
+ else if(again)d.dice=0;else ldNext(d);
+});
+const ldSkip=()=>ldTx(d=>{if(d.status!=='play'||Date.now()-d.at<=LD_WAIT)return false;d.msg='تم تخطي دور '+d.players[d.turn].name;d.at=Date.now();ldNext(d)});
+async function ldLeave(){
+ if(LD&&LD.status==='play'&&!confirm('الانسحاب من اللعبة؟'))return;
+ await ldTx(d=>{const k=ldMe(d),cur=d.players[d.turn]&&d.players[d.turn].uid;d.players.splice(k,1);d.uids=d.uids.filter(u=>u!==U.uid);d.at=Date.now();
+  if(d.status==='play'){if(d.players.length===1){d.status='done';d.winner=d.players[0].name}
+   if(cur===U.uid){d.turn=k%Math.max(1,d.players.length);d.dice=0;d.six=0}else d.turn=Math.max(0,d.players.findIndex(p=>p.uid===cur))}});
+ ldLobby();
+}
+function ldBoard(d,mine){
+ const cell=(x,y,bg,t)=>`<div class="ldq" style="grid-area:${y+1}/${x+1};background:${bg}">${t||''}</div>`;
+ let h=LD_BASE.map(([x,y],c)=>`<div class="ldbase" style="grid-area:${y+1}/${x+1}/span 6/span 6;background:${LD_C[c]}"><i></i></div>`).join('');
+ h+=LD_TR.map(([x,y],a)=>cell(x,y,a%13===0?LD_C[a/13]:'#fff',LD_SAFE.includes(a)?'★':'')).join('');
+ LD_HC.forEach((f,c)=>{for(let i=0;i<5;i++){const[x,y]=f(i);h+=cell(x,y,LD_C[c])}});
+ h+=`<div class="ldmid" style="grid-area:7/7/span 3/span 3">🏆</div>`;
+ const at={};
+ d.players.forEach((p,k)=>p.t.forEach((v,i)=>{let x,y;const c=+p.c;
+  if(v<0){x=LD_BASE[c][0]+(i%2?3.5:1.5);y=LD_BASE[c][1]+(i>1?3.5:1.5)}
+  else if(v<=50)[x,y]=LD_TR[(c*13+v)%52];
+  else if(v<56)[x,y]=LD_HC[c](v-51);
+  else{[x,y]=[[6,7],[7,6],[8,7],[7,8]][c]}
+  const key=x+','+y,n=at[key]=(at[key]||0)+1,ok=k===mine&&d.turn===mine&&d.status==='play'&&d.dice&&ldCan(v,d.dice);
+  h+=`<button class="ldt${ok?' go':''}" style="left:${(x+.1+(n-1)*.14)/.15}%;top:${(y+.1-(n-1)*.1)/.15}%;background:${LD_C[c]};${ok?'z-index:5':'pointer-events:none'}" ${ok?`onclick="ldMove(${i})"`:''} aria-label="قطعة ${i+1}"></button>`}));
+ return `<div class="ldb">${h}</div>`;
+}
+function ldDraw(){
+ const g=$('#gm'),d=LD;if(!g||!d)return;const mine=ldMe(d),tp=d.players[d.turn]||d.players[0],my=d.status==='play'&&d.turn===mine;
+ const list=d.players.map((p,k)=>`<span class="ldpl${d.status==='play'&&k===d.turn?' on':''}" style="border-color:${LD_C[+p.c]}">${esc(p.name)} (${LD_N[+p.c]})</span>`).join('');
+ let c='';
+ if(d.status==='wait')c=`<div class="mu" style="text-align:center">رمز الطاولة، أرسله لأصدقائك</div><div class="idb">${esc(LDID)}</div>${d.uids[0]===U.uid||d.players[0].uid===U.uid?`<button class="btn" onclick="ldBegin()" ${d.players.length<2?'disabled style="opacity:.5"':''}>ابدأ اللعبة (${d.players.length}/4)</button>`:'<div class="mu" style="text-align:center">بانتظار صاحب الطاولة ليبدأ</div>'}`;
+ else if(d.status==='done')c=`<h3 style="text-align:center">🎉 الفائز: ${esc(d.winner)}</h3><button class="btn" onclick="ldLobby()">لعبة جديدة</button>`;
+ else c=`<div class="mu" style="text-align:center">${esc(d.msg)}<br><b>${my?(d.dice?'اختر القطعة المضيئة':'دورك، ارمِ النرد'):'دور '+esc(tp.name)}</b></div>${my?`<button class="btn" onclick="ldRoll()" ${d.dice?'disabled':''}>${d.dice?'⚀⚁⚂⚃⚄⚅'[d.dice-1]+' '+(+d.dice):'🎲 ارمِ النرد'}</button>`:'<button class="btn g sm" id="ldsk" style="display:none" onclick="ldSkip()">تخطي اللاعب المتأخر</button>'}`;
+ g.innerHTML=`<div class="ldps">${list}</div>${d.status==='wait'?'':ldBoard(d,mine)}${c}<button class="btn r sm" onclick="ldLeave()">مغادرة الطاولة</button>`;
+}
 
 /* إكس أو */
 let XO=null;const XL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -2690,7 +2791,15 @@ async function adFamDel(fid){
 }
 
 authMode('login');
-if(hasFB)auth.onAuthStateChanged(onAuth);
+if(hasFB){
+ /* البقاء داخل الحساب حتى يضغط المستخدم تسجيل الخروج */
+ const lk=$('#lock'),wt=document.createElement('div');let had=0;try{had=localStorage.getItem('in')}catch(e){}
+ if(had){wt.textContent='⏳ جارٍ الدخول إلى حسابك…';wt.style.cssText='position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:var(--bg);font-weight:800';lk.appendChild(wt)}
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>toast('المتصفح لا يحفظ الدخول، افتح التطبيق من Safari بدون التصفح الخاص')).then(()=>auth.onAuthStateChanged(u=>{
+  wt.remove();try{u?localStorage.setItem('in','1'):localStorage.removeItem('in')}catch(e){}
+  if(u&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  onAuth(u)}));
+}
 else{$('#lkmsg').textContent='⚠️ أضف إعدادات Firebase في أعلى الكود (FBCFG) ثم أعد فتح الصفحة';}
 </script>
 </body>
