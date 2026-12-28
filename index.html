@@ -852,7 +852,7 @@ function startStreams(){
  unsubs.push(Q('topups').where('uid','==',U.uid).onSnapshot(s=>{TOPS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
   unsubs.push(Q('withdrawals').where('uid','==',U.uid).onSnapshot(s=>{WDS=s.docs.map(d=>({...d.data(),tid:d.id}))},()=>{}));
  unsubs.push(Q('config').doc('app').onSnapshot(d=>{CFG=d.exists?d.data():{};announce();popAd()},()=>{}));
- unsubs.push(Q('invites').where('to','==',U.uid).onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;const d=c.doc.data();if(Date.now()-d.at>300000)return c.doc.ref.delete().catch(()=>{});showRoomInv(c.doc.id,d)}),()=>{}));
+ unsubs.push(Q('invites').where('to','==',U.uid).onSnapshot(s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;const d=c.doc.data();if(Date.now()-d.at>300000)return c.doc.ref.delete().catch(()=>{});if(d.lno){toast((d.fromName||'اللاعب')+' رفض طلب اللعب');return c.doc.ref.delete().catch(()=>{})}d.lid?showLdInv(c.doc.id,d):showRoomInv(c.doc.id,d)}),()=>{}));
   unsubs.push(Q('agencies').limit(100).onSnapshot(s=>{AGS=s.docs.map(d=>({...d.data(),aid:d.id}))},()=>{}));
   unsubs.push(Q('families').orderBy('at','desc').limit(60).onSnapshot(s=>{FAMS=s.docs.map(d=>({...d.data(),fid:d.id}));if($('#ad').classList.contains('on')&&adTab==='fam')drawAd()},()=>{}));
  upd({lastSeen:Date.now()}).catch(()=>{});hb=setInterval(()=>upd({lastSeen:Date.now()}).catch(()=>{}),60000);
@@ -1550,12 +1550,48 @@ function ldStart(){ldStop();if(!hasFB||!U)return toast('سجّل الدخول أ
 async function ldLobby(){
  ldStop();LDID='';try{localStorage.removeItem('ld_'+U.uid)}catch(e){}
  const g=$('#gm');if(!g)return;
- g.innerHTML=`<button class="btn" onclick="ldNew()">➕ إنشاء طاولة</button><input type="text" id="ldc" inputmode="numeric" maxlength="5" placeholder="رمز الطاولة"><button class="btn g" onclick="ldJoin($('#ldc').value.trim())">دخول بالرمز</button><div class="mu">طاولات تنتظر لاعبين:</div><div id="ldl" style="display:grid;gap:8px"><span class="mu">جارٍ التحميل…</span></div><button class="btn g sm" onclick="ldLobby()">🔄 تحديث</button>`;
+ g.innerHTML=`<button class="btn" onclick="ldInvNew()">📨 أرسل طلب لعب</button><button class="btn g" onclick="ldNew()">➕ إنشاء طاولة</button><input type="text" id="ldc" inputmode="numeric" maxlength="5" placeholder="رمز الطاولة"><button class="btn g" onclick="ldJoin($('#ldc').value.trim())">دخول بالرمز</button><div class="mu">طاولات تنتظر لاعبين:</div><div id="ldl" style="display:grid;gap:8px"><span class="mu">جارٍ التحميل…</span></div><button class="btn g sm" onclick="ldLobby()">🔄 تحديث</button>`;
  try{
   const s=await db.collection('ludo').where('status','==','wait').limit(30).get(),el=$('#ldl');if(!el)return;
   const L=s.docs.map(x=>({...x.data(),id:x.id})).filter(d=>d.players.length<4&&Date.now()-d.at<9e5);
   el.innerHTML=L.length?L.map(d=>`<div class="li"><span>👤 ${esc(d.players[0].name)} · ${d.players.length}/4</span><button class="btn sm" onclick="ldJoin('${esc(d.id)}')">انضمام</button></div>`).join(''):'<span class="mu">لا توجد طاولات حالياً، أنشئ واحدة</span>';
  }catch(e){ldErr(e)}
+}
+/* ===== طلبات لعب اللودو ===== */
+let LDQ=[];
+async function ldInvNew(){await ldNew();if(LDUN)ldInvUI()}
+async function ldInvUI(){
+  sheet(`<h3>📨 ادعُ لاعباً</h3><input type="text" id="ldq" placeholder="ابحث بالاسم أو ID" oninput="ldFind(this.value)"><div id="ldu" style="display:grid;gap:8px;max-height:45vh;overflow:auto"><span class="mu">جارٍ التحميل…</span></div>${back}`);
+  try{const s=await db.collection('users').orderBy('createdAt','desc').limit(300).get();LDQ=s.docs.map(d=>d.data()).filter(x=>x.uid!==U.uid&&!x.banned);ldList($('#ldq')?.value||'')}catch(e){toast(authErr(e.code))}
+}
+function ldList(v){
+  const el=$('#ldu');if(!el)return;v=v.trim().toLowerCase();
+  const L=LDQ.filter(u=>!v||String(u.name||'').toLowerCase().includes(v)||String(u.id||'').toLowerCase().includes(v)).slice(0,50);
+  el.innerHTML=L.length?L.map(u=>`<div class="li"><span>👤 ${esc(u.name||'لاعب')}<br><span class="mu">ID: ${esc(u.id||'')}</span></span><button class="btn sm" onclick="ldSend('${esc(u.uid)}',this)">إرسال طلب</button></div>`).join(''):'<span class="mu">لا يوجد حساب بهذا الاسم أو الرقم</span>';
+}
+/* يبحث عن ID خارج أحدث 300 حساب */
+async function ldFind(v){
+  ldList(v);v=v.trim();if(v.length<4)return;
+  for(const x of /^\d+$/.test(v)?[v,+v]:[v]){
+    try{const s=await db.collection('users').where('id','==',x).limit(1).get();
+      s.docs.forEach(d=>{const u=d.data();if(u.uid!==U.uid&&!u.banned&&!LDQ.some(q=>q.uid===u.uid)){LDQ.push(u);ldList($('#ldq')?.value||'')}})}catch(e){}
+  }
+}
+async function ldSend(uid,b){
+  b.disabled=true;
+  try{await db.collection('invites').add({to:uid,from:U.uid,fromName:me.name||'',lid:LDID,at:Date.now()});b.textContent='أُرسل ✓'}catch(e){b.disabled=false;toast(authErr(e.code))}
+}
+function showLdInv(id,d){
+  sheet(`<h3>🎲 طلب لعب لودو</h3><p><b>${esc(d.fromName||'مستخدم')}</b> يدعوك للعب معه</p><button class="btn" onclick="ldAccept('${esc(id)}','${esc(d.lid)}')">قبول</button><button class="btn g" onclick="ldReject('${esc(id)}','${esc(d.from)}')">رفض</button>`);
+}
+async function ldAccept(id,lid){
+  db.collection('invites').doc(id).delete().catch(()=>{});
+  psheet('<h3>🎲 لودو أونلاين</h3><div id="gm" style="display:grid;gap:12px"></div>',gamesUI);
+  ldStop();await ldJoin(lid);if(!LDUN)ldLobby();
+}
+function ldReject(id,from){
+  db.collection('invites').doc(id).delete().catch(()=>{});closeSheet();
+  db.collection('invites').add({to:from,from:U.uid,fromName:me.name||'',lno:1,at:Date.now()}).catch(()=>{});
 }
 const ldP=c=>({uid:U.uid,name:me.name||'لاعب',c,t:[-1,-1,-1,-1]});
 async function ldNew(){
@@ -1624,7 +1660,7 @@ function ldDraw(){
  const g=$('#gm'),d=LD;if(!g||!d)return;const mine=ldMe(d),tp=d.players[d.turn]||d.players[0],my=d.status==='play'&&d.turn===mine;
  const list=d.players.map((p,k)=>`<span class="ldpl${d.status==='play'&&k===d.turn?' on':''}" style="border-color:${LD_C[+p.c]}">${esc(p.name)} (${LD_N[+p.c]})</span>`).join('');
  let c='';
- if(d.status==='wait')c=`<div class="mu" style="text-align:center">رمز الطاولة، أرسله لأصدقائك</div><div class="idb">${esc(LDID)}</div>${d.uids[0]===U.uid||d.players[0].uid===U.uid?`<button class="btn" onclick="ldBegin()" ${d.players.length<2?'disabled style="opacity:.5"':''}>ابدأ اللعبة (${d.players.length}/4)</button>`:'<div class="mu" style="text-align:center">بانتظار صاحب الطاولة ليبدأ</div>'}`;
+ if(d.status==='wait')c=`<div class="mu" style="text-align:center">رمز الطاولة، أرسله لأصدقائك</div><div class="idb">${esc(LDID)}</div>${d.players.length<4?'<button class="btn" onclick="ldInvUI()">📨 ادعُ لاعباً</button>':''}${d.uids[0]===U.uid||d.players[0].uid===U.uid?`<button class="btn" onclick="ldBegin()" ${d.players.length<2?'disabled style="opacity:.5"':''}>ابدأ اللعبة (${d.players.length}/4)</button>`:'<div class="mu" style="text-align:center">بانتظار صاحب الطاولة ليبدأ</div>'}`;
  else if(d.status==='done')c=`<h3 style="text-align:center">🎉 الفائز: ${esc(d.winner)}</h3><button class="btn" onclick="ldLobby()">لعبة جديدة</button>`;
  else c=`<div class="mu" style="text-align:center">${esc(d.msg)}<br><b>${my?(d.dice?'اختر القطعة المضيئة':'دورك، ارمِ النرد'):'دور '+esc(tp.name)}</b></div>${my?`<button class="btn" onclick="ldRoll()" ${d.dice?'disabled':''}>${d.dice?'⚀⚁⚂⚃⚄⚅'[d.dice-1]+' '+(+d.dice):'🎲 ارمِ النرد'}</button>`:'<button class="btn g sm" id="ldsk" style="display:none" onclick="ldSkip()">تخطي اللاعب المتأخر</button>'}`;
  g.innerHTML=`<div class="ldps">${list}</div>${d.status==='wait'?'':ldBoard(d,mine)}${c}<button class="btn r sm" onclick="ldLeave()">مغادرة الطاولة</button>`;
